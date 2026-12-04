@@ -28,8 +28,11 @@ export function Ikon({ ad, boyut = 22, renk = 'currentColor', kalinlik = 2 }) {
 
 // Fotoğraf yoksa yumuşak renkli yer tutucu
 const TONLAR = ['#FDE9D6', '#FCEFC9', '#F6DDD2', '#E9F1DF', '#F3E3EE', '#E6EEF6'];
-export function Gorsel({ src, ad, yuvarlak, className = '', style }) {
+export const fotoYolu = (f) => (!f ? null : /^(https?:)?\/\//.test(f) || f.startsWith('/') ? f : `/foto/${f}`);
+
+export function Gorsel({ src: ham, ad, yuvarlak, className = '', style }) {
   const [hata, setHata] = useState(false);
+  const src = fotoYolu(ham);
   const ton = TONLAR[[...(ad || 'x')].reduce((t, c) => t + c.charCodeAt(0), 0) % TONLAR.length];
   if (src && !hata) {
     return <img className={`gorsel ${yuvarlak ? 'yuvarlak' : ''} ${className}`} src={src} alt={ad || ''} loading="lazy" onError={() => setHata(true)} style={style} />;
