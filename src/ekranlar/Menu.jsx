@@ -1,0 +1,179 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { TL, sepettekiAdet } from '../mantik';
+import { git, geri } from '../yonlendirme';
+import { Gorsel, Ikon, SepetDugmesi, Sayac, Yukleniyor } from '../parcalar/parcalar';
+
+// Menü: üstte ana kategori şeridi, altında alt kategori hapları. Aşağı kaydırılır.
+export default function Menu({ menu, katKey, sepet, ekle, azalt, sepetAdet, sepetTutar }) {
+  const kategoriler = menu?.kategoriler || [];
+  const kat = kategoriler.find((k) => k.key === katKey) || kategoriler[0];
+  const [aktifAlt, setAktifAlt] = useState(null);
+  const serit = useRef(null);
+  const bolumler = useRef({});
+  const dokunma = useRef(null);
+
+  const gruplar = useMemo(() => {
+    if (!kat || !menu) return [];
+    const urunler = menu.urunler.filter((u) => u.kat === kat.key);
+    const altlar = kat.altlar?.length ? kat.altlar : [{ key: '_', ad: '' }];
+    return altlar
+      .map((a) => ({ ...a, urunler: a.key === 'yap' ? [] : urunler.filter((u) => (altlar.length === 1 && a.key === '_') || u.alt === a.key) }))
+      .filter((g) => g.key === 'yap' || g.urunler.length > 0);
+  }, [kat, menu]);
+
+  // Seçili kategori şeritte görünür olsun
+  useEffect(() => {
+    serit.current?.querySelector('.on')?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+    setAktifAlt(gruplar[0]?.key || null);
+  }, [kat?.key]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Kaydırdıkça hangi alt bölümdeyiz
+  useEffect(() => {
+    const gozcu = new IntersectionObserver((girdiler) => {
+      const gorunen = girdiler.filter((g) => g.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+      if (gorunen) setAktifAlt(gorunen.target.dataset.alt);
+    }, { rootMargin: '-150px 0px -60% 0px' });
+    Object.values(bolumler.current).forEach((el) => el && gozcu.observe(el));
+    return () => gozcu.disconnect();
+  }, [gruplar]);
+
+  function altaGit(key) {
+    setAktifAlt(key);
+    bolumler.current[key]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // Sağa/sola kaydırarak kategori değiştirme
+  function dokunBasla(e) {
+    const t = e.touches[0];
+    dokunma.current = { x: t.clientX, y: t.clientY };
+  }
+  function dokunBitir(e) {
+    const b = dokunma.current;
+    dokunma.current = null;
+    if (!b) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - b.x;
+    const dy = t.clientY - b.y;
+    if (Math.abs(dx) < 70 || Math.abs(dy) > 45) return;
+    const i = kategoriler.findIndex((k) => k.key === kat.key);
+    const j = dx < 0 ? i + 1 : i - 1;
+    if (j >= 0 && j < kategoriler.length) git(`/menu/${kategoriler[j].key}`, { degistir: true });
+  }
+
+  return (
+    <div className="menu-sayfa">
+      <div className="menu-yapiskan">
+        <header className="ust-serit">
+          <button type="button" className="ust-geri" onClick={geri}><Ikon ad="geri" /> <span>Geri</span></button>
+          <h1>Menü</h1>
+          <div className="ust-sag" />
+        </header>
+        <nav className="kat-serit" ref={serit} aria-label="Kategoriler">
+          {kategoriler.map((k) => (
+            <button type="button" key={k.key} className={k.key === kat?.key ? 'on' : ''} onClick={() => git(`/menu/${k.key}`, { degistir: true })}>{k.ad}</button>
+          ))}
+        </nav>
+        {gruplar.length > 1 && (
+          <nav className="alt-serit" aria-label="Alt kategoriler">
+            {gruplar.map((g) => (
+              <button type="button" key={g.key} className={aktifAlt === g.key ? 'on' : ''} onClick={() => altaGit(g.key)}>{g.ad}</button>
+            ))}
+          </nav>
+        )}
+      </div>
+
+      <main className="menu-icerik" onTouchStart={dokunBasla} onTouchEnd={dokunBitir}>
+        {!menu && <Yukleniyor satir={6} />}
+        {gruplar.map((g) => (
+          <section key={g.key} className="menu-bolum" data-alt={g.key} ref={(el) => { bolumler.current[g.key] = el; }}>
+            {g.ad && <h2>{g.ad}</h2>}
+            {g.key === 'yap' ? (
+              <YapKarti />
+            ) : g.urunler[0]?.tip === 'yemek' ? (
+              <div className="yemek-liste">
+                {g.urunler.map((u) => <YemekSatiri key={u.key} u={u} sepet={sepet} ekle={ekle} azalt={azalt} />)}
+              </div>
+            ) : (
+              <div className="urun-izgara">
+                {g.urunler.map((u) => <UrunKarti key={u.key} u={u} sepet={sepet} ekle={ekle} azalt={azalt} />)}
+              </div>
+            )}
+          </section>
+        ))}
+        {menu && gruplar.length === 0 && <p className="bos-yazi">Bu kategoride şu an ürün yok.</p>}
+        <div className="alt-bosluk" />
+      </main>
+
+      <SepetDugmesi adet={sepetAdet} toplam={sepetTutar} />
+    </div>
+  );
+}
+
+function YapKarti() {
+  return (
+    <button type="button" className="yap-karti" onClick={() => git('/yap/buyuk')}>
+      <span className="yap-karti-yazi">
+        <span className="etiket">Açık büfe</span>
+        <b>Kendi sandviçini yap</b>
+        <small>Ekmeğini seç, istediğin malzemeyi ekle</small>
+        <span className="yap-karti-dugme">Başla <Ikon ad="sag" boyut={18} /></span>
+      </span>
+      <span className="yap-karti-ikon"><Ikon ad="sandvic" boyut={42} renk="#FFF4E8" kalinlik={1.7} /></span>
+    </button>
+  );
+}
+
+function UrunKarti({ u, sepet, ekle, azalt }) {
+  const adet = sepettekiAdet(sepet, u.key, 'tam');
+  return (
+    <div className="urun-karti">
+      <div className="urun-karti-ust">
+        <button type="button" className="urun-karti-foto" onClick={() => git(`/urun/${encodeURIComponent(u.key)}`)} aria-label={`${u.ad} ayrıntısı`}>
+          <Gorsel src={u.foto} ad={u.ad} />
+        </button>
+        <div className="urun-karti-ekle">
+          {adet > 0
+            ? <Sayac adet={adet} onArti={() => ekle(u, 'tam')} onEksi={() => azalt(u.key, 'tam')} />
+            : <button type="button" className="arti-dugme" aria-label={`${u.ad} sepete ekle`} onClick={() => ekle(u, 'tam')}><Ikon ad="arti" renk="#fff" kalinlik={2.6} /></button>}
+        </div>
+      </div>
+      <button type="button" className="urun-karti-yazi" onClick={() => git(`/urun/${encodeURIComponent(u.key)}`)}>
+        <span className="fiyat">{TL(u.fiyat)}</span>
+        <span className="ad">{u.ad}</span>
+        {u.kisa && <span className="kisa">{u.kisa}</span>}
+      </button>
+    </div>
+  );
+}
+
+function YemekSatiri({ u, sepet, ekle, azalt }) {
+  const porsiyonlar = u.azFiyat ? [['az', 'Az porsiyon', u.azFiyat], ['tam', 'Tam porsiyon', u.fiyat]] : [['tam', 'Porsiyon', u.fiyat]];
+  return (
+    <div className="yemek-satiri">
+      <button type="button" className="yemek-foto" onClick={() => git(`/urun/${encodeURIComponent(u.key)}`)} aria-label={`${u.ad} ayrıntısı`}>
+        <Gorsel src={u.foto} ad={u.ad} />
+      </button>
+      <div className="yemek-sag">
+        <button type="button" className="yemek-ad" onClick={() => git(`/urun/${encodeURIComponent(u.key)}`)}>{u.ad}</button>
+        <div className="porsiyonlar">
+          {porsiyonlar.map(([p, ad, fiyat]) => {
+            const adet = sepettekiAdet(sepet, u.key, p);
+            return (
+              <div key={p} className={`porsiyon ${adet ? 'secili' : ''}`}>
+                {adet > 0 ? (
+                  <Sayac adet={adet} onArti={() => ekle(u, p)} onEksi={() => azalt(u.key, p)} />
+                ) : (
+                  <button type="button" className="porsiyon-hap" onClick={() => ekle(u, p)}>
+                    <span>{ad}</span>
+                    <b>{TL(fiyat)}</b>
+                  </button>
+                )}
+                {adet > 0 && <small className="porsiyon-alt">{ad} · {TL(fiyat)}</small>}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}

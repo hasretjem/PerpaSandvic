@@ -1,0 +1,173 @@
+// Ekrandan bağımsız, test edilebilir hesaplar: fiyat, sepet, doğrulama, WhatsApp mesajı.
+
+export const TL = (n) => `${(Math.round((Number(n) || 0) * 100) / 100).toLocaleString('tr-TR', { maximumFractionDigits: 2 })} ₺`;
+
+export const yeniUid = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
+
+// ---- Kendi sandviçini yap ----
+export function byoFiyat(byo, boy, ekmekKey, secim) {
+  if (!byo) return 0;
+  const ekmek = byo.ekmekler.find((e) => e.key === ekmekKey);
+  let t = Number(ekmek?.fiyat?.[boy]) || 0;
+  Object.entries(secim || {}).forEach(([key, adet]) => {
+    const m = byo.malzemeler.find((x) => x.key === key);
+    t += (Number(m?.fiyat?.[boy]) || 0) * (Number(adet) || 0);
+  });
+  return Math.round(t * 100) / 100;
+}
+
+export function byoKalemi(byo, boy, ekmekKey, secim, not) {
+  const ekmek = byo.ekmekler.find((e) => e.key === ekmekKey);
+  const malzemeler = Object.entries(secim)
+    .filter(([, a]) => a > 0)
+    .map(([key, adet]) => ({ key, ad: byo.malzemeler.find((m) => m.key === key)?.ad || key, adet }));
+  return {
+    uid: yeniUid(),
+    tip: 'byo',
+    ad: `Kendi sandviçin (${boy === 'buyuk' ? 'Büyük' : 'Küçük'})`,
+    boy,
+    ekmek: { key: ekmekKey, ad: ekmek?.ad || '' },
+    malzemeler,
+    birim: byoFiyat(byo, boy, ekmekKey, secim),
+    adet: 1,
+    not: (not || '').trim(),
+  };
+}
+
+// ---- Sepet ----
+export function urunBirim(urun, porsiyon) {
+  return porsiyon === 'az' && urun.azFiyat ? Number(urun.azFiyat) : Number(urun.fiyat);
+}
+
+export function sepeteEkle(sepet, urun, porsiyon = 'tam', adet = 1, not = '') {
+  const temizNot = (not || '').trim();
+  const i = sepet.findIndex((k) => k.tip === 'urun' && k.key === urun.key && k.porsiyon === porsiyon && !k.not && !temizNot);
+  if (i >= 0) return sepet.map((k, j) => (j === i ? { ...k, adet: k.adet + adet } : k));
+  return [...sepet, {
+    uid: yeniUid(), tip: 'urun', key: urun.key, porsiyon,
+    ad: porsiyon === 'az' ? `${urun.ad} (Az porsiyon)` : urun.ad,
+    birim: urunBirim(urun, porsiyon), adet, not: temizNot,
+  }];
+}
+
+export function adetDegistir(sepet, uid, fark) {
+  return sepet
+    .map((k) => (k.uid === uid ? { ...k, adet: k.adet + fark } : k))
+    .filter((k) => k.adet > 0);
+}
+
+// Menüde aynı ürün+porsiyonun sepetteki toplam adedi (kartlardaki sayaç için)
+export function sepettekiAdet(sepet, key, porsiyon = 'tam') {
+  return sepet.filter((k) => k.tip === 'urun' && k.key === key && k.porsiyon === porsiyon).reduce((t, k) => t + k.adet, 0);
+}
+
+// Menüden azaltma: notsuz satırdan başlayarak bir adet düşer
+export function menudenAzalt(sepet, key, porsiyon = 'tam') {
+  const adaylar = sepet.filter((k) => k.tip === 'urun' && k.key === key && k.porsiyon === porsiyon);
+  if (!adaylar.length) return sepet;
+  const hedef = adaylar.find((k) => !k.not) || adaylar[adaylar.length - 1];
+  return adetDegistir(sepet, hedef.uid, -1);
+}
+
+export const sepetToplam = (sepet) => Math.round(sepet.reduce((t, k) => t + k.birim * k.adet, 0) * 100) / 100;
+export const sepetAdet = (sepet) => sepet.reduce((t, k) => t + k.adet, 0);
+
+// Menü değişince (fiyat değişti / ürün kalktı) sepeti tazeler
+export function sepetiTazele(sepet, menu) {
+  if (!menu) return sepet;
+  const harita = new Map(menu.urunler.map((u) => [u.key, u]));
+  return sepet
+    .map((k) => {
+      if (k.tip === 'byo') {
+        const secim = Object.fromEntries(k.malzemeler.map((m) => [m.key, m.adet]));
+        return { ...k, birim: byoFiyat(menu.byo, k.boy, k.ekmek.key, secim) || k.birim };
+      }
+      const u = harita.get(k.key);
+      if (!u) return null;
+      if (k.porsiyon === 'az' && !u.azFiyat) return null;
+      return { ...k, birim: urunBirim(u, k.porsiyon) };
+    })
+    .filter(Boolean);
+}
+
+// ---- Doğrulama ----
+export const telefonTemiz = (t) => (t || '').replace(/\D/g, '');
+export function telefonGecerli(t) {
+  const d = telefonTemiz(t);
+  return /^05\d{9}$/.test(d) || /^5\d{9}$/.test(d) || /^905\d{9}$/.test(d);
+}
+export function telefonBicim(t) {
+  let d = telefonTemiz(t);
+  if (d.startsWith('90')) d = d.slice(2);
+  if (d.startsWith('5')) d = `0${d}`;
+  d = d.slice(0, 11);
+  const p = [d.slice(0, 4), d.slice(4, 7), d.slice(7, 9), d.slice(9, 11)].filter(Boolean);
+  return p.join(' ');
+}
+export function katGecerli(k) {
+  const s = String(k ?? '').trim();
+  return /^\d{1,2}$/.test(s) && Number(s) >= 1 && Number(s) <= 13;
+}
+export function formHatalari(m) {
+  const h = {};
+  if (!(m.ad || '').trim()) h.ad = 'Adınızı yazın';
+  if (m.blok !== 'A' && m.blok !== 'B') h.blok = 'Blok seçin';
+  if (!katGecerli(m.kat)) h.kat = 'Kat 1 ile 13 arası olmalı';
+  if (!(m.daire || '').trim()) h.daire = 'Daire no yazın';
+  if (!telefonGecerli(m.telefon)) h.telefon = 'Telefon 05xx xxx xx xx şeklinde olmalı';
+  return h;
+}
+
+// ---- Sunucuya gidecek sipariş ----
+export function siparisGovdesi(sepet, musteri, odeme, not) {
+  return {
+    musteri: {
+      ad: musteri.ad.trim(),
+      telefon: telefonBicim(musteri.telefon),
+      blok: musteri.blok,
+      kat: Number(musteri.kat),
+      daire: String(musteri.daire).trim(),
+    },
+    odeme,
+    not: (not || '').trim(),
+    toplam: sepetToplam(sepet),
+    kalemler: sepet.map((k) => (k.tip === 'byo'
+      ? { tip: 'byo', ad: k.ad, boy: k.boy, ekmek: k.ekmek, malzemeler: k.malzemeler, adet: k.adet, birim: k.birim, not: k.not }
+      : { tip: 'urun', key: k.key, ad: k.ad, porsiyon: k.porsiyon, adet: k.adet, birim: k.birim, not: k.not })),
+  };
+}
+
+// ---- WhatsApp mesajı ----
+export function kalemSatirlari(k) {
+  const satirlar = [`${k.adet}× ${k.ad} — ${TL(k.birim * k.adet)}`];
+  if (k.tip === 'byo') {
+    const ic = [k.ekmek.ad, ...k.malzemeler.map((m) => (m.adet > 1 ? `${m.ad} ×${m.adet}` : m.ad))].filter(Boolean).join(', ');
+    satirlar.push(`   ${ic}`);
+  }
+  if (k.not) satirlar.push(`   Not: ${k.not}`);
+  return satirlar;
+}
+
+export function whatsappMesaji({ kod, sepet, musteri, odemeAd, not }) {
+  return [
+    `Merhaba ${'Perpa Sandviç'} 👋 Az önce sitenizden sipariş verdim${kod ? ` (No: ${kod})` : ''}:`,
+    '',
+    ...sepet.flatMap(kalemSatirlari),
+    '',
+    `Toplam: ${TL(sepetToplam(sepet))}`,
+    `Ödeme: ${odemeAd}`,
+    `Adres: ${musteri.blok} Blok, ${musteri.kat}. Kat, No ${musteri.daire}`,
+    `${musteri.ad} · ${telefonBicim(musteri.telefon)}`,
+    ...(not ? [`Not: ${not}`] : []),
+    '',
+    'Teşekkürler 😊',
+  ].join('\n');
+}
+
+// ---- Çalışma saati ----
+export function acikMi(simdi, acilis, kapanis) {
+  const dk = simdi.getHours() * 60 + simdi.getMinutes();
+  const [ah, am] = acilis.split(':').map(Number);
+  const [kh, km] = kapanis.split(':').map(Number);
+  return dk >= ah * 60 + am && dk < kh * 60 + km;
+}

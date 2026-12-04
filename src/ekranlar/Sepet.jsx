@@ -1,0 +1,216 @@
+import { useEffect, useRef, useState } from 'react';
+import { KATLAR, ODEMELER, WHATSAPP_NO } from '../ayarlar';
+import { siparisVer } from '../api';
+import { TL, formHatalari, kalemSatirlari, sepetToplam, siparisGovdesi, telefonBicim, whatsappMesaji } from '../mantik';
+import { git, geri } from '../yonlendirme';
+import { Ikon, NotPenceresi, Pencere, Sayac } from '../parcalar/parcalar';
+
+// Sepet + teslimat formu + ödeme. Aşağı kaydırılır.
+export default function Sepet({ sepet, setSepet, adetDegis, musteri, setMusteri, siparisBitti }) {
+  const [m, setM] = useState(musteri);
+  const [siparisNotu, setSiparisNotu] = useState('');
+  const [dokunuldu, setDokunuldu] = useState({});
+  const [katListe, setKatListe] = useState(false);
+  const [notDuzen, setNotDuzen] = useState(null);
+  const [gonderiliyor, setGonderiliyor] = useState(false);
+  const [hata, setHata] = useState('');
+  const [basari, setBasari] = useState(null); // { kod, wpUrl }
+  const formRef = useRef(null);
+
+  useEffect(() => { setMusteri({ ...m }); }, [m]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const hatalar = formHatalari(m);
+  const odemeSecili = ODEMELER.some((o) => o.id === m.odeme);
+  const hazir = sepet.length > 0 && Object.keys(hatalar).length === 0 && odemeSecili;
+  const toplam = sepetToplam(sepet);
+  const goster = (alan) => dokunuldu[alan] || dokunuldu._hepsi;
+
+  const alan = (ad) => (e) => setM((x) => ({ ...x, [ad]: e.target.value }));
+
+  function katYaz(e) {
+    const v = e.target.value.replace(/\D/g, '').slice(0, 2);
+    if (v === '' || (Number(v) >= 0 && Number(v) <= 13)) setM((x) => ({ ...x, kat: v === '0' ? '' : v }));
+  }
+
+  async function gonder() {
+    setDokunuldu({ _hepsi: true });
+    if (!hazir) {
+      formRef.current?.querySelector('.hatali')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    setGonderiliyor(true);
+    setHata('');
+    try {
+      const sonuc = await siparisVer(siparisGovdesi(sepet, m, m.odeme, siparisNotu));
+      const odemeAd = ODEMELER.find((o) => o.id === m.odeme)?.ad || '';
+      const mesaj = whatsappMesaji({ kod: sonuc.kod, sepet, musteri: m, odemeAd, not: siparisNotu });
+      const wpUrl = `https://wa.me/${WHATSAPP_NO}?text=${encodeURIComponent(mesaj)}`;
+      siparisBitti({ id: sonuc.id, kod: sonuc.kod, sepet, toplam, odeme: m.odeme, not: siparisNotu });
+      setBasari({ kod: sonuc.kod, id: sonuc.id, wpUrl });
+    } catch (e) {
+      setHata(e?.message?.includes('Failed to fetch')
+        ? 'İnternet bağlantısı yok gibi görünüyor. Bağlantınızı kontrol edip tekrar deneyin.'
+        : 'Sipariş gönderilemedi. Lütfen tekrar deneyin ya da bizi arayın.');
+    } finally {
+      setGonderiliyor(false);
+    }
+  }
+
+  // Başarı mesajından 2,5 sn sonra WhatsApp kendiliğinden açılır
+  useEffect(() => {
+    if (!basari) return undefined;
+    const t = setTimeout(() => { location.href = basari.wpUrl; }, 2500);
+    return () => clearTimeout(t);
+  }, [basari]);
+
+  if (basari) {
+    return (
+      <div className="basari">
+        <div className="basari-ikon"><Ikon ad="tik" boyut={44} renk="#fff" kalinlik={3} /></div>
+        <h1>Siparişiniz bize ulaştı, teşekkür ederiz! 🙏</h1>
+        <p className="basari-no">Sipariş no: <b>{basari.kod}</b></p>
+        <p>Şimdi WhatsApp açılıyor. Mesajınız hazır, sadece <b>gönder</b> okuna basın 😊</p>
+        <a className="ana-dugme wp" href={basari.wpUrl}><Ikon ad="wp" /> WhatsApp'ı aç</a>
+        <button type="button" className="ikinci-dugme genis" onClick={() => git(`/tamam/${basari.id}`, { degistir: true })}>Siparişimin durumunu gör</button>
+      </div>
+    );
+  }
+
+  if (!sepet.length) {
+    return (
+      <div className="sepet-sayfa">
+        <header className="ust-serit">
+          <button type="button" className="ust-geri" onClick={geri}><Ikon ad="geri" /> <span>Geri</span></button>
+          <h1>Sepetim</h1>
+          <div className="ust-sag" />
+        </header>
+        <div className="bos-sayfa">
+          <Ikon ad="sepet" boyut={56} renk="#C9B6A2" kalinlik={1.5} />
+          <p>Sepetiniz boş.</p>
+          <button type="button" className="ana-dugme" onClick={() => git('/menu')}>Menüye göz at</button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="sepet-sayfa" ref={formRef}>
+      <header className="ust-serit">
+        <button type="button" className="ust-geri" onClick={geri}><Ikon ad="geri" /> <span>Geri</span></button>
+        <h1>Sepetim</h1>
+        <div className="ust-sag">
+          <button type="button" className="bag" onClick={() => setSepet([])}>Boşalt</button>
+        </div>
+      </header>
+
+      <section className="kart-bolum">
+        {sepet.map((k) => {
+          const [, ...alt] = kalemSatirlari(k);
+          return (
+            <div key={k.uid} className="sepet-satir">
+              <div className="sepet-satir-yazi">
+                <b>{k.ad}</b>
+                {alt.map((s) => <small key={s}>{s.trim()}</small>)}
+                <button type="button" className="bag kucuk" onClick={() => setNotDuzen(k)}>{k.not ? 'Notu düzenle' : '+ Not ekle'}</button>
+              </div>
+              <div className="sepet-satir-sag">
+                <span className="fiyat">{TL(k.birim * k.adet)}</span>
+                <Sayac adet={k.adet} onArti={() => adetDegis(k.uid, 1)} onEksi={() => adetDegis(k.uid, -1)} />
+              </div>
+            </div>
+          );
+        })}
+        <button type="button" className="bag ekle-bag" onClick={() => git('/menu')}><Ikon ad="arti" boyut={18} /> Başka ürün ekle</button>
+      </section>
+
+      <section className="kart-bolum">
+        <h2>Teslimat bilgileri</h2>
+        <label className={`etiketli ${goster('ad') && hatalar.ad ? 'hatali' : ''}`}>
+          <span>Adınız</span>
+          <input className="alan" value={m.ad} onChange={alan('ad')} onBlur={() => setDokunuldu((d) => ({ ...d, ad: true }))} autoComplete="name" maxLength={40} placeholder="Ad Soyad" />
+          {goster('ad') && hatalar.ad && <em>{hatalar.ad}</em>}
+        </label>
+
+        <div className={`etiketli ${goster('blok') && hatalar.blok ? 'hatali' : ''}`}>
+          <span>Blok</span>
+          <div className="iki-secim">
+            {['A', 'B'].map((b) => (
+              <button type="button" key={b} className={m.blok === b ? 'on' : ''} onClick={() => setM((x) => ({ ...x, blok: b }))}>{b} Blok</button>
+            ))}
+          </div>
+          {goster('blok') && hatalar.blok && <em>{hatalar.blok}</em>}
+        </div>
+
+        <div className="yan-yana">
+          <label className={`etiketli ${goster('kat') && hatalar.kat ? 'hatali' : ''}`}>
+            <span>Kat</span>
+            <div className="kat-alan">
+              <input className="alan" inputMode="numeric" value={m.kat} onChange={katYaz} onBlur={() => setDokunuldu((d) => ({ ...d, kat: true }))} placeholder="1–13" />
+              <button type="button" className="kat-ac" onClick={() => setKatListe(true)} aria-label="Kat listesini aç"><Ikon ad="asagi" /></button>
+            </div>
+            {goster('kat') && hatalar.kat && <em>{hatalar.kat}</em>}
+          </label>
+          <label className={`etiketli ${goster('daire') && hatalar.daire ? 'hatali' : ''}`}>
+            <span>Daire no</span>
+            <input className="alan" value={m.daire} onChange={alan('daire')} onBlur={() => setDokunuldu((d) => ({ ...d, daire: true }))} maxLength={8} placeholder="Örn. 1245" />
+            {goster('daire') && hatalar.daire && <em>{hatalar.daire}</em>}
+          </label>
+        </div>
+
+        <label className={`etiketli ${goster('telefon') && hatalar.telefon ? 'hatali' : ''}`}>
+          <span>Telefon</span>
+          <input className="alan" type="tel" inputMode="tel" autoComplete="tel" value={m.telefon} onChange={(e) => setM((x) => ({ ...x, telefon: telefonBicim(e.target.value) }))} onBlur={() => setDokunuldu((d) => ({ ...d, telefon: true }))} placeholder="05xx xxx xx xx" />
+          {goster('telefon') && hatalar.telefon && <em>{hatalar.telefon}</em>}
+        </label>
+
+        <label className="etiketli">
+          <span>Sipariş notu <small>(isteğe bağlı)</small></span>
+          <textarea className="alan" rows={2} maxLength={300} value={siparisNotu} onChange={(e) => setSiparisNotu(e.target.value)} placeholder="Örn. zile basmayın, kapıya bırakın" />
+        </label>
+      </section>
+
+      <section className={`kart-bolum ${dokunuldu._hepsi && !odemeSecili ? 'hatali' : ''}`}>
+        <h2>Ödeme</h2>
+        <p className="aciklama">Ödemeyi teslimatta yaparsınız.</p>
+        <div className="odeme-izgara">
+          {ODEMELER.map((o) => (
+            <button type="button" key={o.id} className={`odeme ${m.odeme === o.id ? 'on' : ''}`} onClick={() => setM((x) => ({ ...x, odeme: o.id }))}>
+              <span className="odeme-logo" style={{ background: o.bg, color: o.fg }}>{o.kisa}</span>
+              <span>{o.ad}</span>
+            </button>
+          ))}
+        </div>
+        {dokunuldu._hepsi && !odemeSecili && <em className="hata-yazi">Ödeme yöntemi seçin</em>}
+      </section>
+
+      {hata && <p className="uyari">{hata}</p>}
+      <div className="alt-bosluk" />
+
+      <footer className="sabit-alt">
+        <div className="sabit-alt-toplam"><span>Toplam</span><b>{TL(toplam)}</b></div>
+        <button type="button" className={`ana-dugme ${hazir ? '' : 'pasif'}`} onClick={gonder} disabled={gonderiliyor} aria-disabled={!hazir}>
+          {gonderiliyor ? 'Gönderiliyor…' : 'Siparişi gönder'}
+        </button>
+      </footer>
+
+      <Pencere acik={katListe} kapat={() => setKatListe(false)} baslik="Kat seçin">
+        <div className="kat-izgara">
+          {KATLAR.map((k) => (
+            <button type="button" key={k} className={String(m.kat) === String(k) ? 'on' : ''} onClick={() => { setM((x) => ({ ...x, kat: String(k) })); setKatListe(false); }}>{k}</button>
+          ))}
+        </div>
+      </Pencere>
+
+      {notDuzen && (
+        <NotPenceresi
+          acik={!!notDuzen}
+          kapat={() => setNotDuzen(null)}
+          deger={notDuzen.not}
+          baslik={`${notDuzen.ad} için not`}
+          kaydet={(t) => setSepet((s) => s.map((k) => (k.uid === notDuzen.uid ? { ...k, not: t } : k)))}
+        />
+      )}
+    </div>
+  );
+}
+

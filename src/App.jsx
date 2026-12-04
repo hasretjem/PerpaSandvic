@@ -1,0 +1,106 @@
+import { useCallback, useEffect, useState } from 'react';
+import { menuGetir } from './api';
+import { gecmiseEkle, gecmisOku, musteriOku, musteriYaz, sepetOku, sepetYaz } from './depo';
+import { adetDegistir, menudenAzalt, sepetAdet, sepetToplam, sepeteEkle, sepetiTazele, yeniUid } from './mantik';
+import { git, useRota } from './yonlendirme';
+import Ana from './ekranlar/Ana';
+import Menu from './ekranlar/Menu';
+import Urun from './ekranlar/Urun';
+import Yap from './ekranlar/Yap';
+import Sepet from './ekranlar/Sepet';
+import Tamam from './ekranlar/Tamam';
+import Gecmis from './ekranlar/Gecmis';
+
+function ozetle(sepet) {
+  const adlar = sepet.map((k) => (k.adet > 1 ? `${k.adet}× ${k.ad}` : k.ad));
+  return adlar.length > 2 ? `${adlar.slice(0, 2).join(', ')} +${adlar.length - 2}` : adlar.join(', ');
+}
+
+export default function App() {
+  const rota = useRota();
+  const [menu, setMenu] = useState(null);
+  const [menuHata, setMenuHata] = useState(false);
+  const [sepet, setSepetHam] = useState(sepetOku);
+  const [musteri, setMusteriHam] = useState(musteriOku);
+  const [gecmis, setGecmis] = useState(gecmisOku);
+  const [bildirim, setBildirim] = useState('');
+
+  const setSepet = useCallback((f) => {
+    setSepetHam((s) => {
+      const yeni = typeof f === 'function' ? f(s) : f;
+      sepetYaz(yeni);
+      return yeni;
+    });
+  }, []);
+  const setMusteri = useCallback((m) => { setMusteriHam(m); musteriYaz(m); }, []);
+
+  useEffect(() => {
+    menuGetir()
+      .then((m) => { setMenu(m); setSepet((s) => sepetiTazele(s, m)); })
+      .catch(() => setMenuHata(true));
+  }, [setSepet]);
+
+  useEffect(() => {
+    if (!bildirim) return undefined;
+    const t = setTimeout(() => setBildirim(''), 2200);
+    return () => clearTimeout(t);
+  }, [bildirim]);
+
+  const ekle = (u, porsiyon = 'tam', adet = 1, not = '') => setSepet((s) => sepeteEkle(s, u, porsiyon, adet, not));
+  const azalt = (key, porsiyon) => setSepet((s) => menudenAzalt(s, key, porsiyon));
+  const adetDegis = (uid, fark) => setSepet((s) => adetDegistir(s, uid, fark));
+  const sepeteKoyByo = (kalem) => setSepet((s) => [...s, kalem]);
+
+  function tekrarla(siparis) {
+    const yeni = siparis.sepet.map((k) => ({ ...k, uid: yeniUid() }));
+    const tazesi = menu ? sepetiTazele(yeni, menu) : yeni;
+    const eksik = yeni.length - tazesi.length;
+    setSepet((s) => [...s, ...tazesi]);
+    if (eksik > 0) setBildirim(`${eksik} ürün artık menüde yok, onu eklemedik.`);
+    git('/sepet');
+  }
+
+  function siparisBitti({ id, kod, sepet: s, toplam, odeme, not }) {
+    setGecmis(gecmiseEkle({ id, kod, tarih: new Date().toISOString(), sepet: s, toplam, odeme, not, ozet: ozetle(s), durum: 'bekliyor' }));
+    setSepet([]);
+  }
+
+  function durumGuncelle(id, durum, sebep) {
+    const g = gecmisOku().map((x) => (x.id === id ? { ...x, durum, sebep } : x));
+    try { localStorage.setItem('perpa_gecmis', JSON.stringify(g)); } catch { /* */ }
+    setGecmis(g);
+  }
+
+  const ortak = { menu, sepet, sepetAdet: sepetAdet(sepet), sepetTutar: sepetToplam(sepet) };
+  let ekran;
+  switch (rota.ad) {
+    case 'menu':
+      ekran = <Menu {...ortak} katKey={rota.kat} ekle={ekle} azalt={azalt} />;
+      break;
+    case 'urun':
+      ekran = <Urun key={rota.key} {...ortak} urunKey={rota.key} sepeteKoy={ekle} />;
+      break;
+    case 'yap':
+      ekran = <Yap {...ortak} boyBaslangic={rota.boy} sepeteKoyByo={sepeteKoyByo} />;
+      break;
+    case 'sepet':
+      ekran = <Sepet sepet={sepet} setSepet={setSepet} adetDegis={adetDegis} musteri={musteri} setMusteri={setMusteri} siparisBitti={siparisBitti} />;
+      break;
+    case 'tamam':
+      ekran = <Tamam key={rota.id} id={rota.id} gecmis={gecmis} durumGuncelle={durumGuncelle} />;
+      break;
+    case 'gecmis':
+      ekran = <Gecmis gecmis={gecmis} tekrarla={tekrarla} />;
+      break;
+    default:
+      ekran = <Ana {...ortak} menuHata={menuHata} musteri={musteri} gecmis={gecmis} tekrarla={tekrarla} />;
+  }
+
+  return (
+    <>
+      {menu?.eski && rota.ad !== 'tamam' && <div className="cevrimdisi">Bağlantı zayıf, son kaydedilen menü gösteriliyor</div>}
+      {ekran}
+      {bildirim && <div className="bildirim" role="status">{bildirim}</div>}
+    </>
+  );
+}
