@@ -84,7 +84,7 @@ export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepetAdet }) {
             <div key={m.key} className={`malzeme ${a ? 'secili' : ''}`}>
               <button type="button" className="malzeme-dugme" onClick={() => degistir(m.key, 1)} aria-label={`${m.ad} ekle`}>
                 <Gorsel src={m.foto} ad={m.ad} yuvarlak />
-                <span className="malzeme-ad">{m.ad}</span>
+                <span className="malzeme-isim">{m.ad}</span>
                 <span className="malzeme-fiyat">+{TL(m.fiyat[boy])}</span>
               </button>
               {a > 0 && (

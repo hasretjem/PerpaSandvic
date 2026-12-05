@@ -29,7 +29,7 @@ export default function Ana({ menu, menuHata, sepetAdet, sepetTutar, musteri, ge
       <header className="ana-ust">
         <div className="logo">
           <span className="logo-ikon"><Ikon ad="sandvic" renk="#FFF4E8" /></span>
-          <span className="logo-ad">{ISLETME}</span>
+          <span className="logo-isim">{ISLETME}</span>
         </div>
         <span className={`acik-rozet ${acik ? '' : 'kapali'}`}>{acik ? 'Açık' : 'Kapalı'} · {ACILIS}–{KAPANIS}</span>
       </header>
@@ -58,7 +58,7 @@ export default function Ana({ menu, menuHata, sepetAdet, sepetTutar, musteri, ge
         {(menu?.kategoriler || []).map((kat) => (
           <button type="button" key={kat.key} className="kat-kutu" onClick={() => git(`/menu/${kat.key}`)}>
             <Gorsel src={kat.foto} ad={kat.ad} className="kat-kutu-foto" />
-            <span className="kat-kutu-ad">{kat.ad}</span>
+            <span className="kat-kutu-isim">{kat.ad}</span>
           </button>
         ))}
       </nav>
@@ -103,7 +103,7 @@ export function SiparisIcerik({ siparis }) {
       {siparis.sepet.map((k) => (
         <div key={k.uid} className="si-satir">
           <span className="si-adet">{k.adet}×</span>
-          <span className="si-ad">
+          <span className="si-isim">
             {k.ad}
             {k.tip === 'byo' && <small>{[k.ekmek.ad, ...k.malzemeler.map((m) => (m.adet > 1 ? `${m.ad} ×${m.adet}` : m.ad))].join(', ')}</small>}
             {k.not && <small>Not: {k.not}</small>}

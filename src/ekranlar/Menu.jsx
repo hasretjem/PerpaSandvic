@@ -139,7 +139,7 @@ function UrunKarti({ u, sepet, ekle, azalt }) {
       </div>
       <button type="button" className="urun-karti-yazi" onClick={() => git(`/urun/${encodeURIComponent(u.key)}`)}>
         <span className="fiyat">{TL(u.fiyat)}</span>
-        <span className="ad">{u.ad}</span>
+        <span className="isim">{u.ad}</span>
         {u.kisa && <span className="kisa">{u.kisa}</span>}
       </button>
     </div>
@@ -154,7 +154,7 @@ function YemekSatiri({ u, sepet, ekle, azalt }) {
         <Gorsel src={u.foto} ad={u.ad} />
       </button>
       <div className="yemek-sag">
-        <button type="button" className="yemek-ad" onClick={() => git(`/urun/${encodeURIComponent(u.key)}`)}>{u.ad}</button>
+        <button type="button" className="yemek-isim" onClick={() => git(`/urun/${encodeURIComponent(u.key)}`)}>{u.ad}</button>
         <div className="porsiyonlar">
           {porsiyonlar.map(([p, ad, fiyat]) => {
             const adet = sepettekiAdet(sepet, u.key, p);
