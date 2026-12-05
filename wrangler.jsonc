@@ -3,6 +3,7 @@
   "name": "perpasandvic",
   "main": "worker/index.js",
   "compatibility_date": "2026-11-01",
+  "build": { "command": "npm run build" },
   "assets": { "directory": "./dist", "binding": "ASSETS" },
   "r2_buckets": [{ "binding": "FOTO", "bucket_name": "perpa-foto" }]
 }
