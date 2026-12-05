@@ -172,3 +172,14 @@ grant execute on function public.kasa_ayar_kaydet(text, text, jsonb) to anon, au
 grant execute on function public.kasa_bekleyenler(text) to anon, authenticated;
 grant execute on function public.kasa_karar(text, uuid, text, text) to anon, authenticated;
 grant execute on function public.kasa_temizle(text) to anon, authenticated;
+
+-- 2. adım: zili bir kasada susturunca tüm kasalarda susması
+alter table public.web_siparisler add column if not exists susturuldu boolean not null default false;
+create or replace function public.kasa_sustur(p_anahtar text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not _kasa_mi(p_anahtar) then raise exception 'Yetkisiz'; end if;
+  update web_siparisler set susturuldu = true where durum = 'bekliyor' and not susturuldu;
+end $$;
+revoke all on function public.kasa_sustur(text) from public;
+grant execute on function public.kasa_sustur(text) to anon, authenticated;
