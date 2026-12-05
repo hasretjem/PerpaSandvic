@@ -70,7 +70,7 @@ export function SepetDugmesi({ adet, toplam }) {
   if (!adet) return null;
   return (
     <button type="button" className="sepet-dugmesi" onClick={() => git('/sepet')}>
-      <span className="sepet-dugmesi-ikon">
+      <span className="sepet-dugmesi-ikon" key={adet}>
         <Ikon ad="sepet" renk="#fff" />
         <span className="rozet" key={adet}>{adet}</span>
       </span>

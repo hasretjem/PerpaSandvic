@@ -36,3 +36,10 @@ assert.ok(w.startsWith('Merhaba Perpa Sandviç 👋') && w.includes('(No: 7)') &
 assert.ok(w.includes('Francala, Kaşar ×2, Domates') && w.includes('Not: acısız'));
 assert.ok(M.acikMi(new Date(2026, 0, 1, 9), '08:00', '17:00') && !M.acikMi(new Date(2026, 0, 1, 17, 5), '08:00', '17:00'));
 console.log('Tüm mantık testleri geçti ✓');
+const tb = { malzemeler: [{ key: 't:1', ad: 'Domates', fiyat: 15 }, { key: 't:2', ad: 'Beyaz peynir', fiyat: 40 }] };
+const tk = M.tabakKalemi(tb, { 't:1': 2, 't:2': 1 }, 'az tuz');
+assert.equal(tk.birim, 70);
+assert.ok(M.kalemSatirlari({ ...tk, adet: 1 }).join('\n').includes('Domates ×2, Beyaz peynir'));
+assert.equal(M.siparisGovdesi([tk], { ad: 'a', blok: 'A', kat: '1', daire: '1', telefon: '05345912406' }, 'nakit', '').kalemler[0].tip, 'tabak');
+assert.ok(M.telefonGecerli('+90 534 591 24 06') && M.telefonGecerli('00905345912406') && !M.telefonGecerli('+900534591240'));
+console.log('Tabak ve telefon testleri geçti ✓');

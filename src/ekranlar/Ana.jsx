@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ACILIS, ISLETME, KAPANIS } from '../ayarlar';
 import { TL, acikMi } from '../mantik';
 import { git } from '../yonlendirme';
@@ -8,18 +8,34 @@ import { Gorsel, Ikon, Pencere, SepetDugmesi } from '../parcalar/parcalar';
 export default function Ana({ menu, menuHata, sepetAdet, sepetTutar, musteri, gecmis, tekrarla }) {
   const [acikSiparis, setAcikSiparis] = useState(null);
   const [kampanya, setKampanya] = useState(0);
+  const [yon, setYon] = useState('ileri');
   const acik = acikMi(new Date(), ACILIS, KAPANIS);
 
   const gunun = (menu?.urunler || []).filter((u) => u.kat === 'sicak' && (u.alt === 'corba' || u.alt === 'sicak')).slice(0, 4);
   const kampanyalar = [
     { tip: 'gunun', baslik: 'Günün Menüsü', alt: gunun.length ? gunun.map((u) => u.ad).join(' · ') : 'Bugün mutfakta ne var?', git: '/menu/sicak' },
     { tip: 'yap', baslik: 'Kendi sandviçini yap', alt: 'Ekmeğini seç, malzemeni ekle', git: '/yap/buyuk' },
+    ...(menu?.tabak?.malzemeler?.length ? [{ tip: 'tabak', baslik: 'Kendi tabağını yap', alt: 'Kahvaltını dilediğin gibi kur', git: '/tabak' }] : []),
   ];
+  // 5 sn'de bir kendiliğinden kayar; parmakla sağa/sola sürüklenince de değişir (süre baştan başlar)
   useEffect(() => {
-    const id = setInterval(() => setKampanya((k) => (k + 1) % kampanyalar.length), 5000);
-    return () => clearInterval(id);
-  }, [kampanyalar.length]);
-  const k = kampanyalar[kampanya];
+    const id = setTimeout(() => { setYon('ileri'); setKampanya((k) => (k + 1) % kampanyalar.length); }, 5000);
+    return () => clearTimeout(id);
+  }, [kampanya, kampanyalar.length]);
+  const k = kampanyalar[kampanya % kampanyalar.length];
+  const dokun = useRef(null);
+  const kaydi = useRef(false);
+  function kDokunBasla(e) { dokun.current = e.touches[0].clientX; kaydi.current = false; }
+  function kDokunBitir(e) {
+    if (dokun.current == null) return;
+    const dx = e.changedTouches[0].clientX - dokun.current;
+    dokun.current = null;
+    if (Math.abs(dx) < 40) return;
+    kaydi.current = true;
+    const n = kampanyalar.length;
+    setYon(dx < 0 ? 'ileri' : 'geri');
+    setKampanya((i) => (dx < 0 ? (i + 1) % n : (i - 1 + n) % n));
+  }
 
   const adresVar = musteri.blok && musteri.kat && musteri.daire;
   const sonlar = gecmis.slice(0, 3);
@@ -42,13 +58,17 @@ export default function Ana({ menu, menuHata, sepetAdet, sepetTutar, musteri, ge
         </span>
       </button>
 
-      <button type="button" className={`kampanya kampanya-${k.tip}`} onClick={() => git(k.git)}>
-        <span className="kampanya-etiket">{k.tip === 'gunun' ? 'Bugün mutfakta' : 'Açık büfe'}</span>
+      <button
+        type="button" key={kampanya} className={`kampanya kampanya-${k.tip} giris-${yon}`}
+        onTouchStart={kDokunBasla} onTouchEnd={kDokunBitir}
+        onClick={() => { if (kaydi.current) { kaydi.current = false; return; } git(k.git); }}
+      >
+        <span className="kampanya-etiket">{k.tip === 'gunun' ? 'Bugün mutfakta' : k.tip === 'tabak' ? 'Kahvaltı' : 'Açık büfe'}</span>
         <span className="kampanya-baslik">{k.baslik}</span>
         <span className="kampanya-alt">{k.alt}</span>
         <span className="kampanya-git">Göz at <Ikon ad="sag" boyut={16} /></span>
         <span className="kampanya-noktalar" aria-hidden="true">
-          {kampanyalar.map((_, i) => <i key={i} className={i === kampanya ? 'on' : ''} />)}
+          {kampanyalar.map((_, i) => <i key={i} className={i === kampanya % kampanyalar.length ? 'on' : ''} />)}
         </span>
       </button>
 
@@ -105,7 +125,7 @@ export function SiparisIcerik({ siparis }) {
           <span className="si-adet">{k.adet}×</span>
           <span className="si-isim">
             {k.ad}
-            {k.tip === 'byo' && <small>{[k.ekmek.ad, ...k.malzemeler.map((m) => (m.adet > 1 ? `${m.ad} ×${m.adet}` : m.ad))].join(', ')}</small>}
+            {(k.tip === 'byo' || k.tip === 'tabak') && <small>{[k.ekmek?.ad, ...k.malzemeler.map((m) => (m.adet > 1 ? `${m.ad} ×${m.adet}` : m.ad))].filter(Boolean).join(', ')}</small>}
             {k.not && <small>Not: {k.not}</small>}
           </span>
           <span className="si-fiyat">{TL(k.birim * k.adet)}</span>

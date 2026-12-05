@@ -4,11 +4,19 @@ import { git, geri } from '../yonlendirme';
 import { Gorsel, Ikon, SepetDugmesi, Sayac, Yukleniyor } from '../parcalar/parcalar';
 
 // Menü: üstte ana kategori şeridi, altında alt kategori hapları. Aşağı kaydırılır.
+function ortala(kap) {
+  const el = kap?.querySelector('.on');
+  if (!kap || !el) return;
+  const hedef = el.offsetLeft - (kap.clientWidth - el.offsetWidth) / 2;
+  kap.scrollTo({ left: Math.max(0, hedef), behavior: 'smooth' });
+}
+
 export default function Menu({ menu, katKey, sepet, ekle, azalt, sepetAdet, sepetTutar }) {
   const kategoriler = menu?.kategoriler || [];
   const kat = kategoriler.find((k) => k.key === katKey) || kategoriler[0];
   const [aktifAlt, setAktifAlt] = useState(null);
   const serit = useRef(null);
+  const altSerit = useRef(null);
   const bolumler = useRef({});
   const dokunma = useRef(null);
 
@@ -21,11 +29,12 @@ export default function Menu({ menu, katKey, sepet, ekle, azalt, sepetAdet, sepe
       .filter((g) => g.key === 'yap' || g.urunler.length > 0);
   }, [kat, menu]);
 
-  // Seçili kategori şeritte görünür olsun
+  // Seçili kategori şeritte görünür olsun (sayfa aşağı-yukarı oynamadan, sadece şerit yana kayar)
   useEffect(() => {
-    serit.current?.querySelector('.on')?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+    ortala(serit.current);
     setAktifAlt(gruplar[0]?.key || null);
   }, [kat?.key]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { ortala(altSerit.current); }, [aktifAlt]);
 
   // Kaydırdıkça hangi alt bölümdeyiz
   useEffect(() => {
@@ -74,7 +83,7 @@ export default function Menu({ menu, katKey, sepet, ekle, azalt, sepetAdet, sepe
           ))}
         </nav>
         {gruplar.length > 1 && (
-          <nav className="alt-serit" aria-label="Alt kategoriler">
+          <nav className="alt-serit" ref={altSerit} aria-label="Alt kategoriler">
             {gruplar.map((g) => (
               <button type="button" key={g.key} className={aktifAlt === g.key ? 'on' : ''} onClick={() => altaGit(g.key)}>{g.ad}</button>
             ))}
@@ -88,7 +97,7 @@ export default function Menu({ menu, katKey, sepet, ekle, azalt, sepetAdet, sepe
           <section key={g.key} className="menu-bolum" data-alt={g.key} ref={(el) => { bolumler.current[g.key] = el; }}>
             {g.ad && <h2>{g.ad}</h2>}
             {g.key === 'yap' ? (
-              <YapKarti />
+              <YapKarti tabak={kat.key === 'kahvalti'} />
             ) : g.urunler[0]?.tip === 'yemek' ? (
               <div className="yemek-liste">
                 {g.urunler.map((u) => <YemekSatiri key={u.key} u={u} sepet={sepet} ekle={ekle} azalt={azalt} />)}
@@ -109,13 +118,13 @@ export default function Menu({ menu, katKey, sepet, ekle, azalt, sepetAdet, sepe
   );
 }
 
-function YapKarti() {
+function YapKarti({ tabak }) {
   return (
-    <button type="button" className="yap-karti" onClick={() => git('/yap/buyuk')}>
+    <button type="button" className={`yap-karti ${tabak ? 'tabak' : ''}`} onClick={() => git(tabak ? '/tabak' : '/yap/buyuk')}>
       <span className="yap-karti-yazi">
         <span className="etiket">Açık büfe</span>
-        <b>Kendi sandviçini yap</b>
-        <small>Ekmeğini seç, istediğin malzemeyi ekle</small>
+        <b>{tabak ? 'Kendi tabağını yap' : 'Kendi sandviçini yap'}</b>
+        <small>{tabak ? 'Peynirden zeytine, dilediğini seç' : 'Ekmeğini seç, istediğin malzemeyi ekle'}</small>
         <span className="yap-karti-dugme">Başla <Ikon ad="sag" boyut={18} /></span>
       </span>
       <span className="yap-karti-ikon"><Ikon ad="sandvic" boyut={42} renk="#FFF4E8" kalinlik={1.7} /></span>

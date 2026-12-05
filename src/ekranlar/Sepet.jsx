@@ -159,7 +159,15 @@ export default function Sepet({ sepet, setSepet, adetDegis, musteri, setMusteri,
 
         <label className={`etiketli ${goster('telefon') && hatalar.telefon ? 'hatali' : ''}`}>
           <span>Telefon</span>
-          <input className="alan" type="tel" inputMode="tel" autoComplete="tel" value={m.telefon} onChange={(e) => setM((x) => ({ ...x, telefon: telefonBicim(e.target.value) }))} onBlur={() => setDokunuldu((d) => ({ ...d, telefon: true }))} placeholder="05xx xxx xx xx" />
+          <input
+            className="alan" type="tel" inputMode="tel" autoComplete="tel" value={m.telefon} placeholder="05xx xxx xx xx"
+            onChange={(e) => {
+              const v = e.target.value.replace(/[^\d+()\s-]/g, '').slice(0, 20);
+              // Otomatik doldurma / yapıştırma: hemen düzgün biçime çevir. Elle yazarken dokunma.
+              setM((x) => ({ ...x, telefon: v.length - (x.telefon || '').length > 1 ? telefonBicim(v) : v }));
+            }}
+            onBlur={() => { setM((x) => ({ ...x, telefon: telefonBicim(x.telefon) || x.telefon })); setDokunuldu((d) => ({ ...d, telefon: true })); }}
+          />
           {goster('telefon') && hatalar.telefon && <em>{hatalar.telefon}</em>}
         </label>
 

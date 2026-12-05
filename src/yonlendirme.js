@@ -9,6 +9,7 @@ export function rotaCoz(hash) {
   if (p[0] === 'menu') return { ad: 'menu', kat: p[1] || null, alt: p[2] || null };
   if (p[0] === 'urun') return { ad: 'urun', key: p[1] };
   if (p[0] === 'yap') return { ad: 'yap', boy: p[1] === 'kucuk' ? 'normal' : 'buyuk' };
+  if (p[0] === 'tabak') return { ad: 'tabak' };
   if (p[0] === 'sepet') return { ad: 'sepet' };
   if (p[0] === 'tamam') return { ad: 'tamam', id: p[1] };
   if (p[0] === 'gecmis') return { ad: 'gecmis' };

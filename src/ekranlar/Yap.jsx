@@ -78,10 +78,10 @@ export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepetAdet }) {
       </div>
 
       <div className="malzeme-izgara">
-        {malzemeler.map((m) => {
+        {malzemeler.map((m, i) => {
           const a = secim[m.key] || 0;
           return (
-            <div key={m.key} className={`malzeme ${a ? 'secili' : ''}`}>
+            <div key={m.key} className={`malzeme ${a ? 'secili' : ''}`} style={{ '--sira': i }}>
               <button type="button" className="malzeme-dugme" onClick={() => degistir(m.key, 1)} aria-label={`${m.ad} ekle`}>
                 <Gorsel src={m.foto} ad={m.ad} yuvarlak />
                 <span className="malzeme-isim">{m.ad}</span>
@@ -89,7 +89,7 @@ export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepetAdet }) {
               </button>
               {a > 0 && (
                 <>
-                  <span className="malzeme-rozet">{a}</span>
+                  <span className="malzeme-rozet" key={a}>{a}</span>
                   <button type="button" className="malzeme-eksi" onClick={() => degistir(m.key, -1)} aria-label={`${m.ad} azalt`}><Ikon ad="eksi" boyut={16} renk="#fff" kalinlik={3} /></button>
                 </>
               )}

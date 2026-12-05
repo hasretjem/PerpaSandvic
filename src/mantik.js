@@ -34,6 +34,27 @@ export function byoKalemi(byo, boy, ekmekKey, secim, not) {
   };
 }
 
+// ---- Kendi kahvaltı tabağını yap ----
+export function tabakFiyat(tabak, secim) {
+  if (!tabak) return 0;
+  let t = 0;
+  Object.entries(secim || {}).forEach(([key, adet]) => {
+    const m = tabak.malzemeler.find((x) => x.key === key);
+    t += (Number(m?.fiyat) || 0) * (Number(adet) || 0);
+  });
+  return Math.round(t * 100) / 100;
+}
+
+export function tabakKalemi(tabak, secim, not) {
+  const malzemeler = Object.entries(secim)
+    .filter(([, a]) => a > 0)
+    .map(([key, adet]) => ({ key, ad: tabak.malzemeler.find((m) => m.key === key)?.ad || key, adet }));
+  return {
+    uid: yeniUid(), tip: 'tabak', ad: 'Kendi kahvaltı tabağın', malzemeler,
+    birim: tabakFiyat(tabak, secim), adet: 1, not: (not || '').trim(),
+  };
+}
+
 // ---- Sepet ----
 export function urunBirim(urun, porsiyon) {
   return porsiyon === 'az' && urun.azFiyat ? Number(urun.azFiyat) : Number(urun.fiyat);
@@ -78,6 +99,10 @@ export function sepetiTazele(sepet, menu) {
   const harita = new Map(menu.urunler.map((u) => [u.key, u]));
   return sepet
     .map((k) => {
+      if (k.tip === 'tabak') {
+        const secim = Object.fromEntries(k.malzemeler.map((m) => [m.key, m.adet]));
+        return menu.tabak ? { ...k, birim: tabakFiyat(menu.tabak, secim) || k.birim } : k;
+      }
       if (k.tip === 'byo') {
         const secim = Object.fromEntries(k.malzemeler.map((m) => [m.key, m.adet]));
         return { ...k, birim: byoFiyat(menu.byo, k.boy, k.ekmek.key, secim) || k.birim };
@@ -92,17 +117,23 @@ export function sepetiTazele(sepet, menu) {
 
 // ---- Doğrulama ----
 export const telefonTemiz = (t) => (t || '').replace(/\D/g, '');
+// Otomatik doldurmadan ya da elle her biçimde gelebilir: +90 534…, 0090534…, 90 0534…, (0534) 591 24 06…
+// Ülke kodu ve baştaki sıfırlar atılır, geriye 5 ile başlayan 10 hane kalmalı.
+export function telefonCekirdek(t) {
+  let d = telefonTemiz(t);
+  if (d.startsWith('00')) d = d.slice(2);
+  if (d.startsWith('90') && d.length > 10) d = d.slice(2);
+  d = d.replace(/^0+/, '');
+  return d.slice(0, 10);
+}
 export function telefonGecerli(t) {
-  const d = telefonTemiz(t);
-  return /^05\d{9}$/.test(d) || /^5\d{9}$/.test(d) || /^905\d{9}$/.test(d);
+  return /^5\d{9}$/.test(telefonCekirdek(t));
 }
 export function telefonBicim(t) {
-  let d = telefonTemiz(t);
-  if (d.startsWith('90')) d = d.slice(2);
-  if (d.startsWith('5')) d = `0${d}`;
-  d = d.slice(0, 11);
-  const p = [d.slice(0, 4), d.slice(4, 7), d.slice(7, 9), d.slice(9, 11)].filter(Boolean);
-  return p.join(' ');
+  const c = telefonCekirdek(t);
+  if (!c) return '';
+  const d = `0${c}`;
+  return [d.slice(0, 4), d.slice(4, 7), d.slice(7, 9), d.slice(9, 11)].filter(Boolean).join(' ');
 }
 export function katGecerli(k) {
   const s = String(k ?? '').trim();
@@ -114,7 +145,10 @@ export function formHatalari(m) {
   if (m.blok !== 'A' && m.blok !== 'B') h.blok = 'Blok seçin';
   if (!katGecerli(m.kat)) h.kat = 'Kat 1 ile 13 arası olmalı';
   if (!(m.daire || '').trim()) h.daire = 'Daire no yazın';
-  if (!telefonGecerli(m.telefon)) h.telefon = 'Telefon 05xx xxx xx xx şeklinde olmalı';
+  if (!telefonGecerli(m.telefon)) {
+    const n = telefonCekirdek(m.telefon).length;
+    h.telefon = n > 0 && n < 10 ? `Numarada ${10 - n} rakam eksik görünüyor (05xx xxx xx xx)` : 'Telefon 05xx xxx xx xx şeklinde olmalı';
+  }
   return h;
 }
 
@@ -131,7 +165,9 @@ export function siparisGovdesi(sepet, musteri, odeme, not) {
     odeme,
     not: (not || '').trim(),
     toplam: sepetToplam(sepet),
-    kalemler: sepet.map((k) => (k.tip === 'byo'
+    kalemler: sepet.map((k) => (k.tip === 'tabak'
+      ? { tip: 'tabak', ad: k.ad, malzemeler: k.malzemeler, adet: k.adet, birim: k.birim, not: k.not }
+      : k.tip === 'byo'
       ? { tip: 'byo', ad: k.ad, boy: k.boy, ekmek: k.ekmek, malzemeler: k.malzemeler, adet: k.adet, birim: k.birim, not: k.not }
       : { tip: 'urun', key: k.key, ad: k.ad, porsiyon: k.porsiyon, adet: k.adet, birim: k.birim, not: k.not })),
   };
@@ -140,8 +176,8 @@ export function siparisGovdesi(sepet, musteri, odeme, not) {
 // ---- WhatsApp mesajı ----
 export function kalemSatirlari(k) {
   const satirlar = [`${k.adet}× ${k.ad} — ${TL(k.birim * k.adet)}`];
-  if (k.tip === 'byo') {
-    const ic = [k.ekmek.ad, ...k.malzemeler.map((m) => (m.adet > 1 ? `${m.ad} ×${m.adet}` : m.ad))].filter(Boolean).join(', ');
+  if (k.tip === 'byo' || k.tip === 'tabak') {
+    const ic = [k.ekmek?.ad, ...k.malzemeler.map((m) => (m.adet > 1 ? `${m.ad} ×${m.adet}` : m.ad))].filter(Boolean).join(', ');
     satirlar.push(`   ${ic}`);
   }
   if (k.not) satirlar.push(`   Not: ${k.not}`);
