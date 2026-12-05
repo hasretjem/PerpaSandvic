@@ -183,3 +183,14 @@ begin
 end $$;
 revoke all on function public.kasa_sustur(text) from public;
 grant execute on function public.kasa_sustur(text) to anon, authenticated;
+
+-- 3. adım: onaylanmadan satış ekranında açılan siparişin hangi pakette olduğu
+alter table public.web_siparisler add column if not exists acik_paket text;
+create or replace function public.kasa_paket_ac(p_anahtar text, p_id uuid, p_paket text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not _kasa_mi(p_anahtar) then raise exception 'Yetkisiz'; end if;
+  update web_siparisler set acik_paket = left(p_paket, 40) where id = p_id and durum = 'bekliyor';
+end $$;
+revoke all on function public.kasa_paket_ac(text, uuid, text) from public;
+grant execute on function public.kasa_paket_ac(text, uuid, text) to anon, authenticated;
