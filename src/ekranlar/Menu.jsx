@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { TL, sepettekiAdet } from '../mantik';
 import { git, geri } from '../yonlendirme';
 import { Gorsel, Ikon, SepetDugmesi, Sayac, Yukleniyor } from '../parcalar/parcalar';
-import SandvicSec from './SandvicSec';
 
 // Menü: üstte ana kategori şeridi, altında alt kategori hapları. Aşağı kaydırılır.
 function ortala(kap) {
@@ -13,7 +12,6 @@ function ortala(kap) {
 }
 
 export default function Menu({ menu, katKey, sepet, ekle, azalt, sepetAdet, sepetTutar, sepeteKoyKalem }) {
-  const [sandvicSec, setSandvicSec] = useState(null);
   const kategoriler = menu?.kategoriler || [];
   const kat = kategoriler.find((k) => k.key === katKey) || kategoriler[0];
   const [aktifAlt, setAktifAlt] = useState(null);
@@ -100,9 +98,13 @@ export default function Menu({ menu, katKey, sepet, ekle, azalt, sepetAdet, sepe
             {g.ad && <h2>{g.ad}</h2>}
             {g.key === 'yap' ? (
               <YapKarti tabak={kat.key === 'kahvalti'} />
-            ) : (g.urunler[0]?.tip === 'yemek' || g.urunler[0]?.tip === 'sandvic') ? (
+            ) : g.urunler[0]?.tip === 'sandvic' ? (
+              <div className="urun-izgara">
+                {g.urunler.map((u) => <SandvicKarti key={u.key} u={u} sepet={sepet} />)}
+              </div>
+            ) : g.urunler[0]?.tip === 'yemek' ? (
               <div className="yemek-liste">
-                {g.urunler.map((u) => <YemekSatiri key={u.key} u={u} sepet={sepet} ekle={ekle} azalt={azalt} sandvicAc={(boy) => setSandvicSec({ u, boy })} />)}
+                {g.urunler.map((u) => <YemekSatiri key={u.key} u={u} sepet={sepet} ekle={ekle} azalt={azalt} />)}
               </div>
             ) : (
               <div className="urun-izgara">
@@ -116,17 +118,6 @@ export default function Menu({ menu, katKey, sepet, ekle, azalt, sepetAdet, sepe
       </main>
 
       <SepetDugmesi adet={sepetAdet} toplam={sepetTutar} />
-      {sandvicSec && (
-        <SandvicSec
-          key={`${sandvicSec.u.key}-${sandvicSec.boy}`}
-          acik
-          kapat={() => setSandvicSec(null)}
-          urun={sandvicSec.u}
-          baslangicBoy={sandvicSec.boy}
-          byo={menu?.byo}
-          sepeteKoy={sepeteKoyKalem}
-        />
-      )}
     </div>
   );
 }
@@ -142,6 +133,36 @@ function YapKarti({ tabak }) {
       </span>
       <span className="yap-karti-ikon"><Ikon ad="sandvic" boyut={42} renk="#FFF4E8" kalinlik={1.7} /></span>
     </button>
+  );
+}
+
+// Online sandviç kartı: büyük fotoğraf, altında iki ekmek düğmesi. Düğme ürün sayfasını o boy seçili açar.
+function SandvicKarti({ u, sepet }) {
+  const ac = (boy) => git(`/urun/${encodeURIComponent(u.key)}${boy ? `/${boy}` : ''}`);
+  return (
+    <div className="urun-karti sandvic-karti">
+      <button type="button" className="urun-karti-foto" onClick={() => ac(null)} aria-label={`${u.ad} ayrıntısı`}>
+        <Gorsel src={u.foto} ad={u.ad} />
+      </button>
+      <div className="sandvic-karti-alt">
+        <button type="button" className="sandvic-karti-yazi" onClick={() => ac(null)}>
+          <span className="isim">{u.ad}</span>
+          {(u.kisa || u.malzemeler?.length > 0) && <span className="kisa">{u.kisa || u.malzemeler.join(', ')}</span>}
+        </button>
+        <div className="ekmek-dugmeleri">
+          {[['normal', 'Küçük ekmek'], ['buyuk', 'Büyük ekmek']].filter(([b]) => u.boylar?.[b]).map(([b, ad]) => {
+            const adet = sepettekiAdet(sepet, u.key, b);
+            return (
+              <button type="button" key={b} className={`ekmek-dugme ${adet ? 'dolu' : ''}`} onClick={() => ac(b)}>
+                <span>{ad}</span>
+                <b>{TL(u.boylar[b].fiyat)}</b>
+                {adet > 0 && <i className="ekmek-rozet" key={adet}>{adet}</i>}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -168,13 +189,13 @@ function UrunKarti({ u, sepet, ekle, azalt }) {
   );
 }
 
-function YemekSatiri({ u, sepet, ekle, azalt, sandvicAc }) {
+function YemekSatiri({ u, sepet, ekle, azalt }) {
   const sandvic = u.tip === 'sandvic';
   const porsiyonlar = sandvic
     ? [['normal', 'Küçük ekmek'], ['buyuk', 'Büyük ekmek']].filter(([b]) => u.boylar?.[b]).map(([b, ad]) => [b, ad, u.boylar[b].fiyat])
     : u.azFiyat ? [['az', 'Az porsiyon', u.azFiyat], ['tam', 'Tam porsiyon', u.fiyat]] : [['tam', 'Porsiyon', u.fiyat]];
   // Sorulu sandviç (örn. hangi ezme): seçim penceresi açılır; diğerleri doğrudan eklenir
-  const ekleVeyaSor = (p) => (sandvic && u.sorular?.length ? sandvicAc(p) : ekle(u, p));
+  const ekleVeyaSor = (p) => ekle(u, p);
   return (
     <div className="yemek-satiri">
       <button type="button" className="yemek-foto" onClick={() => git(`/urun/${encodeURIComponent(u.key)}`)} aria-label={`${u.ad} ayrıntısı`}>

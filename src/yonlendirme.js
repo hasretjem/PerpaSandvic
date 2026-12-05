@@ -7,7 +7,7 @@ export function rotaCoz(hash) {
   const p = yol.split('/').filter(Boolean).map(decodeURIComponent);
   if (p.length === 0) return { ad: 'ana' };
   if (p[0] === 'menu') return { ad: 'menu', kat: p[1] || null, alt: p[2] || null };
-  if (p[0] === 'urun') return { ad: 'urun', key: p[1] };
+  if (p[0] === 'urun') return { ad: 'urun', key: p[1], boy: p[2] === 'normal' || p[2] === 'buyuk' ? p[2] : null };
   if (p[0] === 'yap') return { ad: 'yap', boy: p[1] === 'kucuk' ? 'normal' : 'buyuk' };
   if (p[0] === 'tabak') return { ad: 'tabak' };
   if (p[0] === 'sepet') return { ad: 'sepet' };

@@ -7,6 +7,7 @@ import { git, useRota } from './yonlendirme';
 import Ana from './ekranlar/Ana';
 import Menu from './ekranlar/Menu';
 import Urun from './ekranlar/Urun';
+import UrunSandvic from './ekranlar/UrunSandvic';
 import Yap from './ekranlar/Yap';
 import Tabak from './ekranlar/Tabak';
 import Sepet from './ekranlar/Sepet';
@@ -80,7 +81,9 @@ export default function App() {
       ekran = <Menu {...ortak} katKey={rota.kat} ekle={ekle} azalt={azalt} sepeteKoyKalem={sepeteKoyByo} />;
       break;
     case 'urun':
-      ekran = <Urun key={rota.key} {...ortak} urunKey={rota.key} sepeteKoy={ekle} sepeteKoyKalem={sepeteKoyByo} />;
+      ekran = menu?.urunler.find((x) => x.key === rota.key)?.tip === 'sandvic'
+        ? <UrunSandvic key={`${rota.key}-${rota.boy}`} {...ortak} urunKey={rota.key} boyBaslangic={rota.boy} sepeteKoy={ekle} sepeteKoyKalem={sepeteKoyByo} />
+        : <Urun key={rota.key} {...ortak} urunKey={rota.key} sepeteKoy={ekle} sepeteKoyKalem={sepeteKoyByo} />;
       break;
     case 'yap':
       ekran = <Yap {...ortak} boyBaslangic={rota.boy} sepeteKoyByo={sepeteKoyByo} />;

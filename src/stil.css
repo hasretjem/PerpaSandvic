@@ -425,3 +425,35 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .ss-ekstra button { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--krem2); }
 .ss-ekstra button:last-child { background: var(--turuncu); color: #fff; }
 .ss-ekstra b { min-width: 18px; text-align: center; font-size: 18px; }
+
+/* Online sandviç kartı (2 sütun) */
+.sandvic-karti-alt { padding: 10px 10px 12px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.sandvic-karti-yazi { text-align: left; display: flex; flex-direction: column; gap: 2px; flex: 1; }
+.sandvic-karti-yazi .isim { font-weight: 700; font-size: 18px; line-height: 1.2; }
+.sandvic-karti-yazi .kisa { font-size: 14px; color: var(--kahve2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ekmek-dugmeleri { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 5px; }
+.ekmek-dugme { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 54px; padding: 4px 2px; border-radius: 12px; border: 2px solid var(--cizgi); background: var(--krem); line-height: 1.15; transition: transform .12s, border-color .15s; }
+.ekmek-dugme span { font-size: 11.5px; font-weight: 600; color: var(--kahve2); text-align: center; letter-spacing: -.01em; }
+.ekmek-dugme { min-width: 0; }
+.ekmek-dugme b { font-size: 16px; }
+.ekmek-dugme:active { transform: scale(.95); border-color: var(--turuncu); }
+.ekmek-dugme.dolu { border-color: var(--turuncu); background: #FFF3EA; }
+.ekmek-rozet { position: absolute; top: -8px; right: -6px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px; background: var(--turuncu); color: #fff; font-style: normal; font-weight: 800; font-size: 13px; display: grid; place-items: center; border: 2px solid #fff; animation: zipla .3s ease; }
+
+/* Sandviç ürün sayfası */
+.sandvic-sayfa .urun-foto-alan { flex-basis: 30dvh; }
+.sandvic-sayfa .urun-bilgi { overflow-y: auto; gap: 10px; }
+.sandvic-sayfa .urun-icerik { -webkit-line-clamp: 2; }
+.ekmek-sec { display: flex; flex-direction: column; gap: 6px; }
+.ekmek-sec-baslik { font-family: var(--baslik); font-weight: 700; font-size: 17px; color: var(--turuncu-k); }
+.ekmek-sec.titre .porsiyon-sec { animation: titre .45s ease; }
+.ekmek-sec.titre .porsiyon-sec button { animation: vurgu 1.2s ease; }
+@keyframes vurgu { 0%, 60% { border-color: var(--turuncu); background: #FFF3EA; } }
+@keyframes titre { 0%, 100% { transform: none; } 20% { transform: translateX(-8px); } 40% { transform: translateX(8px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(5px); } }
+.sandvic-soru { display: flex; flex-direction: column; gap: 6px; }
+.sandvic-soru-baslik { font-weight: 700; font-size: 16px; }
+.sandvic-sayfa .ss-secenekler button { min-height: 42px; font-size: 15px; }
+.sandvic-sayfa .ss-ekstra-ac { min-height: 48px; text-align: left; gap: 8px; }
+.sandvic-sayfa .ss-ekstra-ac span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.aciklama-kucuk { margin: 0 0 8px; font-size: 14px; color: var(--kahve2); }
+@media (max-height: 700px) { .sandvic-sayfa .urun-foto-alan { flex-basis: 22dvh; } .sandvic-sayfa .haplar { display: none; } }
