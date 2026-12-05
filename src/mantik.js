@@ -56,19 +56,50 @@ export function tabakKalemi(tabak, secim, not) {
 }
 
 // ---- Sepet ----
+export const BOY_ADI = { normal: 'Küçük ekmek', buyuk: 'Büyük ekmek' };
+const sade = (k) => !k.not && !(k.ekstralar || []).length && !(k.secimler || []).length;
+const menuKalemiMi = (k) => k.tip === 'urun' || k.tip === 'sandvic';
+
+// porsiyon: yemeklerde 'tam'|'az', online sandviçlerde ekmek boyu 'normal'|'buyuk'
 export function urunBirim(urun, porsiyon) {
+  if (urun.tip === 'sandvic') return Number(urun.boylar?.[porsiyon]?.fiyat) || 0;
   return porsiyon === 'az' && urun.azFiyat ? Number(urun.azFiyat) : Number(urun.fiyat);
 }
+const kalemAdi = (urun, porsiyon) => {
+  if (urun.tip === 'sandvic') return `${urun.ad} (${BOY_ADI[porsiyon] || porsiyon})`;
+  return porsiyon === 'az' ? `${urun.ad} (Az porsiyon)` : urun.ad;
+};
 
 export function sepeteEkle(sepet, urun, porsiyon = 'tam', adet = 1, not = '') {
   const temizNot = (not || '').trim();
-  const i = sepet.findIndex((k) => k.tip === 'urun' && k.key === urun.key && k.porsiyon === porsiyon && !k.not && !temizNot);
+  const tip = urun.tip === 'sandvic' ? 'sandvic' : 'urun';
+  const i = sepet.findIndex((k) => k.tip === tip && k.key === urun.key && k.porsiyon === porsiyon && sade(k) && !temizNot);
   if (i >= 0) return sepet.map((k, j) => (j === i ? { ...k, adet: k.adet + adet } : k));
   return [...sepet, {
-    uid: yeniUid(), tip: 'urun', key: urun.key, porsiyon,
-    ad: porsiyon === 'az' ? `${urun.ad} (Az porsiyon)` : urun.ad,
+    uid: yeniUid(), tip, key: urun.key, porsiyon,
+    ...(tip === 'sandvic' ? { boy: porsiyon, secimler: [], ekstralar: [] } : {}),
+    ad: kalemAdi(urun, porsiyon),
     birim: urunBirim(urun, porsiyon), adet, not: temizNot,
   }];
+}
+
+// Online sandviç: soru cevapları ve ekstra malzemelerle
+export function sandvicKalemi(urun, boy, secimler, ekstralar, byo, not) {
+  const ek = Object.entries(ekstralar || {}).filter(([, a]) => a > 0).map(([key, adet]) => {
+    const m = (byo?.malzemeler || []).find((x) => x.key === key);
+    return { key, ad: m?.ad || key, adet, fiyat: Number(m?.fiyat?.[boy]) || 0 };
+  });
+  const birim = urunBirim(urun, boy) + ek.reduce((t, e) => t + e.fiyat * e.adet, 0);
+  return {
+    uid: yeniUid(), tip: 'sandvic', key: urun.key, porsiyon: boy, boy,
+    ad: kalemAdi(urun, boy),
+    secimler: (urun.sorular || []).map((q) => {
+      const sec = q.secenekler.find((o) => o.id === Number(secimler?.[q.index])) || q.secenekler[0];
+      return { index: q.index, soru: q.soru, id: sec.id, ad: sec.ad };
+    }),
+    ekstralar: ek.map(({ key, ad, adet }) => ({ key, ad, adet })),
+    birim: Math.round(birim * 100) / 100, adet: 1, not: (not || '').trim(),
+  };
 }
 
 export function adetDegistir(sepet, uid, fark) {
@@ -79,14 +110,14 @@ export function adetDegistir(sepet, uid, fark) {
 
 // Menüde aynı ürün+porsiyonun sepetteki toplam adedi (kartlardaki sayaç için)
 export function sepettekiAdet(sepet, key, porsiyon = 'tam') {
-  return sepet.filter((k) => k.tip === 'urun' && k.key === key && k.porsiyon === porsiyon).reduce((t, k) => t + k.adet, 0);
+  return sepet.filter((k) => menuKalemiMi(k) && k.key === key && k.porsiyon === porsiyon).reduce((t, k) => t + k.adet, 0);
 }
 
-// Menüden azaltma: notsuz satırdan başlayarak bir adet düşer
+// Menüden azaltma: sade (notsuz, ekstrasız) satırdan başlayarak bir adet düşer
 export function menudenAzalt(sepet, key, porsiyon = 'tam') {
-  const adaylar = sepet.filter((k) => k.tip === 'urun' && k.key === key && k.porsiyon === porsiyon);
+  const adaylar = sepet.filter((k) => menuKalemiMi(k) && k.key === key && k.porsiyon === porsiyon);
   if (!adaylar.length) return sepet;
-  const hedef = adaylar.find((k) => !k.not) || adaylar[adaylar.length - 1];
+  const hedef = adaylar.find(sade) || adaylar[adaylar.length - 1];
   return adetDegistir(sepet, hedef.uid, -1);
 }
 
@@ -109,6 +140,11 @@ export function sepetiTazele(sepet, menu) {
       }
       const u = harita.get(k.key);
       if (!u) return null;
+      if (k.tip === 'sandvic') {
+        if (!u.boylar?.[k.boy]) return null;
+        const ek = (k.ekstralar || []).reduce((t, e) => t + (Number(menu.byo?.malzemeler?.find((m) => m.key === e.key)?.fiyat?.[k.boy]) || 0) * e.adet, 0);
+        return { ...k, birim: Math.round((urunBirim(u, k.boy) + ek) * 100) / 100 };
+      }
       if (k.porsiyon === 'az' && !u.azFiyat) return null;
       return { ...k, birim: urunBirim(u, k.porsiyon) };
     })
@@ -165,7 +201,9 @@ export function siparisGovdesi(sepet, musteri, odeme, not) {
     odeme,
     not: (not || '').trim(),
     toplam: sepetToplam(sepet),
-    kalemler: sepet.map((k) => (k.tip === 'tabak'
+    kalemler: sepet.map((k) => (k.tip === 'sandvic'
+      ? { tip: 'sandvic', key: k.key, ad: k.ad, boy: k.boy, secimler: k.secimler || [], ekstralar: k.ekstralar || [], adet: k.adet, birim: k.birim, not: k.not }
+      : k.tip === 'tabak'
       ? { tip: 'tabak', ad: k.ad, malzemeler: k.malzemeler, adet: k.adet, birim: k.birim, not: k.not }
       : k.tip === 'byo'
       ? { tip: 'byo', ad: k.ad, boy: k.boy, ekmek: k.ekmek, malzemeler: k.malzemeler, adet: k.adet, birim: k.birim, not: k.not }
@@ -176,6 +214,9 @@ export function siparisGovdesi(sepet, musteri, odeme, not) {
 // ---- WhatsApp mesajı ----
 export function kalemSatirlari(k) {
   const satirlar = [`${k.adet}× ${k.ad} — ${TL(k.birim * k.adet)}`];
+  if (k.tip === 'sandvic' && ((k.secimler || []).length || (k.ekstralar || []).length)) {
+    satirlar.push(`   ${[...(k.secimler || []).map((x) => x.ad), ...(k.ekstralar || []).map((e) => `+${e.ad}${e.adet > 1 ? ` ×${e.adet}` : ''}`)].join(', ')}`);
+  }
   if (k.tip === 'byo' || k.tip === 'tabak') {
     const ic = [k.ekmek?.ad, ...k.malzemeler.map((m) => (m.adet > 1 ? `${m.ad} ×${m.adet}` : m.ad))].filter(Boolean).join(', ');
     satirlar.push(`   ${ic}`);

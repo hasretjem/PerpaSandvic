@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ACILIS, ISLETME, KAPANIS } from '../ayarlar';
+import { ACILIS, ISLETME, KAPANIS, SITE } from '../ayarlar';
 import { TL, acikMi } from '../mantik';
 import { git } from '../yonlendirme';
 import { Gorsel, Ikon, Pencere, SepetDugmesi } from '../parcalar/parcalar';
@@ -13,10 +13,12 @@ export default function Ana({ menu, menuHata, sepetAdet, sepetTutar, musteri, ge
 
   const gunun = (menu?.urunler || []).filter((u) => u.kat === 'sicak' && (u.alt === 'corba' || u.alt === 'sicak')).slice(0, 4);
   const kampanyalar = [
-    { tip: 'gunun', baslik: 'Günün Menüsü', alt: gunun.length ? gunun.map((u) => u.ad).join(' · ') : 'Bugün mutfakta ne var?', git: '/menu/sicak' },
-    { tip: 'yap', baslik: 'Kendi sandviçini yap', alt: 'Ekmeğini seç, malzemeni ekle', git: '/yap/buyuk' },
-    ...(menu?.tabak?.malzemeler?.length ? [{ tip: 'tabak', baslik: 'Kendi tabağını yap', alt: 'Kahvaltını dilediğin gibi kur', git: '/tabak' }] : []),
+    ...(SITE.bannerMetin ? [{ tip: 'duyuru', baslik: SITE.bannerMetin, alt: '', git: '/menu' }] : []),
+    ...(SITE.bannerGunun === false ? [] : [{ tip: 'gunun', baslik: 'Günün Menüsü', alt: gunun.length ? gunun.map((u) => u.ad).join(' · ') : 'Bugün mutfakta ne var?', git: '/menu/sicak' }]),
+    ...(SITE.bannerYap === false ? [] : [{ tip: 'yap', baslik: 'Kendi sandviçini yap', alt: 'Ekmeğini seç, malzemeni ekle', git: '/yap/buyuk' }]),
+    ...(menu?.tabak?.malzemeler?.length && SITE.bannerTabak !== false ? [{ tip: 'tabak', baslik: 'Kendi tabağını yap', alt: 'Kahvaltını dilediğin gibi kur', git: '/tabak' }] : []),
   ];
+  if (!kampanyalar.length) kampanyalar.push({ tip: 'yap', baslik: 'Menümüze göz atın', alt: '', git: '/menu' });
   // 5 sn'de bir kendiliğinden kayar; parmakla sağa/sola sürüklenince de değişir (süre baştan başlar)
   useEffect(() => {
     const id = setTimeout(() => { setYon('ileri'); setKampanya((k) => (k + 1) % kampanyalar.length); }, 5000);
@@ -63,7 +65,7 @@ export default function Ana({ menu, menuHata, sepetAdet, sepetTutar, musteri, ge
         onTouchStart={kDokunBasla} onTouchEnd={kDokunBitir}
         onClick={() => { if (kaydi.current) { kaydi.current = false; return; } git(k.git); }}
       >
-        <span className="kampanya-etiket">{k.tip === 'gunun' ? 'Bugün mutfakta' : k.tip === 'tabak' ? 'Kahvaltı' : 'Açık büfe'}</span>
+        <span className="kampanya-etiket">{k.tip === 'gunun' ? 'Bugün mutfakta' : k.tip === 'tabak' ? 'Kahvaltı' : k.tip === 'duyuru' ? 'Duyuru' : 'Açık büfe'}</span>
         <span className="kampanya-baslik">{k.baslik}</span>
         <span className="kampanya-alt">{k.alt}</span>
         <span className="kampanya-git">Göz at <Ikon ad="sag" boyut={16} /></span>
@@ -72,6 +74,7 @@ export default function Ana({ menu, menuHata, sepetAdet, sepetTutar, musteri, ge
         </span>
       </button>
 
+      {!SITE.siparisAcik && <p className="uyari">{SITE.kapaliMesaj || 'Şu an sipariş alamıyoruz, anlayışınız için teşekkür ederiz 🙏'}</p>}
       {menuHata && !menu && <p className="uyari">Menü yüklenemedi. İnternet bağlantınızı kontrol edip sayfayı yenileyin.</p>}
 
       <nav className="kat-kutulari" aria-label="Kategoriler">
@@ -125,6 +128,7 @@ export function SiparisIcerik({ siparis }) {
           <span className="si-adet">{k.adet}×</span>
           <span className="si-isim">
             {k.ad}
+            {k.tip === 'sandvic' && ((k.secimler || []).length > 0 || (k.ekstralar || []).length > 0) && <small>{[...(k.secimler || []).map((x) => x.ad), ...(k.ekstralar || []).map((e) => `+${e.ad}`)].join(', ')}</small>}
             {(k.tip === 'byo' || k.tip === 'tabak') && <small>{[k.ekmek?.ad, ...k.malzemeler.map((m) => (m.adet > 1 ? `${m.ad} ×${m.adet}` : m.ad))].filter(Boolean).join(', ')}</small>}
             {k.not && <small>Not: {k.not}</small>}
           </span>

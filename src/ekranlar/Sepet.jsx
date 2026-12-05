@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { KATLAR, ODEMELER, WHATSAPP_NO } from '../ayarlar';
+import { KATLAR, ODEMELER, SITE, WHATSAPP_NO } from '../ayarlar';
 import { siparisVer } from '../api';
 import { TL, formHatalari, kalemSatirlari, sepetToplam, siparisGovdesi, telefonBicim, whatsappMesaji } from '../mantik';
 import { git, geri } from '../yonlendirme';
@@ -21,7 +21,7 @@ export default function Sepet({ sepet, setSepet, adetDegis, musteri, setMusteri,
 
   const hatalar = formHatalari(m);
   const odemeSecili = ODEMELER.some((o) => o.id === m.odeme);
-  const hazir = sepet.length > 0 && Object.keys(hatalar).length === 0 && odemeSecili;
+  const hazir = SITE.siparisAcik && sepet.length > 0 && Object.keys(hatalar).length === 0 && odemeSecili;
   const toplam = sepetToplam(sepet);
   const goster = (alan) => dokunuldu[alan] || dokunuldu._hepsi;
 
@@ -191,6 +191,7 @@ export default function Sepet({ sepet, setSepet, adetDegis, musteri, setMusteri,
         {dokunuldu._hepsi && !odemeSecili && <em className="hata-yazi">Ödeme yöntemi seçin</em>}
       </section>
 
+      {!SITE.siparisAcik && <p className="uyari">{SITE.kapaliMesaj || 'Şu an sipariş alamıyoruz, anlayışınız için teşekkür ederiz 🙏'}</p>}
       {hata && <p className="uyari">{hata}</p>}
       <div className="alt-bosluk" />
 

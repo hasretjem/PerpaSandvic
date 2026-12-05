@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { menuGetir } from './api';
+import { siteAyarUygula } from './ayarlar';
 import { gecmiseEkle, gecmisOku, musteriOku, musteriYaz, sepetOku, sepetYaz } from './depo';
 import { adetDegistir, menudenAzalt, sepetAdet, sepetToplam, sepeteEkle, sepetiTazele, yeniUid } from './mantik';
 import { git, useRota } from './yonlendirme';
@@ -37,7 +38,7 @@ export default function App() {
 
   useEffect(() => {
     menuGetir()
-      .then((m) => { setMenu(m); setSepet((s) => sepetiTazele(s, m)); })
+      .then((m) => { siteAyarUygula(m?.site); setMenu(m); setSepet((s) => sepetiTazele(s, m)); })
       .catch(() => setMenuHata(true));
   }, [setSepet]);
 
@@ -76,10 +77,10 @@ export default function App() {
   let ekran;
   switch (rota.ad) {
     case 'menu':
-      ekran = <Menu {...ortak} katKey={rota.kat} ekle={ekle} azalt={azalt} />;
+      ekran = <Menu {...ortak} katKey={rota.kat} ekle={ekle} azalt={azalt} sepeteKoyKalem={sepeteKoyByo} />;
       break;
     case 'urun':
-      ekran = <Urun key={rota.key} {...ortak} urunKey={rota.key} sepeteKoy={ekle} />;
+      ekran = <Urun key={rota.key} {...ortak} urunKey={rota.key} sepeteKoy={ekle} sepeteKoyKalem={sepeteKoyByo} />;
       break;
     case 'yap':
       ekran = <Yap {...ortak} boyBaslangic={rota.boy} sepeteKoyByo={sepeteKoyByo} />;

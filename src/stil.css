@@ -401,3 +401,27 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 /* Pencere ve geri bildirim */
 .ana-dugme.tamam { animation: pop .35s ease; }
 .secilen-hap { transition: transform .12s; }
+
+/* Duyuru bannerı */
+.kampanya-duyuru { background: linear-gradient(135deg, #1F6B4A, #2F9A6B); }
+.kampanya-duyuru .kampanya-baslik { font-size: 22px; }
+
+/* Online sandviç satırı */
+.yemek-kisa { display: block; font-size: 15px; font-weight: 500; color: var(--kahve2); margin-top: 2px; }
+
+/* Sandviç seçim penceresi */
+.ss-blok { margin-bottom: 16px; }
+.ss-blok h3 { font-family: var(--baslik); font-size: 18px; margin: 0 0 8px; }
+.ss-blok h3 small { font-family: var(--govde); font-weight: 500; color: var(--kahve2); font-size: 14px; }
+.ss-secenekler { display: flex; flex-wrap: wrap; gap: 8px; }
+.ss-secenekler button { display: inline-flex; align-items: center; gap: 4px; min-height: 48px; padding: 0 16px; border-radius: 999px; border: 2px solid var(--cizgi); background: var(--kart); font-weight: 700; font-size: 16px; transition: background .2s, color .2s, border-color .2s; }
+.ss-secenekler button.on { background: var(--kahve); border-color: var(--kahve); color: #fff; }
+.ss-ekstra-ac { width: 100%; display: flex; justify-content: space-between; align-items: center; min-height: 52px; padding: 0 16px; border-radius: 14px; border: 2px dashed var(--cizgi); background: var(--kart); font-weight: 700; font-size: 17px; color: var(--turuncu-k); }
+.ss-ekstralar { display: grid; gap: 6px; margin-top: 8px; }
+.ss-ekstra { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 4px 6px 4px 14px; border-radius: 14px; background: var(--kart); border: 2px solid transparent; animation: yuksel .25s ease both; }
+.ss-ekstra.on { border-color: var(--turuncu); background: #FFF3EA; }
+.ss-ekstra-ad { flex: 1; display: flex; flex-direction: column; font-weight: 700; line-height: 1.15; }
+.ss-ekstra-ad small { font-weight: 600; color: var(--kahve2); font-size: 14px; }
+.ss-ekstra button { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--krem2); }
+.ss-ekstra button:last-child { background: var(--turuncu); color: #fff; }
+.ss-ekstra b { min-width: 18px; text-align: center; font-size: 18px; }

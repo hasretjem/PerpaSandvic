@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { TL, sepettekiAdet } from '../mantik';
 import { git, geri } from '../yonlendirme';
 import { Gorsel, Ikon, SepetDugmesi, Sayac, Yukleniyor } from '../parcalar/parcalar';
+import SandvicSec from './SandvicSec';
 
 // Menü: üstte ana kategori şeridi, altında alt kategori hapları. Aşağı kaydırılır.
 function ortala(kap) {
@@ -11,7 +12,8 @@ function ortala(kap) {
   kap.scrollTo({ left: Math.max(0, hedef), behavior: 'smooth' });
 }
 
-export default function Menu({ menu, katKey, sepet, ekle, azalt, sepetAdet, sepetTutar }) {
+export default function Menu({ menu, katKey, sepet, ekle, azalt, sepetAdet, sepetTutar, sepeteKoyKalem }) {
+  const [sandvicSec, setSandvicSec] = useState(null);
   const kategoriler = menu?.kategoriler || [];
   const kat = kategoriler.find((k) => k.key === katKey) || kategoriler[0];
   const [aktifAlt, setAktifAlt] = useState(null);
@@ -98,9 +100,9 @@ export default function Menu({ menu, katKey, sepet, ekle, azalt, sepetAdet, sepe
             {g.ad && <h2>{g.ad}</h2>}
             {g.key === 'yap' ? (
               <YapKarti tabak={kat.key === 'kahvalti'} />
-            ) : g.urunler[0]?.tip === 'yemek' ? (
+            ) : (g.urunler[0]?.tip === 'yemek' || g.urunler[0]?.tip === 'sandvic') ? (
               <div className="yemek-liste">
-                {g.urunler.map((u) => <YemekSatiri key={u.key} u={u} sepet={sepet} ekle={ekle} azalt={azalt} />)}
+                {g.urunler.map((u) => <YemekSatiri key={u.key} u={u} sepet={sepet} ekle={ekle} azalt={azalt} sandvicAc={(boy) => setSandvicSec({ u, boy })} />)}
               </div>
             ) : (
               <div className="urun-izgara">
@@ -114,6 +116,17 @@ export default function Menu({ menu, katKey, sepet, ekle, azalt, sepetAdet, sepe
       </main>
 
       <SepetDugmesi adet={sepetAdet} toplam={sepetTutar} />
+      {sandvicSec && (
+        <SandvicSec
+          key={`${sandvicSec.u.key}-${sandvicSec.boy}`}
+          acik
+          kapat={() => setSandvicSec(null)}
+          urun={sandvicSec.u}
+          baslangicBoy={sandvicSec.boy}
+          byo={menu?.byo}
+          sepeteKoy={sepeteKoyKalem}
+        />
+      )}
     </div>
   );
 }
@@ -155,24 +168,32 @@ function UrunKarti({ u, sepet, ekle, azalt }) {
   );
 }
 
-function YemekSatiri({ u, sepet, ekle, azalt }) {
-  const porsiyonlar = u.azFiyat ? [['az', 'Az porsiyon', u.azFiyat], ['tam', 'Tam porsiyon', u.fiyat]] : [['tam', 'Porsiyon', u.fiyat]];
+function YemekSatiri({ u, sepet, ekle, azalt, sandvicAc }) {
+  const sandvic = u.tip === 'sandvic';
+  const porsiyonlar = sandvic
+    ? [['normal', 'Küçük ekmek'], ['buyuk', 'Büyük ekmek']].filter(([b]) => u.boylar?.[b]).map(([b, ad]) => [b, ad, u.boylar[b].fiyat])
+    : u.azFiyat ? [['az', 'Az porsiyon', u.azFiyat], ['tam', 'Tam porsiyon', u.fiyat]] : [['tam', 'Porsiyon', u.fiyat]];
+  // Sorulu sandviç (örn. hangi ezme): seçim penceresi açılır; diğerleri doğrudan eklenir
+  const ekleVeyaSor = (p) => (sandvic && u.sorular?.length ? sandvicAc(p) : ekle(u, p));
   return (
     <div className="yemek-satiri">
       <button type="button" className="yemek-foto" onClick={() => git(`/urun/${encodeURIComponent(u.key)}`)} aria-label={`${u.ad} ayrıntısı`}>
         <Gorsel src={u.foto} ad={u.ad} />
       </button>
       <div className="yemek-sag">
-        <button type="button" className="yemek-isim" onClick={() => git(`/urun/${encodeURIComponent(u.key)}`)}>{u.ad}</button>
+        <button type="button" className="yemek-isim" onClick={() => git(`/urun/${encodeURIComponent(u.key)}`)}>
+          {u.ad}
+          {sandvic && (u.kisa || u.malzemeler?.length > 0) && <small className="yemek-kisa">{u.kisa || u.malzemeler.join(', ')}</small>}
+        </button>
         <div className="porsiyonlar">
           {porsiyonlar.map(([p, ad, fiyat]) => {
             const adet = sepettekiAdet(sepet, u.key, p);
             return (
               <div key={p} className={`porsiyon ${adet ? 'secili' : ''}`}>
                 {adet > 0 ? (
-                  <Sayac adet={adet} onArti={() => ekle(u, p)} onEksi={() => azalt(u.key, p)} />
+                  <Sayac adet={adet} onArti={() => ekleVeyaSor(p)} onEksi={() => azalt(u.key, p)} />
                 ) : (
-                  <button type="button" className="porsiyon-hap" onClick={() => ekle(u, p)}>
+                  <button type="button" className="porsiyon-hap" onClick={() => ekleVeyaSor(p)}>
                     <span>{ad}</span>
                     <b>{TL(fiyat)}</b>
                   </button>
