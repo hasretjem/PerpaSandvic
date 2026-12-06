@@ -74,7 +74,7 @@ export default function UrunSandvic({ menu, urunKey, boyBaslangic, sepeteKoy, se
         <div className="urun-baslik">
           <h1>{u.ad}</h1>
         </div>
-        {u.icerik && <p className="urun-icerik">{u.icerik}</p>}
+        {(boy === 'buyuk' ? u.icerikBuyuk || u.icerik : u.icerik) && <p className="urun-icerik" key={boy}>{boy === 'buyuk' ? u.icerikBuyuk || u.icerik : u.icerik}</p>}
         {u.malzemeler?.length > 0 && (
           <div className="haplar">
             {u.malzemeler.map((m, i) => <span key={m} className="hap" style={{ background: HAP_RENK[i % HAP_RENK.length] }}>{m}</span>)}

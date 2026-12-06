@@ -443,7 +443,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 /* Sandviç ürün sayfası */
 .sandvic-sayfa .urun-foto-alan { flex-basis: 30dvh; }
 .sandvic-sayfa .urun-bilgi { overflow-y: auto; gap: 10px; }
-.sandvic-sayfa .urun-icerik { -webkit-line-clamp: 2; }
+.sandvic-sayfa .urun-icerik { -webkit-line-clamp: 3; animation: solgun .3s ease; }
 .ekmek-sec { display: flex; flex-direction: column; gap: 6px; }
 .ekmek-sec-baslik { font-family: var(--baslik); font-weight: 700; font-size: 17px; color: var(--turuncu-k); }
 .ekmek-sec.titre .porsiyon-sec { animation: titre .45s ease; }
