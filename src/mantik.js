@@ -57,16 +57,20 @@ export function tabakKalemi(tabak, secim, not) {
 
 // ---- Sepet ----
 export const BOY_ADI = { normal: 'Küçük ekmek', buyuk: 'Büyük ekmek' };
-const sade = (k) => !k.not && !(k.ekstralar || []).length && !(k.secimler || []).length;
+const sade = (k) => !k.not && !(k.ekstralar || []).length && !(k.secimler || []).length && !(k.ekler || []).length;
 const menuKalemiMi = (k) => k.tip === 'urun' || k.tip === 'sandvic';
 
 // porsiyon: yemeklerde 'tam'|'az', online sandviçlerde ekmek boyu 'normal'|'buyuk'
+// salatalarda (porsiyonlar listesi olan ürünler) 'kucuk'|'buyuk'
+export const porsiyonBul = (urun, porsiyon) => (urun.porsiyonlar || []).find((x) => x.key === porsiyon) || null;
 export function urunBirim(urun, porsiyon) {
   if (urun.tip === 'sandvic') return Number(urun.boylar?.[porsiyon]?.fiyat) || 0;
+  if (urun.porsiyonlar?.length) return Number(porsiyonBul(urun, porsiyon)?.fiyat) || 0;
   return porsiyon === 'az' && urun.azFiyat ? Number(urun.azFiyat) : Number(urun.fiyat);
 }
 const kalemAdi = (urun, porsiyon) => {
   if (urun.tip === 'sandvic') return `${urun.ad} (${BOY_ADI[porsiyon] || porsiyon})`;
+  if (urun.porsiyonlar?.length) return `${urun.ad} (${porsiyonBul(urun, porsiyon)?.ad || porsiyon})`;
   return porsiyon === 'az' ? `${urun.ad} (Az porsiyon)` : urun.ad;
 };
 
@@ -99,6 +103,45 @@ export function sandvicKalemi(urun, boy, secimler, ekstralar, byo, not) {
     }),
     ekstralar: ek.map(({ key, ad, adet }) => ({ key, ad, adet })),
     birim: Math.round(birim * 100) / 100, adet: 1, not: (not || '').trim(),
+  };
+}
+
+// ---- Seçenek şablonları (ekstralar vb.) ----
+// secim: { [grupId]: { [secenekId]: adet } }
+export function seciliEkler(urun, secim) {
+  const ek = [];
+  (urun.secenekler || []).forEach((g) => {
+    Object.entries(secim?.[g.id] || {}).forEach(([id, adet]) => {
+      const o = g.secenekler.find((x) => String(x.id) === String(id));
+      if (o && adet > 0) ek.push({ grupId: g.id, grup: g.ad, id: o.id, ad: o.ad, urunId: o.urunId ?? null, fiyat: Number(o.fiyat) || 0, adet });
+    });
+  });
+  return ek;
+}
+export const grupSayisi = (secim, g) => Object.values(secim?.[g.id] || {}).reduce((t, a) => t + (Number(a) || 0), 0);
+// Kuralları sağlamayan gruplar: { [grupId]: 'mesaj' }
+export function secimHatalari(urun, secim) {
+  const h = {};
+  (urun.secenekler || []).forEach((g) => {
+    const n = grupSayisi(secim, g);
+    if (n < g.min) h[g.id] = g.min === 1 ? 'Lütfen bir seçim yapın' : `En az ${g.min} seçim yapın`;
+    else if (g.max > 0 && n > g.max) h[g.id] = `En çok ${g.max} seçebilirsiniz`;
+  });
+  return h;
+}
+export function kuralYazisi(g) {
+  if (g.min > 0 && g.max > 0 && g.min === g.max) return `Zorunlu · ${g.min} seçin`;
+  if (g.min > 0) return `Zorunlu · en az ${g.min}${g.max > 0 ? `, en çok ${g.max}` : ''}`;
+  return g.max > 0 ? `İsteğe bağlı · en çok ${g.max}` : 'İsteğe bağlı';
+}
+export function urunKalemi(urun, porsiyon, secim, adet = 1, not = '') {
+  const ekler = seciliEkler(urun, secim);
+  const birim = urunBirim(urun, porsiyon) + ekler.reduce((t, e) => t + e.fiyat * e.adet, 0);
+  return {
+    uid: yeniUid(), tip: 'urun', key: urun.key, porsiyon,
+    ad: kalemAdi(urun, porsiyon),
+    ekler,
+    birim: Math.round(birim * 100) / 100, adet, not: (not || '').trim(),
   };
 }
 
@@ -146,7 +189,13 @@ export function sepetiTazele(sepet, menu) {
         return { ...k, birim: Math.round((urunBirim(u, k.boy) + ek) * 100) / 100 };
       }
       if (k.porsiyon === 'az' && !u.azFiyat) return null;
-      return { ...k, birim: urunBirim(u, k.porsiyon) };
+      if (u.porsiyonlar?.length && !porsiyonBul(u, k.porsiyon)) return null;
+      // Ekstraların fiyatı menüden tazelenir; menüden kalkan ekstra satırdan düşer
+      const ekler = (k.ekler || []).map((e) => {
+        const o = (u.secenekler || []).find((g) => g.id === e.grupId)?.secenekler.find((x) => String(x.id) === String(e.id));
+        return o ? { ...e, fiyat: Number(o.fiyat) || 0 } : null;
+      }).filter(Boolean);
+      return { ...k, ekler, birim: Math.round((urunBirim(u, k.porsiyon) + ekler.reduce((t, e) => t + e.fiyat * e.adet, 0)) * 100) / 100 };
     })
     .filter(Boolean);
 }
@@ -207,7 +256,7 @@ export function siparisGovdesi(sepet, musteri, odeme, not) {
       ? { tip: 'tabak', ad: k.ad, malzemeler: k.malzemeler, adet: k.adet, birim: k.birim, not: k.not }
       : k.tip === 'byo'
       ? { tip: 'byo', ad: k.ad, boy: k.boy, ekmek: k.ekmek, malzemeler: k.malzemeler, adet: k.adet, birim: k.birim, not: k.not }
-      : { tip: 'urun', key: k.key, ad: k.ad, porsiyon: k.porsiyon, adet: k.adet, birim: k.birim, not: k.not })),
+      : { tip: 'urun', key: k.key, ad: k.ad, porsiyon: k.porsiyon, ekler: (k.ekler || []).map(({ grup, id, ad, urunId, adet }) => ({ grup, id, ad, urunId, adet })), adet: k.adet, birim: k.birim, not: k.not })),
   };
 }
 
@@ -216,6 +265,9 @@ export function kalemSatirlari(k) {
   const satirlar = [`${k.adet}× ${k.ad} — ${TL(k.birim * k.adet)}`];
   if (k.tip === 'sandvic' && ((k.secimler || []).length || (k.ekstralar || []).length)) {
     satirlar.push(`   ${[...(k.secimler || []).map((x) => x.ad), ...(k.ekstralar || []).map((e) => `+${e.ad}${e.adet > 1 ? ` ×${e.adet}` : ''}`)].join(', ')}`);
+  }
+  if (k.tip === 'urun' && (k.ekler || []).length) {
+    satirlar.push(`   ${k.ekler.map((e) => `${e.fiyat > 0 ? '+' : ''}${e.ad}${e.adet > 1 ? ` ×${e.adet}` : ''}`).join(', ')}`);
   }
   if (k.tip === 'byo' || k.tip === 'tabak') {
     const ic = [k.ekmek?.ad, ...k.malzemeler.map((m) => (m.adet > 1 ? `${m.ad} ×${m.adet}` : m.ad))].filter(Boolean).join(', ');

@@ -129,6 +129,7 @@ export function SiparisIcerik({ siparis }) {
           <span className="si-isim">
             {k.ad}
             {k.tip === 'sandvic' && ((k.secimler || []).length > 0 || (k.ekstralar || []).length > 0) && <small>{[...(k.secimler || []).map((x) => x.ad), ...(k.ekstralar || []).map((e) => `+${e.ad}`)].join(', ')}</small>}
+            {k.tip === 'urun' && (k.ekler || []).length > 0 && <small>{k.ekler.map((e) => `+${e.ad}${e.adet > 1 ? ` ×${e.adet}` : ''}`).join(', ')}</small>}
             {(k.tip === 'byo' || k.tip === 'tabak') && <small>{[k.ekmek?.ad, ...k.malzemeler.map((m) => (m.adet > 1 ? `${m.ad} ×${m.adet}` : m.ad))].filter(Boolean).join(', ')}</small>}
             {k.not && <small>Not: {k.not}</small>}
           </span>

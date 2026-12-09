@@ -83,7 +83,7 @@ export default function App() {
     case 'urun':
       ekran = menu?.urunler.find((x) => x.key === rota.key)?.tip === 'sandvic'
         ? <UrunSandvic key={`${rota.key}-${rota.boy}`} {...ortak} urunKey={rota.key} boyBaslangic={rota.boy} sepeteKoy={ekle} sepeteKoyKalem={sepeteKoyByo} />
-        : <Urun key={rota.key} {...ortak} urunKey={rota.key} sepeteKoy={ekle} sepeteKoyKalem={sepeteKoyByo} />;
+        : <Urun key={`${rota.key}-${rota.boy}`} {...ortak} urunKey={rota.key} porsiyonBaslangic={rota.boy} sepeteKoy={ekle} sepeteKoyKalem={sepeteKoyByo} />;
       break;
     case 'yap':
       ekran = <Yap {...ortak} boyBaslangic={rota.boy} sepeteKoyByo={sepeteKoyByo} />;

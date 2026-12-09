@@ -43,3 +43,26 @@ assert.ok(M.kalemSatirlari({ ...tk, adet: 1 }).join('\n').includes('Domates ×2,
 assert.equal(M.siparisGovdesi([tk], { ad: 'a', blok: 'A', kat: '1', daire: '1', telefon: '05345912406' }, 'nakit', '').kalemler[0].tip, 'tabak');
 assert.ok(M.telefonGecerli('+90 534 591 24 06') && M.telefonGecerli('00905345912406') && !M.telefonGecerli('+900534591240'));
 console.log('Tabak ve telefon testleri geçti ✓');
+
+// ---- Salata: küçük/büyük boy + seçenek şablonu ----
+{
+  const m = await import('../src/mantik.js');
+  const assert = (await import('node:assert/strict')).default;
+  const sal = { key: 'p:1074', ad: 'Sade Salata', fiyat: 115, tip: 'yemek', porsiyonlar: [{ key: 'kucuk', ad: 'Küçük boy', fiyat: 115 }, { key: 'buyuk', ad: 'Büyük boy', fiyat: 150 }],
+    secenekler: [{ id: 's1', ad: 'Ekstra', min: 0, max: 2, tekrar: true, secenekler: [{ id: 'o1', ad: 'Tavuk', fiyat: 120, urunId: 1084 }, { id: 'o2', ad: 'Sossuz', fiyat: 0, urunId: null }] },
+      { id: 's2', ad: 'Sos', min: 1, max: 1, tekrar: false, secenekler: [{ id: 'a', ad: 'Nar ekşili', fiyat: 0 }] }] };
+  assert.equal(m.urunBirim(sal, 'buyuk'), 150);
+  assert.deepEqual(Object.keys(m.secimHatalari(sal, {})), ['s2']);
+  assert.deepEqual(m.secimHatalari(sal, { s1: { o1: 3 }, s2: { a: 1 } }), { s1: 'En çok 2 seçebilirsiniz' });
+  const k = m.urunKalemi(sal, 'kucuk', { s1: { o1: 2, o2: 1 }, s2: { a: 1 } }, 1, '');
+  assert.equal(k.birim, 115 + 240);
+  assert.equal(k.ad, 'Sade Salata (Küçük boy)');
+  const g = m.siparisGovdesi([k], { ad: 'A', telefon: '05345912406', blok: 'A', kat: 3, daire: '5' }, 'nakit', '');
+  assert.equal(g.kalemler[0].ekler.length, 3);
+  assert.equal(g.kalemler[0].ekler[0].urunId, 1084);
+  const yeni = { ...sal, porsiyonlar: [{ key: 'kucuk', ad: 'Küçük boy', fiyat: 125 }, { key: 'buyuk', ad: 'Büyük boy', fiyat: 160 }], secenekler: [{ ...sal.secenekler[0], secenekler: [{ id: 'o1', ad: 'Tavuk', fiyat: 130, urunId: 1084 }] }, sal.secenekler[1]] };
+  const t = m.sepetiTazele([k], { urunler: [yeni] });
+  assert.equal(t[0].birim, 125 + 260);
+  assert.equal(m.sepeteEkle([], sal, 'buyuk')[0].birim, 150);
+  console.log('Salata ve seçenek testleri geçti ✓');
+}

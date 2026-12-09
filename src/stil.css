@@ -457,3 +457,25 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .sandvic-sayfa .ss-ekstra-ac span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .aciklama-kucuk { margin: 0 0 8px; font-size: 14px; color: var(--kahve2); }
 @media (max-height: 700px) { .sandvic-sayfa .urun-foto-alan { flex-basis: 22dvh; } .sandvic-sayfa .haplar { display: none; } }
+
+/* ---- Seçenekli ürün sayfası (salata ekstraları vb.) ---- */
+.urun-sayfa.secenekli .urun-bilgi { overflow-y: auto; }
+.secenek-grup { border-radius: 16px; padding: 2px 0; transition: background .3s; }
+.secenek-grup h2 { font-family: var(--baslik); font-size: 19px; margin: 6px 0 8px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
+.secenek-grup h2 small { font-family: var(--govde); font-size: 14px; font-weight: 600; color: var(--kahve2); }
+.secenek-grup h2 small.zorunlu { color: var(--turuncu-k); }
+.secenek-grup.hatali { animation: titre .45s ease; }
+.secenek-hata { margin: -4px 0 8px; color: #B3261E; font-weight: 700; font-size: 15px; }
+.secenek-liste { display: grid; gap: 8px; }
+.secenek { display: flex; align-items: center; gap: 8px; min-height: 58px; padding: 6px 8px 6px 6px; border-radius: 16px; background: var(--kart); border: 2px solid var(--cizgi); transition: border-color .2s, background .2s; }
+.secenek.on { border-color: var(--turuncu); background: #FFF3EA; }
+.secenek-grup.hatali .secenek { border-color: #E8A39C; }
+.secenek-ana { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 46px; text-align: left; background: none; border: 0; padding: 0 0 0 6px; }
+.secenek-foto { width: 52px; height: 52px; flex: 0 0 52px; border-radius: 12px; overflow: hidden; background: var(--krem2); }
+.secenek-foto img { width: 100%; height: 100%; object-fit: cover; }
+.secenek-ad { flex: 1; min-width: 0; display: flex; flex-direction: column; font-weight: 700; font-size: 17px; line-height: 1.2; }
+.secenek-ad small { font-size: 15px; font-weight: 700; color: var(--turuncu-k); }
+.secenek-tik { width: 30px; height: 30px; flex: 0 0 30px; border-radius: 9px; border: 2px solid var(--cizgi); display: grid; place-items: center; transition: background .2s, border-color .2s; }
+.secenek-tik.yuvarlak { border-radius: 50%; }
+.secenek.on .secenek-tik { background: var(--turuncu); border-color: var(--turuncu); }
+.secenek-arti { width: 44px; height: 44px; flex: 0 0 44px; border-radius: 50%; background: var(--turuncu); display: grid; place-items: center; border: 0; }

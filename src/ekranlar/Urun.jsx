@@ -1,14 +1,20 @@
-import { useState } from 'react';
-import { TL, urunBirim } from '../mantik';
+import { useRef, useState } from 'react';
+import { TL, grupSayisi, kuralYazisi, porsiyonBul, secimHatalari, seciliEkler, urunBirim, urunKalemi } from '../mantik';
 import { git, geri } from '../yonlendirme';
 import { FotoBuyuk, Gorsel, Ikon, NotPenceresi, Sayac } from '../parcalar/parcalar';
 
 const HAP_RENK = ['#FDE9D6', '#E9F1DF', '#FCEFC9', '#F6DDD2', '#E6EEF6', '#F3E3EE'];
 
 // Ürün sayfası: ekrana sığar, kaydırma yok.
-export default function Urun({ menu, urunKey, sepeteKoy, sepeteKoyKalem, sepetAdet }) {
+export default function Urun({ menu, urunKey, porsiyonBaslangic, sepeteKoy, sepeteKoyKalem, sepetAdet }) {
   const u = menu?.urunler.find((x) => x.key === urunKey);
-  const [porsiyon, setPorsiyon] = useState('tam');
+  const [porsiyon, setPorsiyon] = useState(() => {
+    if (u?.porsiyonlar?.length) return porsiyonBul(u, porsiyonBaslangic) ? porsiyonBaslangic : u.porsiyonlar[0].key;
+    return porsiyonBaslangic === 'az' && u?.azFiyat ? 'az' : 'tam';
+  });
+  const [secim, setSecim] = useState({});
+  const [hatalar, setHatalar] = useState({});
+  const gruplarRef = useRef({});
   const [adet, setAdet] = useState(1);
   const [not, setNot] = useState('');
   const [notAcik, setNotAcik] = useState(false);
@@ -25,16 +31,44 @@ export default function Urun({ menu, urunKey, sepeteKoy, sepeteKoyKalem, sepetAd
     );
   }
   const iyiler = (u.iyiGider || []).map((k) => menu.urunler.find((x) => x.key === k)).filter(Boolean).slice(0, 2);
-  const birim = urunBirim(u, porsiyon);
+  const gruplar = u.secenekler || [];
+  const ekToplam = seciliEkler(u, secim).reduce((t, e) => t + e.fiyat * e.adet, 0);
+  const birim = urunBirim(u, porsiyon) + ekToplam;
+
+  // Seçenek dokunuşu: tek seçimlik grupta (en çok 1) diğerinin yerine geçer; tekrar açıksa adet artar
+  function secenekDegis(g, o, fark) {
+    setHatalar((h) => { const y = { ...h }; delete y[g.id]; return y; });
+    setSecim((s0) => {
+      const mevcut = { ...(s0[g.id] || {}) };
+      const simdiki = mevcut[o.id] || 0;
+      let yeni = Math.max(0, simdiki + fark);
+      if (!g.tekrar) yeni = Math.min(1, yeni);
+      if (fark > 0 && g.max === 1 && !g.tekrar) return { ...s0, [g.id]: { [o.id]: 1 } };
+      const toplam = Object.values(mevcut).reduce((t, a) => t + a, 0) - simdiki + yeni;
+      if (fark > 0 && g.max > 0 && toplam > g.max) {
+        setHatalar((h) => ({ ...h, [g.id]: `En çok ${g.max} seçebilirsiniz` }));
+        return s0;
+      }
+      if (yeni) mevcut[o.id] = yeni; else delete mevcut[o.id];
+      return { ...s0, [g.id]: mevcut };
+    });
+  }
 
   function ekle() {
-    sepeteKoy(u, porsiyon, adet, not);
+    const h = secimHatalari(u, secim);
+    if (Object.keys(h).length) {
+      setHatalar(h);
+      gruplarRef.current[Object.keys(h)[0]]?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    if (gruplar.length) sepeteKoyKalem(urunKalemi(u, porsiyon, secim, adet, not));
+    else sepeteKoy(u, porsiyon, adet, not);
     setEklendi(true);
     setTimeout(() => geri(), 650);
   }
 
   return (
-    <div className="urun-sayfa">
+    <div className={`urun-sayfa ${gruplar.length ? 'secenekli' : ''}`}>
       <div className="urun-foto-alan">
         <button type="button" className="urun-foto" onClick={() => setFotoAcik(true)} aria-label="Fotoğrafı büyüt">
           <Gorsel src={u.foto} ad={u.ad} />
@@ -59,15 +93,41 @@ export default function Urun({ menu, urunKey, sepeteKoy, sepeteKoyKalem, sepetAd
             {u.malzemeler.map((m, i) => <span key={m} className="hap" style={{ background: HAP_RENK[i % HAP_RENK.length] }}>{m}</span>)}
           </div>
         )}
-        {u.azFiyat && (
+        {(u.porsiyonlar?.length > 1 || u.azFiyat) && (
           <div className="porsiyon-sec" role="radiogroup" aria-label="Porsiyon">
-            {[['az', 'Az porsiyon', u.azFiyat], ['tam', 'Tam porsiyon', u.fiyat]].map(([p, ad, f]) => (
+            {(u.porsiyonlar?.length ? u.porsiyonlar.map((x) => [x.key, x.ad, x.fiyat]) : [['az', 'Az porsiyon', u.azFiyat], ['tam', 'Tam porsiyon', u.fiyat]]).map(([p, ad, f]) => (
               <button type="button" key={p} role="radio" aria-checked={porsiyon === p} className={porsiyon === p ? 'on' : ''} onClick={() => setPorsiyon(p)}>
                 <span>{ad}</span><b>{TL(f)}</b>
               </button>
             ))}
           </div>
         )}
+        {gruplar.map((g) => {
+          const n = grupSayisi(secim, g);
+          return (
+            <section key={g.id} ref={(el) => { gruplarRef.current[g.id] = el; }} className={`secenek-grup ${hatalar[g.id] ? 'hatali' : ''}`}>
+              <h2>{g.ad} <small className={g.min > 0 ? 'zorunlu' : ''}>{kuralYazisi(g)}{n > 0 ? ` · ${n} seçildi` : ''}</small></h2>
+              {hatalar[g.id] && <p className="secenek-hata">{hatalar[g.id]}</p>}
+              <div className="secenek-liste">
+                {g.secenekler.map((o) => {
+                  const adetO = secim[g.id]?.[o.id] || 0;
+                  return (
+                    <div key={o.id} className={`secenek ${adetO ? 'on' : ''}`}>
+                      <button type="button" className="secenek-ana" onClick={() => secenekDegis(g, o, adetO && !g.tekrar ? -1 : 1)} aria-pressed={adetO > 0}>
+                        {o.foto && <span className="secenek-foto"><Gorsel src={o.foto} ad={o.ad} /></span>}
+                        <span className="secenek-ad">{o.ad}<small>{o.fiyat > 0 ? `+${TL(o.fiyat)}` : 'Ücretsiz'}</small></span>
+                        {!g.tekrar && <span className={`secenek-tik ${g.max === 1 ? 'yuvarlak' : ''}`}>{adetO ? <Ikon ad="tik" boyut={18} renk="#fff" /> : null}</span>}
+                      </button>
+                      {g.tekrar && (adetO > 0
+                        ? <Sayac adet={adetO} onArti={() => secenekDegis(g, o, 1)} onEksi={() => secenekDegis(g, o, -1)} />
+                        : <button type="button" className="secenek-arti" aria-label={`${o.ad} ekle`} onClick={() => secenekDegis(g, o, 1)}><Ikon ad="arti" renk="#fff" kalinlik={2.6} /></button>)}
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          );
+        })}
         {iyiler.length > 0 && (
           <div className="iyi-gider">
             <h2>Yanına iyi gider</h2>
