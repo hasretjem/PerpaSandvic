@@ -300,3 +300,34 @@ export function acikMi(simdi, acilis, kapanis) {
   const [kh, km] = kapanis.split(':').map(Number);
   return dk >= ah * 60 + am && dk < kh * 60 + km;
 }
+
+// ---- Tükendi (Hippos'ta işaretlenir, sadece o gün geçerli) ve sıcak yemeklerin günü ----
+export const bugun = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Istanbul' });
+export const tukendiMi = (u) => !!u && u.tukendi === bugun();
+// Mutfak bugünün menüsünü gönderdi mi? Göndermediyse sıcak yemekler gösterilmez (dünün yemekleri satılmasın)
+export const sicakHazirMi = (menu) => !!menu && menu.mutfakTarihi === bugun();
+export function musaitMi(menu, u) {
+  if (!u) return false;
+  if (tukendiMi(u)) return false;
+  if (u.kat === 'sicak' && !sicakHazirMi(menu)) return false;
+  return true;
+}
+// Sepette artık verilemeyecek satırlar: [{ uid, ad, neden }]
+export function sepetSorunlari(sepet, menu) {
+  if (!menu) return [];
+  const harita = new Map(menu.urunler.map((u) => [u.key, u]));
+  const tabakMal = new Map((menu.tabak?.malzemeler || []).map((m) => [m.key, m]));
+  const sorunlar = [];
+  sepet.forEach((k) => {
+    if (menuKalemiMi(k)) {
+      const u = harita.get(k.key);
+      if (!u) sorunlar.push({ uid: k.uid, ad: k.ad, neden: 'menüde yok' });
+      else if (tukendiMi(u)) sorunlar.push({ uid: k.uid, ad: k.ad, neden: 'tükendi' });
+      else if (u.kat === 'sicak' && !sicakHazirMi(menu)) sorunlar.push({ uid: k.uid, ad: k.ad, neden: 'bugünün yemekleri henüz hazır değil' });
+    } else if (k.tip === 'tabak') {
+      const biten = (k.malzemeler || []).filter((m) => tukendiMi(tabakMal.get(m.key))).map((m) => m.ad);
+      if (biten.length) sorunlar.push({ uid: k.uid, ad: k.ad, neden: `tükendi: ${biten.join(', ')}` });
+    }
+  });
+  return sorunlar;
+}

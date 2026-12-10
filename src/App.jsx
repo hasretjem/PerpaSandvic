@@ -37,11 +37,21 @@ export default function App() {
   }, []);
   const setMusteri = useCallback((m) => { setMusteriHam(m); musteriYaz(m); }, []);
 
-  useEffect(() => {
-    menuGetir()
-      .then((m) => { siteAyarUygula(m?.site); setMenu(m); setSepet((s) => sepetiTazele(s, m)); })
-      .catch(() => setMenuHata(true));
+  // Menü: açılışta, sayfaya geri dönülünce (tükendi / günün yemekleri değişmiş olabilir) ve sipariş göndermeden hemen önce
+  const menuTazele = useCallback(async () => {
+    const m = await menuGetir();
+    siteAyarUygula(m?.site);
+    setMenu(m);
+    setSepet((s) => sepetiTazele(s, m));
+    return m;
   }, [setSepet]);
+  useEffect(() => {
+    menuTazele().catch(() => setMenuHata(true));
+    const gorunur = () => { if (document.visibilityState === 'visible') menuTazele().catch(() => {}); };
+    document.addEventListener('visibilitychange', gorunur);
+    const t = setInterval(() => { if (document.visibilityState === 'visible') menuTazele().catch(() => {}); }, 120000);
+    return () => { document.removeEventListener('visibilitychange', gorunur); clearInterval(t); };
+  }, [menuTazele]);
 
   useEffect(() => {
     if (!bildirim) return undefined;
@@ -92,7 +102,7 @@ export default function App() {
       ekran = <Tabak {...ortak} sepeteKoyByo={sepeteKoyByo} />;
       break;
     case 'sepet':
-      ekran = <Sepet sepet={sepet} setSepet={setSepet} adetDegis={adetDegis} musteri={musteri} setMusteri={setMusteri} siparisBitti={siparisBitti} />;
+      ekran = <Sepet menu={menu} menuTazele={menuTazele} sepet={sepet} setSepet={setSepet} adetDegis={adetDegis} musteri={musteri} setMusteri={setMusteri} siparisBitti={siparisBitti} />;
       break;
     case 'tamam':
       ekran = <Tamam key={rota.id} id={rota.id} gecmis={gecmis} durumGuncelle={durumGuncelle} />;

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ACILIS, ISLETME, KAPANIS, SITE } from '../ayarlar';
-import { TL, acikMi } from '../mantik';
+import { TL, acikMi, sicakHazirMi } from '../mantik';
 import { git } from '../yonlendirme';
 import { Gorsel, Ikon, Pencere, SepetDugmesi } from '../parcalar/parcalar';
 
@@ -11,10 +11,10 @@ export default function Ana({ menu, menuHata, sepetAdet, sepetTutar, musteri, ge
   const [yon, setYon] = useState('ileri');
   const acik = acikMi(new Date(), ACILIS, KAPANIS);
 
-  const gunun = (menu?.urunler || []).filter((u) => u.kat === 'sicak' && (u.alt === 'corba' || u.alt === 'sicak')).slice(0, 4);
+  const gunun = sicakHazirMi(menu) ? (menu?.urunler || []).filter((u) => u.kat === 'sicak' && (u.alt === 'corba' || u.alt === 'sicak')).slice(0, 4) : [];
   const kampanyalar = [
     ...(SITE.bannerMetin ? [{ tip: 'duyuru', baslik: SITE.bannerMetin, alt: '', git: '/menu' }] : []),
-    ...(SITE.bannerGunun === false ? [] : [{ tip: 'gunun', baslik: 'Günün Menüsü', alt: gunun.length ? gunun.map((u) => u.ad).join(' · ') : 'Bugün mutfakta ne var?', git: '/menu/sicak' }]),
+    ...(SITE.bannerGunun === false ? [] : [{ tip: 'gunun', baslik: 'Günün Menüsü', alt: gunun.length ? gunun.map((u) => u.ad).join(' · ') : menu && !sicakHazirMi(menu) ? `Bugünün yemekleri hazırlanıyor · saat ${SITE.yemekSaati || '10:00'} gibi` : 'Bugün mutfakta ne var?', git: '/menu/sicak' }]),
     ...(SITE.bannerYap === false ? [] : [{ tip: 'yap', baslik: 'Kendi sandviçini yap', alt: 'Ekmeğini seç, malzemeni ekle', git: '/yap/buyuk' }]),
     ...(menu?.tabak?.malzemeler?.length && SITE.bannerTabak !== false ? [{ tip: 'tabak', baslik: 'Kendi tabağını yap', alt: 'Kahvaltını dilediğin gibi kur', git: '/tabak' }] : []),
   ];

@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { TL, grupSayisi, kuralYazisi, porsiyonBul, secimHatalari, seciliEkler, urunBirim, urunKalemi } from '../mantik';
+import { TL, musaitMi, tukendiMi, grupSayisi, kuralYazisi, porsiyonBul, secimHatalari, seciliEkler, urunBirim, urunKalemi } from '../mantik';
 import { git, geri } from '../yonlendirme';
 import { FotoBuyuk, Gorsel, Ikon, NotPenceresi, Sayac } from '../parcalar/parcalar';
 
@@ -32,6 +32,7 @@ export default function Urun({ menu, urunKey, porsiyonBaslangic, sepeteKoy, sepe
   }
   const iyiler = (u.iyiGider || []).map((k) => menu.urunler.find((x) => x.key === k)).filter(Boolean).slice(0, 2);
   const gruplar = u.secenekler || [];
+  const musait = musaitMi(menu, u);
   const ekToplam = seciliEkler(u, secim).reduce((t, e) => t + e.fiyat * e.adet, 0);
   const birim = urunBirim(u, porsiyon) + ekToplam;
 
@@ -149,8 +150,8 @@ export default function Urun({ menu, urunKey, porsiyonBaslangic, sepeteKoy, sepe
           <button type="button" className="ikinci-dugme" onClick={() => setNotAcik(true)}><Ikon ad="not" boyut={20} /> {not ? 'Notu düzenle' : 'Not ekle'}</button>
           <Sayac adet={adet} buyuk onArti={() => setAdet((a) => Math.min(20, a + 1))} onEksi={() => setAdet((a) => Math.max(1, a - 1))} />
         </div>
-        <button type="button" className={`ana-dugme ${eklendi ? 'tamam' : ''}`} onClick={ekle} disabled={eklendi}>
-          {eklendi ? <><Ikon ad="tik" /> Sepete eklendi</> : <>Sepete ekle · {TL(birim * adet)}</>}
+        <button type="button" className={`ana-dugme ${eklendi ? 'tamam' : ''} ${musait ? '' : 'pasif'}`} onClick={ekle} disabled={eklendi || !musait}>
+          {eklendi ? <><Ikon ad="tik" /> Sepete eklendi</> : !musait ? <>{tukendiMi(u) ? 'Tükendi' : 'Bugünün yemekleri henüz hazır değil'}</> : <>Sepete ekle · {TL(birim * adet)}</>}
         </button>
       </footer>
 

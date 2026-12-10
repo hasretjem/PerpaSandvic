@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { TL, sepettekiAdet } from '../mantik';
+import { TL, sepettekiAdet, sicakHazirMi, tukendiMi } from '../mantik';
+import { SITE } from '../ayarlar';
 import { git, geri } from '../yonlendirme';
 import { Gorsel, Ikon, SepetDugmesi, Sayac, Yukleniyor } from '../parcalar/parcalar';
 
@@ -20,12 +21,17 @@ export default function Menu({ menu, katKey, sepet, ekle, azalt, sepetAdet, sepe
   const bolumler = useRef({});
   const dokunma = useRef(null);
 
+  const sicakBekliyor = kat?.key === 'sicak' && !!menu && !sicakHazirMi(menu);
   const gruplar = useMemo(() => {
     if (!kat || !menu) return [];
+    if (kat.key === 'sicak' && !sicakHazirMi(menu)) return [];
     const urunler = menu.urunler.filter((u) => u.kat === kat.key);
     const altlar = kat.altlar?.length ? kat.altlar : [{ key: '_', ad: '' }];
     return altlar
-      .map((a) => ({ ...a, urunler: a.key === 'yap' ? [] : urunler.filter((u) => (altlar.length === 1 && a.key === '_') || u.alt === a.key) }))
+      .map((a) => ({ ...a, urunler: a.key === 'yap' ? [] : urunler
+        .filter((u) => (altlar.length === 1 && a.key === '_') || u.alt === a.key)
+        // Tükenenler kendi alt kategorisinin sonuna
+        .map((u, i) => [u, i]).sort((x, y) => (tukendiMi(x[0]) - tukendiMi(y[0])) || x[1] - y[1]).map(([u]) => u) }))
       .filter((g) => g.key === 'yap' || g.urunler.length > 0);
   }, [kat, menu]);
 
@@ -113,7 +119,15 @@ export default function Menu({ menu, katKey, sepet, ekle, azalt, sepetAdet, sepe
             )}
           </section>
         ))}
-        {menu && gruplar.length === 0 && <p className="bos-yazi">Bu kategoride şu an ürün yok.</p>}
+        {sicakBekliyor && (
+          <div className="sicak-bekliyor">
+            <span className="sicak-bekliyor-ikon" aria-hidden="true">🍲</span>
+            <h2>Bugünün yemekleri hazırlanıyor</h2>
+            <p>Saat {SITE.yemekSaati || '10:00'} gibi tekrar bakabilirsiniz :)</p>
+            <p className="kucuk">Bu arada sandviç ve kahvaltılarımız hazır.</p>
+          </div>
+        )}
+        {menu && !sicakBekliyor && gruplar.length === 0 && <p className="bos-yazi">Bu kategoride şu an ürün yok.</p>}
         <div className="alt-bosluk" />
       </main>
 
@@ -139,8 +153,9 @@ function YapKarti({ tabak }) {
 // Online sandviç kartı: büyük fotoğraf, altında iki ekmek düğmesi. Düğme ürün sayfasını o boy seçili açar.
 function SandvicKarti({ u, sepet }) {
   const ac = (boy) => git(`/urun/${encodeURIComponent(u.key)}${boy ? `/${boy}` : ''}`);
+  const tk = tukendiMi(u);
   return (
-    <div className="urun-karti sandvic-karti">
+    <div className={`urun-karti sandvic-karti ${tk ? 'tukendi' : ''}`}>
       <button type="button" className="urun-karti-foto" onClick={() => ac(null)} aria-label={`${u.ad} ayrıntısı`}>
         <Gorsel src={u.foto} ad={u.ad} />
       </button>
@@ -149,7 +164,7 @@ function SandvicKarti({ u, sepet }) {
           <span className="isim">{u.ad}</span>
           {(u.kisa || u.malzemeler?.length > 0) && <span className="kisa">{u.kisa || u.malzemeler.join(', ')}</span>}
         </button>
-        <div className="ekmek-dugmeleri">
+        {tk ? <div className="tukendi-serit">Tükendi</div> : <div className="ekmek-dugmeleri">
           {[['normal', 'Küçük ekmek'], ['buyuk', 'Büyük ekmek']].filter(([b]) => u.boylar?.[b]).map(([b, ad]) => {
             const adet = sepettekiAdet(sepet, u.key, b);
             return (
@@ -160,7 +175,7 @@ function SandvicKarti({ u, sepet }) {
               </button>
             );
           })}
-        </div>
+        </div>}
       </div>
     </div>
   );
@@ -169,14 +184,15 @@ function SandvicKarti({ u, sepet }) {
 function UrunKarti({ u, sepet, ekle: ekleDogrudan, azalt }) {
   const adet = sepettekiAdet(sepet, u.key, 'tam');
   const ekle = (x, p) => (x.secenekler?.length ? git(`/urun/${encodeURIComponent(x.key)}`) : ekleDogrudan(x, p));
+  const tk = tukendiMi(u);
   return (
-    <div className="urun-karti">
+    <div className={`urun-karti ${tk ? 'tukendi' : ''}`}>
       <div className="urun-karti-ust">
         <button type="button" className="urun-karti-foto" onClick={() => git(`/urun/${encodeURIComponent(u.key)}`)} aria-label={`${u.ad} ayrıntısı`}>
           <Gorsel src={u.foto} ad={u.ad} />
         </button>
         <div className="urun-karti-ekle">
-          {adet > 0
+          {tk ? <span className="tukendi-etiket">Tükendi</span> : adet > 0
             ? <Sayac adet={adet} onArti={() => ekle(u, 'tam')} onEksi={() => azalt(u.key, 'tam')} />
             : <button type="button" className="arti-dugme" aria-label={`${u.ad} sepete ekle`} onClick={() => ekle(u, 'tam')}><Ikon ad="arti" renk="#fff" kalinlik={2.6} /></button>}
         </div>
@@ -198,8 +214,9 @@ function YemekSatiri({ u, sepet, ekle, azalt }) {
     : u.azFiyat ? [['az', 'Az porsiyon', u.azFiyat], ['tam', 'Tam porsiyon', u.fiyat]] : [['tam', 'Porsiyon', u.fiyat]];
   // Seçenekli ürün (örn. salata ekstraları): ürün sayfası o porsiyon seçili açılır; diğerleri doğrudan eklenir
   const ekleVeyaSor = (p) => (u.secenekler?.length ? git(`/urun/${encodeURIComponent(u.key)}/${p}`) : ekle(u, p));
+  const tk = tukendiMi(u);
   return (
-    <div className="yemek-satiri">
+    <div className={`yemek-satiri ${tk ? 'tukendi' : ''}`}>
       <button type="button" className="yemek-foto" onClick={() => git(`/urun/${encodeURIComponent(u.key)}`)} aria-label={`${u.ad} ayrıntısı`}>
         <Gorsel src={u.foto} ad={u.ad} />
       </button>
@@ -208,7 +225,7 @@ function YemekSatiri({ u, sepet, ekle, azalt }) {
           {u.ad}
           {sandvic && (u.kisa || u.malzemeler?.length > 0) && <small className="yemek-kisa">{u.kisa || u.malzemeler.join(', ')}</small>}
         </button>
-        <div className="porsiyonlar">
+        {tk ? <div className="tukendi-serit">Tükendi</div> : <div className="porsiyonlar">
           {porsiyonlar.map(([p, ad, fiyat]) => {
             const adet = sepettekiAdet(sepet, u.key, p);
             return (
@@ -225,7 +242,7 @@ function YemekSatiri({ u, sepet, ekle, azalt }) {
               </div>
             );
           })}
-        </div>
+        </div>}
       </div>
     </div>
   );

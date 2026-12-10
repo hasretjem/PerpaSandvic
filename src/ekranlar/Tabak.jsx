@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { TL, tabakFiyat, tabakKalemi } from '../mantik';
+import { TL, tabakFiyat, tabakKalemi, tukendiMi } from '../mantik';
 import { git, geri } from '../yonlendirme';
 import { Gorsel, Ikon, NotPenceresi } from '../parcalar/parcalar';
 
@@ -10,7 +10,8 @@ export default function Tabak({ menu, sepeteKoyByo, sepetAdet }) {
   const [not, setNot] = useState('');
   const [notAcik, setNotAcik] = useState(false);
   const [eklendi, setEklendi] = useState(false);
-  const malzemeler = tabak?.malzemeler || [];
+  // Tükenenler listenin sonuna
+  const malzemeler = [...(tabak?.malzemeler || [])].map((m, i) => [m, i]).sort((x, y) => (tukendiMi(x[0]) - tukendiMi(y[0])) || x[1] - y[1]).map(([m]) => m);
   const fiyat = tabakFiyat(tabak, secim);
   const secilenler = Object.entries(secim).filter(([, a]) => a > 0);
 
@@ -60,12 +61,13 @@ export default function Tabak({ menu, sepeteKoyByo, sepetAdet }) {
           <div className="malzeme-izgara">
             {malzemeler.map((m, i) => {
               const a = secim[m.key] || 0;
+              const tk = tukendiMi(m);
               return (
-                <div key={m.key} className={`malzeme ${a ? 'secili' : ''}`} style={{ '--sira': i }}>
-                  <button type="button" className="malzeme-dugme" onClick={() => degistir(m.key, 1)} aria-label={`${m.ad} ekle`}>
+                <div key={m.key} className={`malzeme ${a ? 'secili' : ''} ${tk ? 'tukendi' : ''}`} style={{ '--sira': i }}>
+                  <button type="button" className="malzeme-dugme" onClick={() => { if (!tk) degistir(m.key, 1); }} aria-label={`${m.ad} ekle`} disabled={tk}>
                     <Gorsel src={m.foto} ad={m.ad} yuvarlak />
                     <span className="malzeme-isim">{m.ad}</span>
-                    <span className="malzeme-fiyat">{TL(m.fiyat)}</span>
+                    <span className="malzeme-fiyat">{tk ? 'Tükendi' : TL(m.fiyat)}</span>
                   </button>
                   {a > 0 && (
                     <>

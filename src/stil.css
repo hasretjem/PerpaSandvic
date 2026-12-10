@@ -479,3 +479,29 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .secenek-tik.yuvarlak { border-radius: 50%; }
 .secenek.on .secenek-tik { background: var(--turuncu); border-color: var(--turuncu); }
 .secenek-arti { width: 44px; height: 44px; flex: 0 0 44px; border-radius: 50%; background: var(--turuncu); display: grid; place-items: center; border: 0; }
+
+/* ---- Tükendi (Hippos'tan, sadece o gün) ---- */
+.urun-karti.tukendi .urun-karti-foto, .yemek-satiri.tukendi .yemek-foto, .sandvic-karti.tukendi .urun-karti-foto { filter: grayscale(1); opacity: .55; }
+.urun-karti.tukendi .isim, .urun-karti.tukendi .fiyat, .urun-karti.tukendi .kisa,
+.yemek-satiri.tukendi .yemek-isim, .sandvic-karti.tukendi .sandvic-karti-yazi { opacity: .55; }
+.tukendi-etiket { display: inline-flex; align-items: center; height: 34px; padding: 0 12px; border-radius: 999px; background: var(--kahve2); color: #fff; font-weight: 800; font-size: 14px; letter-spacing: .02em; box-shadow: var(--golge); }
+.tukendi-serit { display: flex; align-items: center; justify-content: flex-end; min-height: 44px; padding: 0 4px; font-weight: 800; font-size: 16px; color: var(--kahve2); letter-spacing: .02em; }
+.tukendi-serit::before { content: ''; flex: 1; height: 1px; margin-right: 10px; background: var(--cizgi); }
+.malzeme.tukendi { opacity: .5; filter: grayscale(1); }
+.malzeme.tukendi .malzeme-fiyat { font-weight: 800; }
+
+/* Sıcak yemekler: mutfak bugünün menüsünü henüz göndermedi */
+.sicak-bekliyor { margin: 28px 4px; padding: 28px 20px; text-align: center; background: var(--kart); border: 2px dashed var(--cizgi); border-radius: 22px; animation: sbBelir .4s ease both; }
+.sicak-bekliyor-ikon { font-size: 52px; display: block; margin-bottom: 8px; animation: buhar 2.4s ease-in-out infinite; }
+.sicak-bekliyor h2 { font-family: var(--baslik); font-size: 23px; margin: 0 0 8px; color: var(--kahve); }
+.sicak-bekliyor p { margin: 0; font-size: 18px; color: var(--kahve2); line-height: 1.4; }
+.sicak-bekliyor p.kucuk { margin-top: 12px; font-size: 15px; }
+@keyframes buhar { 50% { transform: translateY(-4px) rotate(-4deg); } }
+@keyframes sbBelir { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* Sepette artık verilemeyen ürün */
+.sepet-uyari { margin: 0 0 12px; padding: 12px 14px; border-radius: 14px; background: #FDECEA; color: var(--kirmizi); font-weight: 700; font-size: 16px; line-height: 1.35; }
+.sepet-satir.sorunlu { background: #FFF5F4; border-radius: 12px; outline: 2px solid #F3B8B2; outline-offset: 2px; }
+.sepet-satir.sorunlu b { text-decoration: line-through; color: var(--kahve2); }
+.sepet-sorun { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; color: var(--kirmizi); font-weight: 700; font-size: 15px; }
+.sepet-sorun button { border: 0; background: var(--kirmizi); color: #fff; font-weight: 800; font-size: 14px; padding: 7px 12px; border-radius: 999px; }

@@ -66,3 +66,27 @@ console.log('Tabak ve telefon testleri geçti ✓');
   assert.equal(m.sepeteEkle([], sal, 'buyuk')[0].birim, 150);
   console.log('Salata ve seçenek testleri geçti ✓');
 }
+
+// ---- Tükendi ve sıcak yemek günü ----
+{
+  const m = await import('../src/mantik.js');
+  const assert = (await import('node:assert/strict')).default;
+  const b = m.bugun();
+  const menu = { mutfakTarihi: '2000-01-01', urunler: [
+    { key: 'p:1', ad: 'Nohut', kat: 'sicak', fiyat: 130 },
+    { key: 'p:2', ad: 'Ayran', kat: 'icecek', fiyat: 30, tukendi: b },
+    { key: 'p:3', ad: 'Tost', kat: 'sandvic', fiyat: 90, tukendi: '2000-01-01' },
+  ], tabak: { malzemeler: [{ key: 't:9', ad: 'Bal', fiyat: 40, tukendi: b }] } };
+  assert.equal(m.musaitMi(menu, menu.urunler[0]), false);
+  assert.equal(m.musaitMi({ ...menu, mutfakTarihi: b }, menu.urunler[0]), true);
+  assert.equal(m.musaitMi(menu, menu.urunler[1]), false);
+  assert.equal(m.musaitMi(menu, menu.urunler[2]), true); // dünkü tükendi sabah açılır
+  const sepet = [
+    { uid: 'a', tip: 'urun', key: 'p:2', ad: 'Ayran', porsiyon: 'tam', adet: 1, birim: 30 },
+    { uid: 'b', tip: 'urun', key: 'p:3', ad: 'Tost', porsiyon: 'tam', adet: 1, birim: 90 },
+    { uid: 'c', tip: 'tabak', ad: 'Tabak', malzemeler: [{ key: 't:9', ad: 'Bal', adet: 1 }], adet: 1, birim: 40 },
+  ];
+  const s = m.sepetSorunlari(sepet, menu);
+  assert.deepEqual(s.map((x) => x.uid), ['a', 'c']);
+  console.log('Tükendi testleri geçti ✓');
+}

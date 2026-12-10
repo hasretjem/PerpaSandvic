@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { TL, sandvicKalemi } from '../mantik';
+import { TL, sandvicKalemi, tukendiMi } from '../mantik';
 import { git, geri } from '../yonlendirme';
 import { FotoBuyuk, Gorsel, Ikon, NotPenceresi, Pencere, Sayac } from '../parcalar/parcalar';
 
@@ -33,6 +33,7 @@ export default function UrunSandvic({ menu, urunKey, boyBaslangic, sepeteKoy, se
   const secilenEkstra = Object.entries(ekstra).filter(([, a]) => a > 0);
   const kalem = boy ? sandvicKalemi(u, boy, secim, ekstra, menu.byo, not) : null;
   const toplam = kalem ? kalem.birim * adet : 0;
+  const musait = !tukendiMi(u);
 
   function degis(key, fark) {
     setEkstra((e) => {
@@ -122,8 +123,8 @@ export default function UrunSandvic({ menu, urunKey, boyBaslangic, sepeteKoy, se
           <button type="button" className="ikinci-dugme" onClick={() => setNotAcik(true)}><Ikon ad="not" boyut={20} /> {not ? 'Notu düzenle' : 'Not ekle'}</button>
           <Sayac adet={adet} buyuk onArti={() => setAdet((a) => Math.min(20, a + 1))} onEksi={() => setAdet((a) => Math.max(1, a - 1))} />
         </div>
-        <button type="button" className={`ana-dugme ${eklendi ? 'tamam' : ''} ${boy ? '' : 'pasif'}`} onClick={ekle} disabled={eklendi}>
-          {eklendi ? <><Ikon ad="tik" /> Sepete eklendi</> : boy ? <>Sepete ekle · {TL(toplam)}</> : <>Önce ekmek seçin</>}
+        <button type="button" className={`ana-dugme ${eklendi ? 'tamam' : ''} ${boy && musait ? '' : 'pasif'}`} onClick={ekle} disabled={eklendi || !musait}>
+          {eklendi ? <><Ikon ad="tik" /> Sepete eklendi</> : !musait ? <>Tükendi</> : boy ? <>Sepete ekle · {TL(toplam)}</> : <>Önce ekmek seçin</>}
         </button>
       </footer>
 

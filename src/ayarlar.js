@@ -24,7 +24,7 @@ const TUM_ODEMELER = [
 export let ODEMELER = TUM_ODEMELER;
 
 // Hippos › Web Menü › Site ayarları'ndan gelen değerler (menüyle birlikte yayınlanır)
-export let SITE = { siparisAcik: true, kapaliMesaj: '', bannerGunun: true, bannerYap: true, bannerTabak: true, bannerMetin: '' };
+export let SITE = { siparisAcik: true, kapaliMesaj: '', bannerGunun: true, bannerYap: true, bannerTabak: true, bannerMetin: '', yemekSaati: '10:00' };
 export function siteAyarUygula(s) {
   if (!s) return;
   if (s.acilis) ACILIS = s.acilis;

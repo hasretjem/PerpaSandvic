@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { KATLAR, ODEMELER, SITE, WHATSAPP_NO } from '../ayarlar';
 import { siparisVer } from '../api';
-import { TL, formHatalari, kalemSatirlari, sepetToplam, siparisGovdesi, telefonBicim, whatsappMesaji } from '../mantik';
+import { TL, formHatalari, kalemSatirlari, sepetSorunlari, sepetToplam, siparisGovdesi, telefonBicim, whatsappMesaji } from '../mantik';
 import { git, geri } from '../yonlendirme';
 import { Ikon, NotPenceresi, Pencere, Sayac } from '../parcalar/parcalar';
 
 // Sepet + teslimat formu + ödeme. Aşağı kaydırılır.
-export default function Sepet({ sepet, setSepet, adetDegis, musteri, setMusteri, siparisBitti }) {
+export default function Sepet({ menu, menuTazele, sepet, setSepet, adetDegis, musteri, setMusteri, siparisBitti }) {
   const [m, setM] = useState(musteri);
   const [siparisNotu, setSiparisNotu] = useState('');
   const [dokunuldu, setDokunuldu] = useState({});
@@ -21,7 +21,9 @@ export default function Sepet({ sepet, setSepet, adetDegis, musteri, setMusteri,
 
   const hatalar = formHatalari(m);
   const odemeSecili = ODEMELER.some((o) => o.id === m.odeme);
-  const hazir = SITE.siparisAcik && sepet.length > 0 && Object.keys(hatalar).length === 0 && odemeSecili;
+  const sorunlar = sepetSorunlari(sepet, menu);
+  const sorunHarita = new Map(sorunlar.map((x) => [x.uid, x]));
+  const hazir = SITE.siparisAcik && sepet.length > 0 && Object.keys(hatalar).length === 0 && odemeSecili && !sorunlar.length;
   const toplam = sepetToplam(sepet);
   const goster = (alan) => dokunuldu[alan] || dokunuldu._hepsi;
 
@@ -35,12 +37,20 @@ export default function Sepet({ sepet, setSepet, adetDegis, musteri, setMusteri,
   async function gonder() {
     setDokunuldu({ _hepsi: true });
     if (!hazir) {
-      formRef.current?.querySelector('.hatali')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      formRef.current?.querySelector('.hatali, .sepet-satir.sorunlu')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
     setGonderiliyor(true);
     setHata('');
     try {
+      // Göndermeden hemen önce menüyü tazele: bu arada tükenen ürün varsa sipariş gitmez
+      let guncel = menu;
+      try { guncel = await menuTazele(); } catch { /* bağlantı yoksa elimizdeki menüyle */ }
+      if (sepetSorunlari(sepet, guncel).length) {
+        setHata('Sepetinizdeki bazı ürünler az önce tükendi. Lütfen işaretli ürünleri çıkarıp tekrar deneyin.');
+        setTimeout(() => formRef.current?.querySelector('.sepet-satir.sorunlu')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
+        return;
+      }
       const sonuc = await siparisVer(siparisGovdesi(sepet, m, m.odeme, siparisNotu));
       const odemeAd = ODEMELER.find((o) => o.id === m.odeme)?.ad || '';
       const mesaj = whatsappMesaji({ kod: sonuc.kod, sepet, musteri: m, odemeAd, not: siparisNotu });
@@ -103,14 +113,24 @@ export default function Sepet({ sepet, setSepet, adetDegis, musteri, setMusteri,
         </div>
       </header>
 
+      {sorunlar.length > 0 && (
+        <div className="sepet-uyari">Sepetinizdeki {sorunlar.length === 1 ? 'bir ürün' : `${sorunlar.length} ürün`} şu an verilemiyor. Çıkarıp siparişinizi gönderebilirsiniz.</div>
+      )}
       <section className="kart-bolum">
         {sepet.map((k) => {
           const [, ...alt] = kalemSatirlari(k);
+          const sorun = sorunHarita.get(k.uid);
           return (
-            <div key={k.uid} className="sepet-satir">
+            <div key={k.uid} className={`sepet-satir ${sorun ? 'sorunlu' : ''}`}>
               <div className="sepet-satir-yazi">
                 <b>{k.ad}</b>
                 {alt.map((s) => <small key={s}>{s.trim()}</small>)}
+                {sorun && (
+                  <span className="sepet-sorun">
+                    {sorun.neden === 'tükendi' ? 'Bu ürün tükendi 😔' : `Şu an verilemiyor: ${sorun.neden}`}
+                    <button type="button" onClick={() => setSepet((s) => s.filter((x) => x.uid !== k.uid))}>Sepetten çıkar</button>
+                  </span>
+                )}
                 <button type="button" className="bag kucuk" onClick={() => setNotDuzen(k)}>{k.not ? 'Notu düzenle' : '+ Not ekle'}</button>
               </div>
               <div className="sepet-satir-sag">
