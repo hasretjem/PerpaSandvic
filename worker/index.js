@@ -51,6 +51,7 @@ export default {
       nesne.writeHttpMetadata(basliklar);
       basliklar.set('etag', nesne.httpEtag);
       basliklar.set('Cache-Control', 'public, max-age=31536000, immutable');
+      basliklar.set('Access-Control-Allow-Origin', '*'); // Hippos mevcut fotoğrafın arka planını silebilsin
       return new Response(nesne.body, { headers: basliklar });
     }
 
