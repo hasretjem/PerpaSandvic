@@ -15,18 +15,33 @@ async function rpc(ad, govde) {
 }
 
 const MENU_KOPYA = 'perpa_menu_kopya';
+// Aynı adlı malzeme (Kendi Sandviçini Yap ↔ Kendi Tabağını Yap) tek fotoğrafla yetinsin.
+// Hippos da bunu yapıyor; eski sürümde kalmış bir kasa yayınlasa bile sitede eksik kalmasın.
+export function malzemeFotoPaylas(m) {
+  const listeler = [m?.byo?.malzemeler || [], m?.tabak?.malzemeler || []].flat();
+  const ad = (x) => String(x.ad || '').toLocaleLowerCase('tr-TR').replace(/\s+/g, ' ').trim();
+  const kaynak = new Map();
+  listeler.forEach((x) => { if (x.foto && !kaynak.has(ad(x))) kaynak.set(ad(x), x); });
+  listeler.forEach((x) => {
+    const k = kaynak.get(ad(x));
+    if (x.foto || !k) return;
+    x.foto = k.foto;
+    if (k.dekupe) { x.dekupe = true; x.grup = k.grup; x.zemin = k.zemin; }
+  });
+  return m;
+}
 export async function menuGetir() {
   try {
     const m = await rpc('web_menu_oku');
     if (m && m.kategoriler) {
       try { localStorage.setItem(MENU_KOPYA, JSON.stringify(m)); } catch { /* yer yok */ }
-      return m;
+      return malzemeFotoPaylas(m);
     }
     throw new Error('Menü henüz yayınlanmadı');
   } catch (e) {
     try {
       const k = JSON.parse(localStorage.getItem(MENU_KOPYA) || 'null');
-      if (k) return { ...k, eski: true };
+      if (k) return malzemeFotoPaylas({ ...k, eski: true });
     } catch { /* bozuk kopya */ }
     throw e;
   }
