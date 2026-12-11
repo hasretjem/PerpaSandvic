@@ -30,12 +30,14 @@ export function Ikon({ ad, boyut = 22, renk = 'currentColor', kalinlik = 2 }) {
 const TONLAR = ['#FDE9D6', '#FCEFC9', '#F6DDD2', '#E9F1DF', '#F3E3EE', '#E6EEF6'];
 export const fotoYolu = (f) => (!f ? null : /^(https?:)?\/\//.test(f) || f.startsWith('/') ? f : `/foto/${f}`);
 
-export function Gorsel({ src: ham, ad, yuvarlak, className = '', style }) {
+// zemin: arka planı silinmiş (dekupe) malzeme fotoğrafı, malzeme grubunun renginde dairede durur
+export function Gorsel({ src: ham, ad, yuvarlak, zemin, className = '', style }) {
   const [hata, setHata] = useState(false);
   const src = fotoYolu(ham);
   const ton = TONLAR[[...(ad || 'x')].reduce((t, c) => t + c.charCodeAt(0), 0) % TONLAR.length];
   if (src && !hata) {
-    return <img className={`gorsel ${yuvarlak ? 'yuvarlak' : ''} ${className}`} src={src} alt={ad || ''} loading="lazy" onError={() => setHata(true)} style={style} />;
+    const st = zemin ? { background: zemin, ...style } : style;
+    return <img className={`gorsel ${yuvarlak ? 'yuvarlak' : ''} ${zemin ? 'dekupe' : ''} ${className}`} src={src} alt={ad || ''} loading="lazy" onError={() => setHata(true)} style={st} />;
   }
   return (
     <div className={`gorsel bos ${yuvarlak ? 'yuvarlak' : ''} ${className}`} style={{ background: ton, ...style }} role="img" aria-label={ad || ''}>
