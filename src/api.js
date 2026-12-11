@@ -19,7 +19,7 @@ const MENU_KOPYA = 'perpa_menu_kopya';
 // Hippos da bunu yapıyor; eski sürümde kalmış bir kasa yayınlasa bile sitede eksik kalmasın.
 export function malzemeFotoPaylas(m) {
   const listeler = [m?.byo?.malzemeler || [], m?.tabak?.malzemeler || []].flat();
-  const ad = (x) => String(x.ad || '').toLocaleLowerCase('tr-TR').replace(/\s+/g, ' ').trim();
+  const ad = (x) => String(x.ad || '').replace(/\(.*?\)/g, ' ').toLocaleLowerCase('tr-TR').replace(/\s+/g, ' ').trim();
   const kaynak = new Map();
   listeler.forEach((x) => { if (x.foto && !kaynak.has(ad(x))) kaynak.set(ad(x), x); });
   listeler.forEach((x) => {
