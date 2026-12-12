@@ -611,3 +611,48 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .kk { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; }
 .kk-serit { justify-content: center; }
 .kk-serit .kk-yazi { height: auto; }
+
+/* ---- Ana sayfa v2: kaymaz, tek ekran (Getir) ---- */
+.ana { height: 100dvh; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 0; padding: 0 0 calc(8px + env(safe-area-inset-bottom)); }
+.ana.sepetli { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+.ana-bas { flex: none; padding: calc(8px + env(safe-area-inset-top)) 10px 8px; gap: 0; }
+.adres-hap { min-height: 50px; padding: 5px 10px 5px 5px; box-shadow: none; }
+.adres-hap .adres-ikon { width: 38px; height: 38px; }
+.adres-hap .adres-yazi small { font-size: 12px; }
+.adres-hap .adres-yazi b { font-size: 15px; }
+.adres-durum { flex: none; display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 800; color: var(--yesil); }
+.adres-durum::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.adres-durum.kapali { color: var(--kahve2); }
+
+.kampanya-alan { flex: none; position: relative; }
+.kampanya-alan .kampanya { position: relative; width: 100%; height: clamp(92px, 16dvh, 150px); min-height: 0; border-radius: 0; padding: 8px 16px 0; justify-content: flex-start; gap: 2px; }
+.kampanya-alan .kampanya::after { right: -30px; top: -60px; }
+.kampanya-alan .kampanya-etiket { font-size: 12px; }
+.kampanya-alan .kampanya-alt { font-family: var(--baslik); font-size: clamp(18px, 3dvh, 24px); font-weight: 800; opacity: 1; line-height: 1.12; max-width: 72%; -webkit-line-clamp: 2; }
+.kampanya-kavis { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: 42%; fill: var(--krem); pointer-events: none; }
+.kampanya-baslik-alan { display: flex; flex-direction: column; align-items: flex-end; width: 100%; padding: 0 14px; margin-top: -6px; text-align: right; line-height: 1.15; position: relative; z-index: 1; }
+.kampanya-baslik-alan .kampanya-baslik { font-family: var(--baslik); font-size: 20px; font-weight: 800; color: var(--kahve); }
+.kampanya-kisa { font-size: 14px; color: var(--kahve2); }
+.kampanya-alan .kampanya-noktalar { position: static; padding: 4px 14px 0; }
+
+.kk-izgara { flex: 1 1 auto; min-height: 0; grid-auto-rows: 1fr; padding: 6px 10px 6px; }
+.kk-buyuk, .kk-orta, .kk-serit { height: auto; aspect-ratio: auto; min-height: 0; }
+.kk-yazi { padding: 9px 10px 0 12px; }
+.kk-yazi b { font-size: clamp(16px, 2.4dvh, 20px); }
+.kk-yazi small { font-size: 13px; -webkit-line-clamp: 1; }
+.kk-buyuk .kk-yazi { padding: 11px 0 0 14px; }
+.kk-buyuk .kk-yazi b { font-size: clamp(20px, 3.2dvh, 26px); }
+.kk-buyuk .kk-yazi small { font-size: 14px; -webkit-line-clamp: 2; }
+.kk-serit { flex-direction: row; align-items: center; justify-content: flex-start; }
+.kk-serit .kk-yazi { flex-direction: row; align-items: baseline; gap: 8px; padding: 0 0 0 14px; max-width: 70%; }
+.kk-serit .kk-yazi b { font-size: 17px; }
+.kk-rozet { bottom: 8px; left: 12px; font-size: 12px; padding: 3px 8px; }
+@media (min-width: 520px) { .kk-orta { aspect-ratio: auto; } }
+
+.sonlar-mini { flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 0 10px; height: 64px; }
+.son-mini { display: flex; align-items: stretch; background: var(--kart); border: 1px solid var(--cizgi); border-radius: 14px; overflow: hidden; min-width: 0; }
+.son-mini-ic { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; text-align: left; padding: 0 6px 0 10px; line-height: 1.2; }
+.son-mini-ic small { font-size: 12px; color: var(--kahve2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.son-mini-ic b { font-size: 14px; color: var(--kahve); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.son-mini-tekrar { flex: none; width: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; background: var(--yesil-a); color: var(--yesil-k); font-size: 11px; font-weight: 800; }
+.son-mini-tekrar:active { background: #D3EBDD; }

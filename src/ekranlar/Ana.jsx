@@ -22,12 +22,12 @@ export default function Ana({ menu, menuHata, sepetAdet, sepetTutar, musteri, ge
 
   const gunun = sicakHazirMi(menu) ? (menu?.urunler || []).filter((u) => u.kat === 'sicak' && (u.alt === 'corba' || u.alt === 'sicak')).slice(0, 4) : [];
   const kampanyalar = [
-    ...(SITE.bannerMetin ? [{ tip: 'duyuru', baslik: SITE.bannerMetin, alt: '', git: '/menu' }] : []),
-    ...(SITE.bannerGunun === false ? [] : [{ tip: 'gunun', baslik: 'Günün Menüsü', alt: gunun.length ? gunun.map((u) => u.ad).join(' · ') : menu && !sicakHazirMi(menu) ? `Bugünün yemekleri hazırlanıyor · saat ${SITE.yemekSaati || '10:00'} gibi` : 'Bugün mutfakta ne var?', git: '/menu/sicak' }]),
-    ...(SITE.bannerYap === false ? [] : [{ tip: 'yap', baslik: 'Kendi sandviçini yap', alt: 'Ekmeğini seç, malzemeni ekle', git: '/yap/buyuk' }]),
-    ...(menu?.tabak?.malzemeler?.length && SITE.bannerTabak !== false ? [{ tip: 'tabak', baslik: 'Kendi tabağını yap', alt: 'Kahvaltını dilediğin gibi kur', git: '/tabak' }] : []),
+    ...(SITE.bannerMetin ? [{ tip: 'duyuru', etiket: 'Duyuru', baslik: 'Perpa Sandviç', alt: SITE.bannerMetin, kisa: 'Afiyet olsun', git: '/menu' }] : []),
+    ...(SITE.bannerGunun === false ? [] : [{ tip: 'gunun', etiket: 'Bugün mutfakta', baslik: 'Günün Menüsü', alt: gunun.length ? gunun.map((u) => u.ad).join(', ') : menu && !sicakHazirMi(menu) ? 'Bugünün yemekleri hazırlanıyor' : 'Bugün mutfakta ne var?', kisa: menu && !sicakHazirMi(menu) ? `Saat ${SITE.yemekSaati || '10:00'} gibi hazır` : 'Ev yemekleri, çorba, zeytinyağlılar', git: '/menu/sicak' }]),
+    ...(SITE.bannerYap === false ? [] : [{ tip: 'yap', etiket: 'Sandviç', baslik: 'Kendi sandviçini yap', alt: 'Ekmeğini seç, malzemeni ekle', kisa: 'Küçük ya da büyük ekmek', git: '/yap/buyuk' }]),
+    ...(menu?.tabak?.malzemeler?.length && SITE.bannerTabak !== false ? [{ tip: 'tabak', etiket: 'Kahvaltı', baslik: 'Kendi tabağını yap', alt: 'Kahvaltını dilediğin gibi kur', kisa: 'Sevdiklerini seç, tabağın hazır', git: '/tabak' }] : []),
   ];
-  if (!kampanyalar.length) kampanyalar.push({ tip: 'yap', baslik: 'Menümüze göz atın', alt: '', git: '/menu' });
+  if (!kampanyalar.length) kampanyalar.push({ tip: 'yap', etiket: '', baslik: 'Menümüze göz atın', alt: 'Perpa Sandviç', kisa: '', git: '/menu' });
   // 5 sn'de bir kendiliğinden kayar; parmakla sağa/sola sürüklenince de değişir (süre baştan başlar)
   useEffect(() => {
     const id = setTimeout(() => { setYon('ileri'); setKampanya((k) => (k + 1) % kampanyalar.length); }, 5000);
@@ -80,36 +80,33 @@ export default function Ana({ menu, menuHata, sepetAdet, sepetTutar, musteri, ge
     </button>
   );
 
+  const satirlar = [...(buyuk ? ['1.35fr'] : []), ...Array(orta.length / 2).fill('1fr'), ...seritler.map(() => '.5fr')];
+
   return (
-    <div className="ana">
+    <div className={`ana ${sepetAdet > 0 ? 'sepetli' : ''}`}>
       <header className="ana-bas">
-        <div className="ana-bas-ust">
-          <div className="logo">
-            <span className="logo-ikon"><Ikon ad="sandvic" renk="#9E2A2B" /></span>
-            <span className="logo-isim">{ISLETME}</span>
-          </div>
-          <span className={`acik-rozet ${acik ? '' : 'kapali'}`}>{acik ? 'Açık' : 'Kapalı'} · {ACILIS}–{KAPANIS}</span>
-        </div>
         <button type="button" className="adres-hap" onClick={() => git('/sepet')}>
-          <span className="adres-ikon"><Ikon ad="bina" renk="#9E2A2B" /></span>
+          <span className="adres-ikon"><Ikon ad="bina" renk="#9E2A2B" boyut={20} /></span>
           <span className="adres-yazi">
-            <small>{musteri.ad ? `${musteri.ad} için teslimat` : 'Teslimat adresi'}</small>
+            <small>{musteri.ad ? `${musteri.ad} için teslimat` : `${ISLETME} · teslimat adresi`}</small>
             <b>{adresVar ? `${musteri.blok} Blok · ${musteri.kat}. Kat · No ${musteri.daire}` : 'Perpa içine teslimat'}</b>
           </span>
-          <Ikon ad="sag" boyut={18} renk="#6B6661" />
+          <span className={`adres-durum ${acik ? '' : 'kapali'}`} title={`${ACILIS}–${KAPANIS}`}>{acik ? 'Açık' : 'Kapalı'}</span>
         </button>
       </header>
 
-      <section className="kampanya-alan">
+      <section className="kampanya-alan" onTouchStart={kDokunBasla} onTouchEnd={kDokunBitir}>
         <button
           type="button" key={kampanya} className={`kampanya kampanya-${k.tip} giris-${yon}`}
-          onTouchStart={kDokunBasla} onTouchEnd={kDokunBitir}
           onClick={() => { if (kaydi.current) { kaydi.current = false; return; } git(k.git); }}
         >
-          <span className="kampanya-etiket">{k.tip === 'gunun' ? 'Bugün mutfakta' : k.tip === 'tabak' ? 'Kahvaltı' : k.tip === 'duyuru' ? 'Duyuru' : 'Sandviç'}</span>
-          <span className="kampanya-baslik">{k.baslik}</span>
+          {k.etiket && <span className="kampanya-etiket">{k.etiket}</span>}
           <span className="kampanya-alt">{k.alt}</span>
-          <span className="kampanya-git">Göz at <Ikon ad="sag" boyut={16} /></span>
+          <svg className="kampanya-kavis" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60 L0 50 C 130 40, 260 18, 400 0 L400 60 Z" /></svg>
+        </button>
+        <button type="button" className="kampanya-baslik-alan" onClick={() => git(k.git)}>
+          <span className="kampanya-baslik">{k.baslik}</span>
+          {k.kisa && <span className="kampanya-kisa">{k.kisa}</span>}
         </button>
         <span className="kampanya-noktalar" aria-hidden="true">
           {kampanyalar.map((_, i) => <i key={i} className={i === kampanya % kampanyalar.length ? 'on' : ''} />)}
@@ -119,30 +116,27 @@ export default function Ana({ menu, menuHata, sepetAdet, sepetTutar, musteri, ge
       {!SITE.siparisAcik && <p className="uyari">{SITE.kapaliMesaj || 'Şu an sipariş alamıyoruz, anlayışınız için teşekkür ederiz 🙏'}</p>}
       {menuHata && !menu && <p className="uyari">Menü yüklenemedi. İnternet bağlantınızı kontrol edip sayfayı yenileyin.</p>}
 
-      <nav className="kk-izgara" aria-label="Kategoriler">
+      <nav className="kk-izgara" aria-label="Kategoriler" style={menu ? { gridTemplateRows: satirlar.join(' ') } : undefined}>
         {buyuk && <KatKart kat={buyuk} tur="buyuk" />}
         {orta.map((kat) => <KatKart key={kat.key} kat={kat} tur="orta" />)}
         {seritler.map((kat) => <KatKart key={kat.key} kat={kat} tur="serit" />)}
-        {!menu && !menuHata && [0, 1, 2, 3].map((i) => <span key={i} className={`kk kk-${i ? 'orta' : 'buyuk'} iskelet`} />)}
+        {!menu && !menuHata && [0, 1, 2, 3, 4].map((i) => <span key={i} className={`kk kk-${i ? 'orta' : 'buyuk'} iskelet`} />)}
       </nav>
 
       {sonlar.length > 0 && (
-        <section className="sonlar">
-          <div className="sonlar-ust">
-            <h2>Son siparişlerin</h2>
-            <button type="button" className="bag" onClick={() => git('/gecmis')}>Tümü <Ikon ad="sag" boyut={16} /></button>
-          </div>
-          <div className="sonlar-liste">
-            {sonlar.slice(0, 2).map((s) => (
-              <div key={s.id} className="son-kart">
-                <button type="button" className="son-kart-ic" onClick={() => setAcikSiparis(s)}>
-                  <small>{new Date(s.tarih).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })} · {TL(s.toplam)}</small>
-                  <b>{s.ozet}</b>
-                </button>
-                <button type="button" className="tekrarla" onClick={() => tekrarla(s)}>Tekrarla</button>
-              </div>
-            ))}
-          </div>
+        <section className="sonlar-mini" aria-label="Son siparişlerin">
+          {sonlar.slice(0, 2).map((s) => (
+            <div key={s.id} className="son-mini">
+              <button type="button" className="son-mini-ic" onClick={() => setAcikSiparis(s)}>
+                <small>{new Date(s.tarih).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })} · {TL(s.toplam)}</small>
+                <b>{s.ozet}</b>
+              </button>
+              <button type="button" className="son-mini-tekrar" onClick={() => tekrarla(s)} aria-label="Bu siparişi tekrarla">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3L20 9 M20 4v5h-5 M20 12a8 8 0 0 1-14 5.3L4 15 M4 20v-5h5" /></svg>
+                <span>Tekrarla</span>
+              </button>
+            </div>
+          ))}
         </section>
       )}
 
