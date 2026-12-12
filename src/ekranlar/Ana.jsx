@@ -2,9 +2,18 @@ import { useEffect, useRef, useState } from 'react';
 import { ACILIS, ISLETME, KAPANIS, SITE } from '../ayarlar';
 import { TL, acikMi, sicakHazirMi } from '../mantik';
 import { git } from '../yonlendirme';
-import { Gorsel, Ikon, Pencere, SepetDugmesi } from '../parcalar/parcalar';
+import { Ikon, Pencere, SepetDugmesi, fotoYolu } from '../parcalar/parcalar';
 
-// Ana sayfa: kaydırma yok, her şey tek ekranda.
+// Saate göre ana sayfada büyük kartta öne çıkan kategori (Web Menü › Site ayarları)
+function oneCikanKey(menu) {
+  const dilimler = [...(SITE.oneCikan || [])].filter((d) => d && d.bas && d.kat).sort((a, b) => a.bas.localeCompare(b.bas));
+  if (!dilimler.length) return null;
+  const simdi = new Date().toLocaleTimeString('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit', hour12: false });
+  const d = [...dilimler].reverse().find((x) => x.bas <= simdi) || dilimler[dilimler.length - 1];
+  return d.kat === 'sicak' && !sicakHazirMi(menu) ? (d.yedek || 'sandvic') : d.kat;
+}
+
+// Ana sayfa (Getir düzeni): kırmızı üst şerit + adres hapı, tam genişlik kampanya, kategori kartları, son siparişler.
 export default function Ana({ menu, menuHata, sepetAdet, sepetTutar, musteri, gecmis, tekrarla }) {
   const [acikSiparis, setAcikSiparis] = useState(null);
   const [kampanya, setKampanya] = useState(0);
@@ -42,48 +51,79 @@ export default function Ana({ menu, menuHata, sepetAdet, sepetTutar, musteri, ge
   const adresVar = musteri.blok && musteri.kat && musteri.daire;
   const sonlar = gecmis.slice(0, 3);
 
+  // ---- Kategori kartları: saate göre bir büyük kart, ortada 2'şerli, en altta ince şerit ----
+  const katlar = menu?.kategoriler || [];
+  const isteneBuyuk = oneCikanKey(menu);
+  const buyuk = katlar.find((x) => x.key === isteneBuyuk) || katlar[0] || null;
+  const seritler = [];
+  const seritIstenen = katlar.find((x) => x.key === (SITE.serit || 'icecek') && x.key !== buyuk?.key);
+  if (seritIstenen) seritler.push(seritIstenen);
+  const orta = katlar.filter((x) => x !== buyuk && !seritler.includes(x));
+  if (orta.length % 2 === 1) seritler.unshift(orta.pop());
+  const sicakHazir = sicakHazirMi(menu);
+  const sicakAdlar = (menu?.urunler || []).filter((u) => u.kat === 'sicak' && (u.alt === 'corba' || u.alt === 'sicak')).slice(0, 3).map((u) => u.ad);
+  function katAlt(kat, buyukMu) {
+    if (kat.key === 'sicak') {
+      if (!sicakHazir) return `Saat ${SITE.yemekSaati || '10:00'} gibi hazır`;
+      if (buyukMu && sicakAdlar.length) return `${sicakAdlar.join(', ')}…`;
+    }
+    return kat.altBaslik || '';
+  }
+  const KatKart = ({ kat, tur }) => (
+    <button type="button" className={`kk kk-${tur} ${kat.foto ? 'fotolu' : ''}`} onClick={() => git(`/menu/${kat.key}`)}>
+      <span className="kk-yazi">
+        <b>{kat.ad}</b>
+        <small>{katAlt(kat, tur === 'buyuk')}</small>
+      </span>
+      {kat.key === 'sicak' && !sicakHazir && <span className="kk-rozet">Hazırlanıyor</span>}
+      {kat.foto && <img className="kk-foto" src={fotoYolu(kat.foto)} alt="" loading={tur === 'buyuk' ? 'eager' : 'lazy'} />}
+    </button>
+  );
+
   return (
     <div className="ana">
-      <header className="ana-ust">
-        <div className="logo">
-          <span className="logo-ikon"><Ikon ad="sandvic" renk="#FFF4E8" /></span>
-          <span className="logo-isim">{ISLETME}</span>
+      <header className="ana-bas">
+        <div className="ana-bas-ust">
+          <div className="logo">
+            <span className="logo-ikon"><Ikon ad="sandvic" renk="#9E2A2B" /></span>
+            <span className="logo-isim">{ISLETME}</span>
+          </div>
+          <span className={`acik-rozet ${acik ? '' : 'kapali'}`}>{acik ? 'Açık' : 'Kapalı'} · {ACILIS}–{KAPANIS}</span>
         </div>
-        <span className={`acik-rozet ${acik ? '' : 'kapali'}`}>{acik ? 'Açık' : 'Kapalı'} · {ACILIS}–{KAPANIS}</span>
+        <button type="button" className="adres-hap" onClick={() => git('/sepet')}>
+          <span className="adres-ikon"><Ikon ad="bina" renk="#9E2A2B" /></span>
+          <span className="adres-yazi">
+            <small>{musteri.ad ? `${musteri.ad} için teslimat` : 'Teslimat adresi'}</small>
+            <b>{adresVar ? `${musteri.blok} Blok · ${musteri.kat}. Kat · No ${musteri.daire}` : 'Perpa içine teslimat'}</b>
+          </span>
+          <Ikon ad="sag" boyut={18} renk="#6B6661" />
+        </button>
       </header>
 
-      <button type="button" className="adres-kutu" onClick={() => git('/sepet')}>
-        <span className="adres-ikon"><Ikon ad="bina" renk="#C2410C" /></span>
-        <span className="adres-yazi">
-          <small>{musteri.ad ? `${musteri.ad} için teslimat` : 'Teslimat adresi'}</small>
-          <b>{adresVar ? `${musteri.blok} Blok · ${musteri.kat}. Kat · No ${musteri.daire}` : 'Perpa içine teslimat'}</b>
-        </span>
-      </button>
-
-      <button
-        type="button" key={kampanya} className={`kampanya kampanya-${k.tip} giris-${yon}`}
-        onTouchStart={kDokunBasla} onTouchEnd={kDokunBitir}
-        onClick={() => { if (kaydi.current) { kaydi.current = false; return; } git(k.git); }}
-      >
-        <span className="kampanya-etiket">{k.tip === 'gunun' ? 'Bugün mutfakta' : k.tip === 'tabak' ? 'Kahvaltı' : k.tip === 'duyuru' ? 'Duyuru' : 'Açık büfe'}</span>
-        <span className="kampanya-baslik">{k.baslik}</span>
-        <span className="kampanya-alt">{k.alt}</span>
-        <span className="kampanya-git">Göz at <Ikon ad="sag" boyut={16} /></span>
+      <section className="kampanya-alan">
+        <button
+          type="button" key={kampanya} className={`kampanya kampanya-${k.tip} giris-${yon}`}
+          onTouchStart={kDokunBasla} onTouchEnd={kDokunBitir}
+          onClick={() => { if (kaydi.current) { kaydi.current = false; return; } git(k.git); }}
+        >
+          <span className="kampanya-etiket">{k.tip === 'gunun' ? 'Bugün mutfakta' : k.tip === 'tabak' ? 'Kahvaltı' : k.tip === 'duyuru' ? 'Duyuru' : 'Sandviç'}</span>
+          <span className="kampanya-baslik">{k.baslik}</span>
+          <span className="kampanya-alt">{k.alt}</span>
+          <span className="kampanya-git">Göz at <Ikon ad="sag" boyut={16} /></span>
+        </button>
         <span className="kampanya-noktalar" aria-hidden="true">
           {kampanyalar.map((_, i) => <i key={i} className={i === kampanya % kampanyalar.length ? 'on' : ''} />)}
         </span>
-      </button>
+      </section>
 
       {!SITE.siparisAcik && <p className="uyari">{SITE.kapaliMesaj || 'Şu an sipariş alamıyoruz, anlayışınız için teşekkür ederiz 🙏'}</p>}
       {menuHata && !menu && <p className="uyari">Menü yüklenemedi. İnternet bağlantınızı kontrol edip sayfayı yenileyin.</p>}
 
-      <nav className="kat-kutulari" aria-label="Kategoriler">
-        {(menu?.kategoriler || []).map((kat) => (
-          <button type="button" key={kat.key} className="kat-kutu" onClick={() => git(`/menu/${kat.key}`)}>
-            <Gorsel src={kat.foto} ad={kat.ad} className="kat-kutu-foto" />
-            <span className="kat-kutu-isim">{kat.ad}</span>
-          </button>
-        ))}
+      <nav className="kk-izgara" aria-label="Kategoriler">
+        {buyuk && <KatKart kat={buyuk} tur="buyuk" />}
+        {orta.map((kat) => <KatKart key={kat.key} kat={kat} tur="orta" />)}
+        {seritler.map((kat) => <KatKart key={kat.key} kat={kat} tur="serit" />)}
+        {!menu && !menuHata && [0, 1, 2, 3].map((i) => <span key={i} className={`kk kk-${i ? 'orta' : 'buyuk'} iskelet`} />)}
       </nav>
 
       {sonlar.length > 0 && (
