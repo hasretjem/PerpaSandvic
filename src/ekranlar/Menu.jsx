@@ -138,7 +138,7 @@ export default function Menu({ menu, katKey, sepet, ekle, azalt, sepetAdet, sepe
 
 // "Kendi … yap" kartı: menüdeki diğer kartlar gibi beyaz; fotoğraf alanında kısa video (Site Ayarları'ndan
 // kısaltılıp konumlandırılır). Video bir kez oynar, son karede durur; dokununca ya da sayfaya dönünce yeniden oynar.
-const YAP_VIDEO_VARSAYILAN = { sandvic: { video: '/video/sandvic-yap.mp4', bas: 1, bit: 8, olcek: 1, x: 0, y: 0 } };
+const YAP_VIDEO_VARSAYILAN = { sandvic: { video: '/video/sandvic-yap.mp4', bas: 1, bit: 7.6, olcek: 1, x: 0, y: 0 } };
 function YapKarti({ tabak, menu }) {
   const tur = tabak ? 'tabak' : 'sandvic';
   const ayar = menu?.yapKartlari?.[tur] || YAP_VIDEO_VARSAYILAN[tur] || null;
@@ -175,28 +175,49 @@ function YapKarti({ tabak, menu }) {
 function YapVideo({ ayar }) {
   const kutu = useRef(null);
   const v = useRef(null);
+  const oynadi = useRef(false);
   const bas = Math.max(0, Number(ayar.bas) || 0);
   const bit = Number(ayar.bit) > bas ? Number(ayar.bit) : null;
   const azHareket = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  // Son kareyi göster ve orada bırak (video bitince, oynatılamazsa ya da hareket azaltılmışsa)
+  const sonKare = () => {
+    const el = v.current;
+    if (!el) return;
+    el.pause();
+    const t = bit ?? Math.max(0, (el.duration || 0) - 0.05);
+    if (Math.abs(el.currentTime - t) > 0.05) el.currentTime = t;
+  };
   const oynat = () => {
     const el = v.current;
     if (!el) return;
-    if (azHareket) { el.currentTime = bit ?? Math.max(0, (el.duration || 0) - 0.05); return; }
+    oynadi.current = true;
+    if (azHareket) { sonKare(); return; }
     el.currentTime = bas;
-    el.play().catch(() => {});
+    const p = el.play();
+    // Telefon otomatik oynatmayı engellerse (düşük güç modu vb.) boş ekmekte kalmasın: son kare görünsün
+    if (p && p.catch) p.catch(() => sonKare());
   };
   useEffect(() => {
     const el = kutu.current;
     if (!el || !('IntersectionObserver' in window)) { oynat(); return undefined; }
-    // Ekrana her girişte bir kez oynar (sayfaya geri dönünce de)
-    const io = new IntersectionObserver(([g]) => { if (g.isIntersecting) oynat(); }, { threshold: 0.5 });
+    // Sayfa açılınca, kart ilk kez ekrana girdiğinde bir kez oynar; sonra son karede kalır (dokununca yeniden)
+    const io = new IntersectionObserver(([g]) => {
+      if (g.isIntersecting && !oynadi.current) { oynat(); io.disconnect(); }
+    }, { threshold: 0.5 });
     io.observe(el);
     return () => io.disconnect();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ayar.video, bas, bit]);
   const zaman = () => {
     const el = v.current;
-    if (el && bit != null && el.currentTime >= bit - 0.04) { el.pause(); el.currentTime = bit; }
+    if (el && bit != null && el.currentTime >= bit - 0.06) sonKare();
+  };
+  // timeupdate seyrek gelir; oynarken her karede bitişi kontrol et ki tam istenen karede dursun
+  const izle = () => {
+    const el = v.current;
+    if (!el || el.paused) return;
+    if (bit != null && el.currentTime >= bit - 0.03) { sonKare(); return; }
+    requestAnimationFrame(izle);
   };
   const olcek = Number(ayar.olcek) || 1;
   return (
@@ -209,7 +230,9 @@ function YapVideo({ ayar }) {
         preload="auto"
         disablePictureInPicture
         onTimeUpdate={zaman}
-        onEnded={() => {}}
+        onEnded={sonKare}
+        onPlay={() => requestAnimationFrame(izle)}
+        onPause={() => { const el = v.current; if (el && bit != null && el.currentTime > bit) el.currentTime = bit; }}
         style={{ width: `${olcek * 100}%`, left: `${50 + (Number(ayar.x) || 0)}%`, top: `${50 + (Number(ayar.y) || 0)}%` }}
       />
     </span>
