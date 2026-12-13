@@ -33,9 +33,11 @@ export default {
       if (request.method !== 'POST') return json({ hata: 'POST gerekli' }, 405);
       if (!(await kasaMi(request.headers.get('x-kasa-anahtari')))) return json({ hata: 'Yetkisiz' }, 401);
       const tur = request.headers.get('content-type') || '';
-      if (!/^image\/(webp|jpeg|png)$/.test(tur)) return json({ hata: 'Sadece webp/jpeg/png' }, 415);
+      const video = /^video\/(mp4|webm)$/.test(tur);
+      if (!video && !/^image\/(webp|jpeg|png)$/.test(tur)) return json({ hata: 'Sadece webp/jpeg/png ya da mp4/webm video' }, 415);
       const govde = await request.arrayBuffer();
-      if (govde.byteLength > 3 * 1024 * 1024) return json({ hata: 'Dosya çok büyük (en çok 3 MB)' }, 413);
+      const sinir = video ? 25 : 3;
+      if (govde.byteLength > sinir * 1024 * 1024) return json({ hata: `Dosya çok büyük (en çok ${sinir} MB)` }, 413);
       const uzanti = tur.split('/')[1].replace('jpeg', 'jpg');
       const ad = `${Date.now().toString(36)}-${crypto.randomUUID().slice(0, 8)}.${uzanti}`;
       await env.FOTO.put(ad, govde, { httpMetadata: { contentType: tur, cacheControl: 'public, max-age=31536000, immutable' } });
@@ -44,15 +46,47 @@ export default {
 
     if (url.pathname.startsWith('/f/')) {
       const ad = decodeURIComponent(url.pathname.slice(3));
-      if (!/^[a-z0-9-]+\.(webp|jpg|png)$/.test(ad)) return new Response('Bulunamadı', { status: 404 });
-      const nesne = await env.FOTO.get(ad);
+      if (!/^[a-z0-9-]+\.(webp|jpg|png|mp4|webm)$/.test(ad)) return new Response('Bulunamadı', { status: 404 });
+      // Video: iPhone Safari parça parça (Range) ister; R2 bunu doğrudan destekler
+      const aralik = request.headers.get('range');
+      const nesne = await env.FOTO.get(ad, aralik ? { range: request.headers } : undefined);
       if (!nesne) return new Response('Bulunamadı', { status: 404 });
       const basliklar = new Headers();
       nesne.writeHttpMetadata(basliklar);
       basliklar.set('etag', nesne.httpEtag);
       basliklar.set('Cache-Control', 'public, max-age=31536000, immutable');
       basliklar.set('Access-Control-Allow-Origin', '*'); // Hippos mevcut fotoğrafın arka planını silebilsin
+      basliklar.set('Accept-Ranges', 'bytes');
+      if (aralik && nesne.range) {
+        const bas = nesne.range.offset ?? 0;
+        const uzunluk = nesne.range.length ?? (nesne.size - bas);
+        basliklar.set('Content-Range', `bytes ${bas}-${bas + uzunluk - 1}/${nesne.size}`);
+        basliklar.set('Content-Length', String(uzunluk));
+        return new Response(nesne.body, { status: 206, headers: basliklar });
+      }
       return new Response(nesne.body, { headers: basliklar });
+    }
+
+    // Sitenin kendi videoları (/video/…): parça parça istek (Range) gelirse elle dilimle — iPhone için şart
+    if (url.pathname.startsWith('/video/')) {
+      const cevap = await env.ASSETS.fetch(new Request(url.toString(), { method: 'GET' }));
+      const aralik = request.headers.get('range');
+      if (cevap.status !== 200) return cevap;
+      const basliklar = new Headers(cevap.headers);
+      basliklar.set('Accept-Ranges', 'bytes');
+      basliklar.set('Access-Control-Allow-Origin', '*');
+      basliklar.set('Cache-Control', 'public, max-age=86400');
+      const m = aralik && /bytes=(\d*)-(\d*)/.exec(aralik);
+      if (!m) return new Response(cevap.body, { status: 200, headers: basliklar });
+      const veri = await cevap.arrayBuffer();
+      const boy = veri.byteLength;
+      let bas = m[1] === '' ? boy - Number(m[2]) : Number(m[1]);
+      let son = m[1] !== '' && m[2] !== '' ? Number(m[2]) : boy - 1;
+      bas = Math.max(0, Math.min(bas, boy - 1));
+      son = Math.max(bas, Math.min(son, boy - 1));
+      basliklar.set('Content-Range', `bytes ${bas}-${son}/${boy}`);
+      basliklar.set('Content-Length', String(son - bas + 1));
+      return new Response(veri.slice(bas, son + 1), { status: 206, headers: basliklar });
     }
 
     return env.ASSETS.fetch(request);

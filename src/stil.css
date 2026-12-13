@@ -715,3 +715,17 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .sandvic-sayfa .haplar .hap-cift { flex: none; gap: .3em; padding: .15em .2em .15em .55em; border-width: 2px; }
 .sandvic-sayfa .haplar .hap-cift > b { font-size: calc(var(--hf) * 1.15); }
 .sandvic-sayfa .haplar .hap-cift .hap { padding: .2em .65em; }
+
+/* "Kendi … yap" kartı: menü kartı gibi beyaz, üstte kısa video */
+.yap-kart2 { background: var(--kart); border: 1px solid var(--cizgi); border-radius: 20px; overflow: hidden; box-shadow: var(--golge); }
+.yap-kart2-medya { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; background: #fff; overflow: hidden; padding: 0; border: 0; }
+.yap-kart2-ikon { position: absolute; inset: 0; display: grid; place-items: center; background: var(--krem); }
+.yap-video { position: absolute; inset: 0; overflow: hidden; display: block; }
+.yap-video video { position: absolute; transform: translate(-50%, -50%); height: auto; max-width: none; pointer-events: none; background: #fff; }
+.yap-kart2-alt { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px 14px; }
+.yap-kart2-alt > b { font-family: var(--baslik); font-size: 22px; font-weight: 800; color: var(--kahve); }
+.yap-kart2-alt > small { font-size: 16px; color: var(--kahve2); }
+.yap-kart2-dugmeler { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.yap-kart2-dugmeler .ekmek-dugme { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 56px; }
+.yap-kart2-dugmeler .ekmek-dugme b { font-size: 16px; }
+.yap-kart2-dugme.tek { margin-top: 8px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 52px; border-radius: 14px; background: var(--yesil-a); color: var(--yesil-k); font-weight: 800; font-size: 17px; border: 1.5px solid #BFE0CD; }

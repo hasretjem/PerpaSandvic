@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { TL, sepettekiAdet, sicakHazirMi, tukendiMi, urunSepetAdedi } from '../mantik';
 import { SITE } from '../ayarlar';
 import { git, geri } from '../yonlendirme';
-import { FotoAd, Gorsel, Ikon, SepetDugmesi, Sayac, Yukleniyor, adGorseldeMi } from '../parcalar/parcalar';
+import { FotoAd, Gorsel, Ikon, SepetDugmesi, Sayac, Yukleniyor, adGorseldeMi, fotoYolu } from '../parcalar/parcalar';
 
 // Menü: üstte ana kategori şeridi, altında alt kategori hapları. Aşağı kaydırılır.
 function ortala(kap) {
@@ -103,7 +103,7 @@ export default function Menu({ menu, katKey, sepet, ekle, azalt, sepetAdet, sepe
           <section key={g.key} className="menu-bolum" data-alt={g.key} ref={(el) => { bolumler.current[g.key] = el; }}>
             {g.ad && <h2>{g.ad}</h2>}
             {g.key === 'yap' ? (
-              <YapKarti tabak={kat.key === 'kahvalti'} />
+              <YapKarti tabak={kat.key === 'kahvalti'} menu={menu} />
             ) : g.urunler[0]?.tip === 'sandvic' ? (
               <div className="urun-izgara">
                 {g.urunler.map((u) => <SandvicKarti key={u.key} u={u} sepet={sepet} />)}
@@ -136,17 +136,83 @@ export default function Menu({ menu, katKey, sepet, ekle, azalt, sepetAdet, sepe
   );
 }
 
-function YapKarti({ tabak }) {
+// "Kendi … yap" kartı: menüdeki diğer kartlar gibi beyaz; fotoğraf alanında kısa video (Site Ayarları'ndan
+// kısaltılıp konumlandırılır). Video bir kez oynar, son karede durur; dokununca ya da sayfaya dönünce yeniden oynar.
+const YAP_VIDEO_VARSAYILAN = { sandvic: { video: '/video/sandvic-yap.mp4', bas: 1, bit: 8, olcek: 1, x: 0, y: 0 } };
+function YapKarti({ tabak, menu }) {
+  const tur = tabak ? 'tabak' : 'sandvic';
+  const ayar = menu?.yapKartlari?.[tur] || YAP_VIDEO_VARSAYILAN[tur] || null;
+  const ekmekler = menu?.byo?.ekmekler || [];
+  const enAz = (boy) => {
+    const f = ekmekler.map((e) => Number(e.fiyat?.[boy])).filter((x) => x > 0);
+    return f.length ? Math.min(...f) : null;
+  };
   return (
-    <button type="button" className={`yap-karti ${tabak ? 'tabak' : ''}`} onClick={() => git(tabak ? '/tabak' : '/yap/buyuk')}>
-      <span className="yap-karti-yazi">
-        <span className="etiket">Açık büfe</span>
+    <div className="yap-kart2">
+      <button type="button" className="yap-kart2-medya" onClick={(e) => e.currentTarget.querySelector('video') ? null : git(tabak ? '/tabak' : '/yap/buyuk')} aria-label={tabak ? 'Kendi tabağını yap' : 'Kendi sandviçini yap'}>
+        {ayar?.video ? <YapVideo ayar={ayar} /> : <span className="yap-kart2-ikon"><Ikon ad="sandvic" boyut={46} renk="#9E2A2B" kalinlik={1.6} /></span>}
+      </button>
+      <div className="yap-kart2-alt">
         <b>{tabak ? 'Kendi tabağını yap' : 'Kendi sandviçini yap'}</b>
-        <small>{tabak ? 'Peynirden zeytine, dilediğini seç' : 'Ekmeğini seç, istediğin malzemeyi ekle'}</small>
-        <span className="yap-karti-dugme">Başla <Ikon ad="sag" boyut={18} /></span>
-      </span>
-      <span className="yap-karti-ikon"><Ikon ad="sandvic" boyut={42} renk="#FFF4E8" kalinlik={1.7} /></span>
-    </button>
+        <small>{tabak ? 'Peynirden zeytine, sevdiklerini seç' : 'Ekmeğini seç, malzemelerini ekle'}</small>
+        {tabak ? (
+          <button type="button" className="yap-kart2-dugme tek" onClick={() => git('/tabak')}>Tabağını hazırla <Ikon ad="sag" boyut={18} /></button>
+        ) : (
+          <div className="yap-kart2-dugmeler">
+            {[['normal', 'Küçük ekmek'], ['buyuk', 'Büyük ekmek']].map(([b, ad]) => (
+              <button key={b} type="button" className="ekmek-dugme" onClick={() => git(`/yap/${b}`)}>
+                <span>{ad}</span>
+                {enAz(b) != null && <b>{TL(enAz(b))}'den</b>}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function YapVideo({ ayar }) {
+  const kutu = useRef(null);
+  const v = useRef(null);
+  const bas = Math.max(0, Number(ayar.bas) || 0);
+  const bit = Number(ayar.bit) > bas ? Number(ayar.bit) : null;
+  const azHareket = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const oynat = () => {
+    const el = v.current;
+    if (!el) return;
+    if (azHareket) { el.currentTime = bit ?? Math.max(0, (el.duration || 0) - 0.05); return; }
+    el.currentTime = bas;
+    el.play().catch(() => {});
+  };
+  useEffect(() => {
+    const el = kutu.current;
+    if (!el || !('IntersectionObserver' in window)) { oynat(); return undefined; }
+    // Ekrana her girişte bir kez oynar (sayfaya geri dönünce de)
+    const io = new IntersectionObserver(([g]) => { if (g.isIntersecting) oynat(); }, { threshold: 0.5 });
+    io.observe(el);
+    return () => io.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ayar.video, bas, bit]);
+  const zaman = () => {
+    const el = v.current;
+    if (el && bit != null && el.currentTime >= bit - 0.04) { el.pause(); el.currentTime = bit; }
+  };
+  const olcek = Number(ayar.olcek) || 1;
+  return (
+    <span ref={kutu} className="yap-video" onClick={oynat}>
+      <video
+        ref={v}
+        src={`${fotoYolu(ayar.video)}#t=${bas}`}
+        muted
+        playsInline
+        preload="auto"
+        disablePictureInPicture
+        onTimeUpdate={zaman}
+        onEnded={() => {}}
+        style={{ width: `${olcek * 100}%`, left: `${50 + (Number(ayar.x) || 0)}%`, top: `${50 + (Number(ayar.y) || 0)}%` }}
+      />
+    </span>
   );
 }
 
