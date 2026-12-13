@@ -779,7 +779,7 @@ button.yap-kart2:active { transform: scale(.985); }
 .ekmek-tk { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; padding: 4px 2px; background: rgba(255, 255, 255, .93); color: var(--turuncu-k); font-weight: 800; font-size: 13px; line-height: 1.1; }
 .ekmek-tk.sure { color: var(--yesil-k); }
 .ekmek-tk.sure b { font-size: 15px; font-variant-numeric: tabular-nums; }
-.ekmek-tk.sure small { font-size: 10.5px; font-weight: 700; }
+.ekmek-tk.sure small { font-size: 11px; font-weight: 800; }
 .ekmek-kartlari.sik .ekmek-tk { font-size: 12px; padding: 3px 1px; }
 .ekmek-kartlari.sik .ekmek-tk.sure b { font-size: 14px; }
 .ekmek-uyari { margin: 6px 2px 0; padding: 8px 12px; border-radius: 12px; background: var(--yesil-a); color: var(--yesil-k); font-size: 14px; font-weight: 600; animation: zipla .25s ease; }

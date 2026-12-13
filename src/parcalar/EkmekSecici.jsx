@@ -44,7 +44,7 @@ export default function EkmekSecici({ kartlar, secili, sec, fiyat, sik }) {
                 {k.foto ? <Gorsel src={k.foto} ad={k.ad} className="dekupe" /> : <Ikon ad="sandvic" boyut={sik ? 26 : 30} renk="#B4693A" kalinlik={1.6} />}
                 {on && <i className="ekmek-kart-tik"><Ikon ad="tik" boyut={sik ? 12 : 14} renk="#fff" kalinlik={3} /></i>}
                 {tk && (kalan != null
-                  ? <span className="ekmek-tk sure"><b>{kalanYazi(kalan)}</b><small>sonra sıcak 🙂</small></span>
+                  ? <span className="ekmek-tk sure"><small>Taze çıkıyor 🙂</small><b>{kalanYazi(kalan)} dk</b></span>
                   : <span className="ekmek-tk">Tükendi</span>)}
               </span>
               <span className="ekmek-kart-ad">{k.kisa}</span>
