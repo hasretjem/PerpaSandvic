@@ -47,7 +47,7 @@ export default function Menu({ menu, katKey, sepet, ekle, azalt, sepetAdet, sepe
     const gozcu = new IntersectionObserver((girdiler) => {
       const gorunen = girdiler.filter((g) => g.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
       if (gorunen) setAktifAlt(gorunen.target.dataset.alt);
-    }, { rootMargin: '-150px 0px -60% 0px' });
+    }, { rootMargin: '-125px 0px -60% 0px' });
     Object.values(bolumler.current).forEach((el) => el && gozcu.observe(el));
     return () => gozcu.disconnect();
   }, [gruplar]);
@@ -101,7 +101,8 @@ export default function Menu({ menu, katKey, sepet, ekle, azalt, sepetAdet, sepe
         {!menu && <Yukleniyor satir={6} />}
         {gruplar.map((g) => (
           <section key={g.key} className="menu-bolum" data-alt={g.key} ref={(el) => { bolumler.current[g.key] = el; }}>
-            {g.ad && <h2>{g.ad}</h2>}
+            {/* "Kendi … Yap" adı zaten alt kategori hapında yazıyor; altta bir daha başlık yok */}
+            {g.ad && g.key !== 'yap' && <h2>{g.ad}</h2>}
             {g.key === 'yap' ? (
               <YapKarti tabak={kat.key === 'kahvalti'} menu={menu} />
             ) : g.urunler[0]?.tip === 'sandvic' ? (
