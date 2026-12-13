@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { KATLAR, ODEMELER, SITE, WHATSAPP_NO } from '../ayarlar';
 import { siparisVer } from '../api';
-import { TL, formHatalari, kalemSatirlari, sepetSorunlari, sepetToplam, siparisGovdesi, telefonBicim, whatsappMesaji } from '../mantik';
+import { TL, formHatalari, kalanYazi, kalemSatirlari, sepetBekleyenEkmekler, sepetSorunlari, sepetToplam, siparisGovdesi, telefonBicim, whatsappMesaji } from '../mantik';
 import { git, geri } from '../yonlendirme';
 import { Ikon, NotPenceresi, Pencere, Sayac } from '../parcalar/parcalar';
 
@@ -22,6 +22,14 @@ export default function Sepet({ menu, menuTazele, sepet, setSepet, adetDegis, mu
   const hatalar = formHatalari(m);
   const odemeSecili = ODEMELER.some((o) => o.id === m.odeme);
   const sorunlar = sepetSorunlari(sepet, menu);
+  // Fırından çıkmasını bekleyen ekmek: sipariş alınır, ekmek çıkınca gönderilir (geri sayım saniyede bir)
+  const bekleyen = sepetBekleyenEkmekler(sepet, menu);
+  const [, setTik] = useState(0);
+  useEffect(() => {
+    if (!bekleyen.length) return undefined;
+    const t = setInterval(() => setTik((x) => x + 1), 1000);
+    return () => clearInterval(t);
+  }, [bekleyen.length]);
   const sorunHarita = new Map(sorunlar.map((x) => [x.uid, x]));
   const hazir = SITE.siparisAcik && sepet.length > 0 && Object.keys(hatalar).length === 0 && odemeSecili && !sorunlar.length;
   const toplam = sepetToplam(sepet);
@@ -113,6 +121,12 @@ export default function Sepet({ menu, menuTazele, sepet, setSepet, adetDegis, mu
         </div>
       </header>
 
+      {bekleyen.length > 0 && (
+        <div className="ekmek-uyari sepet-ekmek">
+          {bekleyen.map((e) => <span key={e.kisa}>{e.kisa} <b>{kalanYazi(e.kalan)}</b> dk sonra sıcak sıcak çıkıyor 🙂 </span>)}
+          Siparişin ekmek fırından çıkınca hazırlanıp gönderilir.
+        </div>
+      )}
       {sorunlar.length > 0 && (
         <div className="sepet-uyari">Sepetinizdeki {sorunlar.length === 1 ? 'bir ürün' : `${sorunlar.length} ürün`} şu an verilemiyor. Çıkarıp siparişinizi gönderebilirsiniz.</div>
       )}

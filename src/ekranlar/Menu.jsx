@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { TL, sepettekiAdet, sicakHazirMi, tukendiMi, urunSepetAdedi } from '../mantik';
+import { TL, ekmekYokMu, sepettekiAdet, sicakHazirMi, tukendiMi, urunSepetAdedi } from '../mantik';
 import { SITE } from '../ayarlar';
 import { git, geri } from '../yonlendirme';
 import { FotoAd, Gorsel, Ikon, SepetDugmesi, Sayac, Yukleniyor, adGorseldeMi, fotoYolu } from '../parcalar/parcalar';
@@ -106,7 +106,7 @@ export default function Menu({ menu, katKey, sepet, ekle, azalt, sepetAdet, sepe
               <YapKarti tabak={kat.key === 'kahvalti'} menu={menu} />
             ) : g.urunler[0]?.tip === 'sandvic' ? (
               <div className="urun-izgara">
-                {g.urunler.map((u) => <SandvicKarti key={u.key} u={u} sepet={sepet} />)}
+                {g.urunler.map((u) => <SandvicKarti key={u.key} u={u} sepet={sepet} menu={menu} />)}
               </div>
             ) : g.urunler[0]?.tip === 'yemek' ? (
               <div className="yemek-liste">
@@ -228,9 +228,9 @@ function YapVideo({ ayar }) {
 }
 
 // Online sandviç kartı: büyük fotoğraf, altında ad + fiyat aralığı. Dokununca ürün sayfası açılır, ekmek orada seçilir.
-function SandvicKarti({ u, sepet }) {
+function SandvicKarti({ u, sepet, menu }) {
   const ac = () => git(`/urun/${encodeURIComponent(u.key)}`);
-  const tk = tukendiMi(u);
+  const tk = tukendiMi(u) || ekmekYokMu(menu, u);
   const adet = urunSepetAdedi(sepet, u.key);
   const fiyatlar = ['normal', 'buyuk'].map((b) => Number(u.boylar?.[b]?.fiyat) || 0).filter((x) => x > 0);
   const enAz = Math.min(...fiyatlar);

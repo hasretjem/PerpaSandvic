@@ -90,3 +90,38 @@ console.log('Tabak ve telefon testleri geçti ✓');
   assert.deepEqual(s.map((x) => x.uid), ['a', 'c']);
   console.log('Tükendi testleri geçti ✓');
 }
+
+// ---- Ekmek tükendi (süreli) ----
+{
+  const m = await import('../src/mantik.js');
+  const assert = (await import('node:assert/strict')).default;
+  const b = m.bugun();
+  const kart = (kod, boy, key, ek = {}) => ({ kod, boy, ekmekKey: key, ad: kod, kisa: kod, ...ek });
+  const menu = {
+    urunler: [{ key: 'ol:1', ad: 'Sosis', tip: 'sandvic', kat: 'sandvic', boylar: { normal: { fiyat: 100 }, buyuk: { fiyat: 130 } } }],
+    byo: { ekmekler: [{ key: 'm:b', fiyat: { normal: 50, buyuk: 55 } }], malzemeler: [] },
+    ekmekKartlari: [
+      kart('buyuk-beyaz', 'buyuk', 'm:b', { tukendi: b }),
+      kart('normal-beyaz', 'normal', 'm:b', { tukendi: b, tukendiBitis: Date.now() + 5 * 60000 }),
+      kart('buyuk-kepek', 'buyuk', 'm:k', { tukendi: b, tukendiBitis: Date.now() - 1000 }),
+    ],
+  };
+  const [bb, nb, bk] = menu.ekmekKartlari;
+  assert.equal(m.tukendiMi(bb), true);
+  assert.equal(m.tukendiMi(nb), true);
+  assert.ok(m.tukendiKalan(nb) > 290000 && m.tukendiKalan(nb) <= 300000);
+  assert.equal(m.tukendiMi(bk), false); // süresi doldu, açıldı
+  assert.equal(m.kalanYazi(9 * 60000 + 32000), '9:32');
+  assert.equal(m.ekmekYokMu(menu, menu.urunler[0]), false);
+  assert.equal(m.ekmekYokMu({ ...menu, ekmekKartlari: [bb, nb] }, menu.urunler[0]), false); // fırındaki seçilebilir
+  assert.equal(m.ekmekYokMu({ ...menu, ekmekKartlari: [bb] }, menu.urunler[0]), true);
+  assert.equal(m.ekmekEngelli(nb), false);
+  const sepet = [
+    { uid: 'a', tip: 'sandvic', key: 'ol:1', ad: 'Sosis', boy: 'buyuk', ekmek: { key: 'm:b', kod: 'buyuk-beyaz' }, adet: 1, birim: 130 },
+    { uid: 'b', tip: 'sandvic', key: 'ol:1', ad: 'Sosis', boy: 'buyuk', ekmek: { key: 'm:k', kod: 'buyuk-kepek' }, adet: 1, birim: 130 },
+    { uid: 'c', tip: 'byo', ad: 'Kendi', boy: 'normal', ekmek: { key: 'm:b' }, malzemeler: [], adet: 1, birim: 50 },
+  ];
+  assert.deepEqual(m.sepetSorunlari(sepet, menu).map((x) => x.uid), ['a']); // c: fırında, sipariş alınır
+  assert.deepEqual(m.sepetBekleyenEkmekler(sepet, menu).map((x) => x.kisa), ['normal-beyaz']);
+  console.log('Ekmek tükendi testleri geçti ✓');
+}

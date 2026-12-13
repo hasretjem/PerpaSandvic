@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { TL, byoFiyat, byoKalemi, ekmekKartlari } from '../mantik';
+import { TL, byoFiyat, byoKalemi, ekmekKartlari, ekmekEngelli } from '../mantik';
+import EkmekSecici, { useEkmekSayaci } from '../parcalar/EkmekSecici';
 import { git, geri } from '../yonlendirme';
 import { Gorsel, Ikon, NotPenceresi } from '../parcalar/parcalar';
 
@@ -15,8 +16,11 @@ export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepetAdet }) {
   // Sandviç sayfasındaki ekmek kartlarının aynısı (boy + ekmek tek seçimde), tek satırda
   const ekmekFiyat = (k) => byo?.ekmekler?.find((e) => e.key === k.ekmekKey)?.fiyat?.[k.boy];
   const kartlar = useMemo(() => ekmekKartlari(menu).filter((k) => k.ekmekKey && ekmekFiyat(k) != null), [menu]); // eslint-disable-line react-hooks/exhaustive-deps
-  const kart = kartlar.find((k) => k.kod === ekmekKod)
-    || kartlar.find((k) => k.boy === (boyBaslangic || 'buyuk')) || kartlar[0] || null;
+  // Tükenen ekmek seçilemez: seçili ekmek tükenirse ilk müsait ekmeğe geçer
+  useEkmekSayaci(kartlar);
+  const musaitler = kartlar.filter((k) => !ekmekEngelli(k));
+  const kart = musaitler.find((k) => k.kod === ekmekKod)
+    || musaitler.find((k) => k.boy === (boyBaslangic || 'buyuk')) || musaitler[0] || null;
   const boy = kart?.boy || boyBaslangic || 'buyuk';
   const seciliEkmek = kart?.ekmekKey || null;
   const malzemeler = useMemo(() => (byo?.malzemeler || []).filter((m) => m.fiyat?.[boy] != null), [byo, boy]);
@@ -56,20 +60,7 @@ export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepetAdet }) {
       <UstSatir sepetAdet={sepetAdet} />
 
       <div className="yap-secim">
-        <div className="ekmek-kartlari sik" role="radiogroup" aria-label="Ekmek">
-          {kartlar.map((k) => {
-            const on = kart?.kod === k.kod;
-            return (
-              <button type="button" key={k.kod} role="radio" aria-checked={on} className={`ekmek-kart ${on ? 'on' : ''}`} onClick={() => setEkmekKod(k.kod)} aria-label={`${k.ad}, ${TL(ekmekFiyat(k))}`}>
-                <span className="ekmek-kart-foto">
-                  {k.foto ? <Gorsel src={k.foto} ad={k.ad} className="dekupe" /> : <Ikon ad="sandvic" boyut={26} renk="#B4693A" kalinlik={1.6} />}
-                  {on && <i className="ekmek-kart-tik"><Ikon ad="tik" boyut={12} renk="#fff" kalinlik={3} /></i>}
-                </span>
-                <span className="ekmek-kart-ad">{k.kisa}</span>
-              </button>
-            );
-          })}
-        </div>
+        <EkmekSecici kartlar={kartlar} secili={kart?.kod} sec={(k) => setEkmekKod(k.kod)} sik />
       </div>
 
       <div className="yap-secilen" aria-live="polite">
@@ -111,7 +102,7 @@ export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepetAdet }) {
         <div className="yap-alt-satir">
           <button type="button" className="ikinci-dugme" onClick={() => setNotAcik(true)}><Ikon ad="not" boyut={20} /> {not ? 'Not ✓' : 'Not ekle'}</button>
           <button type="button" className={`ana-dugme ${eklendi ? 'tamam' : ''}`} onClick={ekle} disabled={eklendi || !seciliEkmek}>
-            {eklendi ? <><Ikon ad="tik" /> Sepete eklendi</> : <>Sepete ekle · {TL(fiyat)}</>}
+            {eklendi ? <><Ikon ad="tik" /> Sepete eklendi</> : !seciliEkmek && kartlar.length ? <>Ekmek tükendi</> : <>Sepete ekle · {TL(fiyat)}</>}
           </button>
         </div>
       </footer>

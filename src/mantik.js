@@ -334,7 +334,31 @@ export function acikMi(simdi, acilis, kapanis) {
 
 // ---- Tükendi (Hippos'ta işaretlenir, sadece o gün geçerli) ve sıcak yemeklerin günü ----
 export const bugun = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Istanbul' });
-export const tukendiMi = (u) => !!u && u.tukendi === bugun();
+// Süreli tükendi (ekmekler): tukendiBitis (ms) geçince kendiliğinden müsait olur
+export const tukendiMi = (u) => !!u && u.tukendi === bugun() && !(u.tukendiBitis && Date.now() >= u.tukendiBitis);
+export const tukendiKalan = (u) => (tukendiMi(u) && u.tukendiBitis ? Math.max(0, u.tukendiBitis - Date.now()) : null);
+export const kalanYazi = (ms) => { const s = Math.ceil((ms || 0) / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+// Ekmek seçilemez mi? Süresiz tükendi: evet. Süreli (fırında): seçilebilir, sipariş ekmek çıkınca gönderilir
+export const ekmekEngelli = (k) => tukendiMi(k) && tukendiKalan(k) == null;
+// Sepette fırından çıkmasını bekleyen ekmekler: [{ kisa, kalan }]
+export function sepetBekleyenEkmekler(sepet, menu) {
+  const m = new Map();
+  (sepet || []).forEach((k) => {
+    const e = kalemEkmekKarti(menu, k);
+    const kalan = e ? tukendiKalan(e) : null;
+    if (kalan != null) m.set(e.kod, { kisa: e.kisa, kalan });
+  });
+  return [...m.values()];
+}
+// Sepet kaleminin ekmek kartı (online sandviç: kod; kendi sandviçin: ekmek + boy)
+export function kalemEkmekKarti(menu, k) {
+  if (!k?.ekmek) return null;
+  const kartlar = ekmekKartlari(menu);
+  if (k.ekmek.kod) return kartlar.find((x) => x.kod === k.ekmek.kod) || null;
+  return kartlar.find((x) => x.ekmekKey === k.ekmek.key && x.boy === k.boy) || null;
+}
+// Sandviçin yapılabileceği ekmeklerin hepsi tükendiyse sandviç de tükendi sayılır
+export const ekmekYokMu = (menu, u) => { const k = ekmekKartlari(menu, u); return k.length > 0 && k.every(ekmekEngelli); };
 // Mutfak bugünün menüsünü gönderdi mi? Göndermediyse sıcak yemekler gösterilmez (dünün yemekleri satılmasın)
 export const sicakHazirMi = (menu) => !!menu && menu.mutfakTarihi === bugun();
 export function musaitMi(menu, u) {
@@ -354,7 +378,10 @@ export function sepetSorunlari(sepet, menu) {
       const u = harita.get(k.key);
       if (!u) sorunlar.push({ uid: k.uid, ad: k.ad, neden: 'menüde yok' });
       else if (tukendiMi(u)) sorunlar.push({ uid: k.uid, ad: k.ad, neden: 'tükendi' });
+      else if (k.tip === 'sandvic' && ekmekEngelli(kalemEkmekKarti(menu, k))) sorunlar.push({ uid: k.uid, ad: k.ad, neden: 'ekmeği tükendi' });
       else if (u.kat === 'sicak' && !sicakHazirMi(menu)) sorunlar.push({ uid: k.uid, ad: k.ad, neden: 'bugünün yemekleri henüz hazır değil' });
+    } else if (k.tip === 'byo' && ekmekEngelli(kalemEkmekKarti(menu, k))) {
+      sorunlar.push({ uid: k.uid, ad: k.ad, neden: 'ekmeği tükendi' });
     } else if (k.tip === 'tabak') {
       const biten = (k.malzemeler || []).filter((m) => tukendiMi(tabakMal.get(m.key))).map((m) => m.ad);
       if (biten.length) sorunlar.push({ uid: k.uid, ad: k.ad, neden: `tükendi: ${biten.join(', ')}` });

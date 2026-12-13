@@ -771,3 +771,18 @@ button.yap-kart2:active { transform: scale(.985); }
 .yap-secilen { min-height: 40px; padding: 4px 12px; }
 .yap-secilen-bos { font-size: 14px; }
 .yap-secilen .secilen-hap { min-height: 30px; font-size: 14px; }
+
+/* Tükenen ekmek: fotoğraf soluk, üstünde "Tükendi" ya da kasada süre verildiyse geri sayım */
+.ekmek-kart.tukendi { cursor: default; }
+.ekmek-kart.tukendi .gorsel, .ekmek-kart.tukendi .ekmek-kart-foto > svg { filter: grayscale(1); opacity: .45; }
+.ekmek-kart.tukendi .ekmek-kart-ad, .ekmek-kart.tukendi > b { opacity: .55; }
+.ekmek-tk { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; padding: 4px 2px; background: rgba(255, 255, 255, .93); color: var(--turuncu-k); font-weight: 800; font-size: 13px; line-height: 1.1; }
+.ekmek-tk.sure { color: var(--yesil-k); }
+.ekmek-tk.sure b { font-size: 15px; font-variant-numeric: tabular-nums; }
+.ekmek-tk.sure small { font-size: 10.5px; font-weight: 700; }
+.ekmek-kartlari.sik .ekmek-tk { font-size: 12px; padding: 3px 1px; }
+.ekmek-kartlari.sik .ekmek-tk.sure b { font-size: 14px; }
+.ekmek-uyari { margin: 6px 2px 0; padding: 8px 12px; border-radius: 12px; background: var(--yesil-a); color: var(--yesil-k); font-size: 14px; font-weight: 600; animation: zipla .25s ease; }
+.ekmek-uyari b { font-variant-numeric: tabular-nums; }
+.sepet-ekmek { margin: 10px 14px 0; }
+.ekmek-uyari.tk { background: #FDF2F2; color: var(--turuncu-k); }
