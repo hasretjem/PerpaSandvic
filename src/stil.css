@@ -756,11 +756,17 @@ button.yap-kart2:active { transform: scale(.985); }
 
 /* Kendi Sandviçini Yap: ekmek kartları tek satır, küçük; ipucu şeridi kısa */
 .yap-secim { padding: 6px 10px 8px; }
+
+/* Ekmek kartları (iki sayfa): fotoğraf kartın üstünü kenardan kenara doldurur; beyaz zemin, iç çerçeve/boşluk yok */
+.ekmek-kart { padding: 0 0 6px; overflow: hidden; }
+.ekmek-kart-foto { width: 100%; aspect-ratio: 5 / 6; border-radius: 0; background: #fff; }
+.ekmek-kart-foto .gorsel, .ekmek-kart-foto .gorsel.dekupe { object-fit: cover; padding: 0; }
+.ekmek-kart-ad { padding: 0 3px; }
+/* Kendi Sandviçini Yap: fiyat yok (sepete ekle düğmesinde yazıyor), kart yüksekliği aynı kalır, fotoğraf büyür */
 .ekmek-kartlari.sik { gap: 6px; }
-.ekmek-kartlari.sik .ekmek-kart { padding: 4px 3px 5px; gap: 2px; border-radius: 12px; border-width: 1.5px; }
-.ekmek-kartlari.sik .ekmek-kart-foto { aspect-ratio: 3 / 2; border-radius: 9px; }
-.ekmek-kartlari.sik .ekmek-kart-ad { font-size: 12px; }
-.ekmek-kartlari.sik .ekmek-kart b { font-size: 14px; }
+.ekmek-kartlari.sik .ekmek-kart { padding: 0 0 5px; gap: 3px; border-radius: 12px; border-width: 1.5px; }
+.ekmek-kartlari.sik .ekmek-kart-foto { aspect-ratio: 6 / 5; }
+.ekmek-kartlari.sik .ekmek-kart-ad { font-size: 12.5px; }
 .ekmek-kartlari.sik .ekmek-kart-tik { width: 18px; height: 18px; top: 3px; right: 3px; }
 .yap-secilen { min-height: 40px; padding: 4px 12px; }
 .yap-secilen-bos { font-size: 14px; }

@@ -66,7 +66,6 @@ export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepetAdet }) {
                   {on && <i className="ekmek-kart-tik"><Ikon ad="tik" boyut={12} renk="#fff" kalinlik={3} /></i>}
                 </span>
                 <span className="ekmek-kart-ad">{k.kisa}</span>
-                <b>{TL(ekmekFiyat(k))}</b>
               </button>
             );
           })}
