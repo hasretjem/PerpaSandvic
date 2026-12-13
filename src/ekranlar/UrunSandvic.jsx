@@ -78,7 +78,19 @@ export default function UrunSandvic({ menu, urunKey, boyBaslangic, sepeteKoy, se
         {(boy === 'buyuk' ? u.icerikBuyuk || u.icerik : u.icerik) && <p className="urun-icerik" key={boy}>{boy === 'buyuk' ? u.icerikBuyuk || u.icerik : u.icerik}</p>}
         {u.malzemeler?.length > 0 && (
           <div className="haplar">
-            {u.malzemeler.map((m, i) => <span key={m} className="hap" style={{ background: HAP_RENK[i % HAP_RENK.length] }}>{m}</span>)}
+            {u.malzemeler.map((m, i) => {
+              const renk = { background: HAP_RENK[i % HAP_RENK.length] };
+              // Ekmek boyunun ürün listesinde iki kez geçen malzeme: çerçeve içinde "2×" + iki hap
+              const n = (u.haplarBoy?.[boy || 'normal'] || {})[m] || 0;
+              if (n >= 2) {
+                return (
+                  <span key={`${m}-${boy}`} className="hap-cift" aria-label={`${n} porsiyon ${m}`}>
+                    <b>{n}×</b><span className="hap" style={renk}>{m}</span><span className="hap" style={renk}>{m}</span>
+                  </span>
+                );
+              }
+              return <span key={m} className="hap" style={renk}>{m}</span>;
+            })}
           </div>
         )}
 

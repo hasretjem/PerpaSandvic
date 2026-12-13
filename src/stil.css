@@ -663,3 +663,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .sandvic-sayfa .haplar { max-height: none; overflow: visible; }
 @media (max-height: 700px) { .sandvic-sayfa .haplar { display: flex; } }
 .sandvic-karti-yazi .kisa, .urun-karti-yazi .kisa { display: block; -webkit-line-clamp: unset; overflow: visible; }
+
+/* 2× malzeme: çerçeve içinde büyük "2×" ve iki hap */
+.hap-cift { display: inline-flex; align-items: center; gap: 6px; padding: 3px 4px 3px 10px; border: 2px solid var(--turuncu); border-radius: 999px; animation: solgun .3s ease; }
+.hap-cift > b { font-family: var(--baslik); font-size: 21px; font-weight: 800; line-height: 1; color: var(--turuncu); }
+.haplar { align-items: center; }
+.iki-kat { color: var(--turuncu); font-weight: 800; margin-right: 3px; }

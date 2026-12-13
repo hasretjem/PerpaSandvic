@@ -162,7 +162,7 @@ function SandvicKarti({ u, sepet }) {
       <div className="sandvic-karti-alt">
         <button type="button" className="sandvic-karti-yazi" onClick={() => ac(null)}>
           <span className="isim">{u.ad}</span>
-          {(u.kisa || u.malzemeler?.length > 0) && <span className="kisa">{u.kisa || u.malzemeler.join(', ')}</span>}
+          {(u.kisa || u.malzemeler?.length > 0) && <span className="kisa">{u.kisa || <MalzemeYazisi u={u} />}</span>}
         </button>
         {tk ? <div className="tukendi-serit">Tükendi</div> : <div className="ekmek-dugmeleri">
           {[['normal', 'Küçük ekmek'], ['buyuk', 'Büyük ekmek']].filter(([b]) => u.boylar?.[b]).map(([b, ad]) => {
@@ -223,7 +223,7 @@ function YemekSatiri({ u, sepet, ekle, azalt }) {
       <div className="yemek-sag">
         <button type="button" className="yemek-isim" onClick={() => git(`/urun/${encodeURIComponent(u.key)}`)}>
           {u.ad}
-          {sandvic && (u.kisa || u.malzemeler?.length > 0) && <small className="yemek-kisa">{u.kisa || u.malzemeler.join(', ')}</small>}
+          {sandvic && (u.kisa || u.malzemeler?.length > 0) && <small className="yemek-kisa">{u.kisa || <MalzemeYazisi u={u} />}</small>}
         </button>
         {tk ? <div className="tukendi-serit">Tükendi</div> : <div className="porsiyonlar">
           {porsiyonlar.map(([p, ad, fiyat]) => {
@@ -246,4 +246,16 @@ function YemekSatiri({ u, sepet, ekle, azalt }) {
       </div>
     </div>
   );
+}
+
+// Kart altındaki malzeme yazısı; küçük ekmekte iki kez konan malzemenin başında kırmızı "2×"
+function MalzemeYazisi({ u }) {
+  const tekrar = u.haplarBoy?.normal || {};
+  return u.malzemeler.map((m, i) => (
+    <span key={m}>
+      {i > 0 && ', '}
+      {tekrar[m] >= 2 && <b className="iki-kat">{tekrar[m]}×</b>}
+      {m}
+    </span>
+  ));
 }
