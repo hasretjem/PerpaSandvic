@@ -142,33 +142,19 @@ const YAP_VIDEO_VARSAYILAN = { sandvic: { video: '/video/sandvic-yap.mp4', bas: 
 function YapKarti({ tabak, menu }) {
   const tur = tabak ? 'tabak' : 'sandvic';
   const ayar = menu?.yapKartlari?.[tur] || YAP_VIDEO_VARSAYILAN[tur] || null;
-  const ekmekler = menu?.byo?.ekmekler || [];
-  const enAz = (boy) => {
-    const f = ekmekler.map((e) => Number(e.fiyat?.[boy])).filter((x) => x > 0);
-    return f.length ? Math.min(...f) : null;
-  };
+  const ac = () => git(tabak ? '/tabak' : '/yap/buyuk');
   return (
-    <div className="yap-kart2">
-      <button type="button" className="yap-kart2-medya" onClick={(e) => e.currentTarget.querySelector('video') ? null : git(tabak ? '/tabak' : '/yap/buyuk')} aria-label={tabak ? 'Kendi tabağını yap' : 'Kendi sandviçini yap'}>
+    // Kartın neresine dokunulursa dokunulsun (video, yazı, düğme) yapma sayfası açılır
+    <button type="button" className="yap-kart2" onClick={ac}>
+      <span className="yap-kart2-medya">
         {ayar?.video ? <YapVideo ayar={ayar} /> : <span className="yap-kart2-ikon"><Ikon ad="sandvic" boyut={46} renk="#9E2A2B" kalinlik={1.6} /></span>}
-      </button>
-      <div className="yap-kart2-alt">
+      </span>
+      <span className="yap-kart2-alt">
         <b>{tabak ? 'Kendi tabağını yap' : 'Kendi sandviçini yap'}</b>
         <small>{tabak ? 'Peynirden zeytine, sevdiklerini seç' : 'Ekmeğini seç, malzemelerini ekle'}</small>
-        {tabak ? (
-          <button type="button" className="yap-kart2-dugme tek" onClick={() => git('/tabak')}>Tabağını hazırla <Ikon ad="sag" boyut={18} /></button>
-        ) : (
-          <div className="yap-kart2-dugmeler">
-            {[['normal', 'Küçük ekmek'], ['buyuk', 'Büyük ekmek']].map(([b, ad]) => (
-              <button key={b} type="button" className="ekmek-dugme" onClick={() => git(`/yap/${b}`)}>
-                <span>{ad}</span>
-                {enAz(b) != null && <b>{TL(enAz(b))}'den</b>}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-    </div>
+        <span className="yap-kart2-basla">Başla <Ikon ad="sag" boyut={20} renk="#fff" /></span>
+      </span>
+    </button>
   );
 }
 
@@ -221,7 +207,7 @@ function YapVideo({ ayar }) {
   };
   const olcek = Number(ayar.olcek) || 1;
   return (
-    <span ref={kutu} className="yap-video" onClick={oynat}>
+    <span ref={kutu} className="yap-video">
       <video
         ref={v}
         src={`${fotoYolu(ayar.video)}#t=${bas}`}

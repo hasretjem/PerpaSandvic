@@ -729,3 +729,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .yap-kart2-dugmeler .ekmek-dugme { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 56px; }
 .yap-kart2-dugmeler .ekmek-dugme b { font-size: 16px; }
 .yap-kart2-dugme.tek { margin-top: 8px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 52px; border-radius: 14px; background: var(--yesil-a); color: var(--yesil-k); font-weight: 800; font-size: 17px; border: 1.5px solid #BFE0CD; }
+
+/* Kendi … yap kartı: tamamı tek düğme, altta kırmızı "Başla" */
+button.yap-kart2 { display: block; width: 100%; padding: 0; text-align: left; transition: transform .15s; }
+button.yap-kart2:active { transform: scale(.985); }
+.yap-kart2-medya { display: block; }
+.yap-kart2-alt { display: flex; }
+.yap-kart2-basla { margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 56px; border-radius: 16px; background: var(--turuncu); color: #fff; font-size: 19px; font-weight: 800; box-shadow: 0 6px 16px rgba(158, 42, 43, .22); }
