@@ -137,7 +137,7 @@ export function Yukleniyor({ satir = 4 }) {
 }
 
 // Ürün adı görselin sol altında (Hippos › Menü Düzenleme › "Sitede ürün adının yeri"): en çok 2 satır, uzun adda yazı küçülür
-export const adGorseldeMi = (u) => u?.adYeri === 'golge' || u?.adYeri === 'etiket';
+export const adGorseldeMi = (u) => u?.adYeri === 'golge' || u?.adYeri === 'etiket' || u?.adYeri === 'yazi';
 export function FotoAd({ u, sayfa }) {
   if (!adGorseldeMi(u)) return null;
   const n = [...(u.ad || '')].length;

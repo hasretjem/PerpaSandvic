@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { TL, ekmekKartlari, sandvicKalemi, tukendiMi } from '../mantik';
 import { git, geri } from '../yonlendirme';
 import { FotoAd, FotoBuyuk, Gorsel, Ikon, NotPenceresi, Pencere, Sayac, adGorseldeMi } from '../parcalar/parcalar';
@@ -18,6 +18,26 @@ export default function UrunSandvic({ menu, urunKey, sepeteKoySandvic, sepetAdet
   const [fotoAcik, setFotoAcik] = useState(false);
   const [eklendi, setEklendi] = useState(false);
   const [titre, setTitre] = useState(0);
+  const haplarRef = useRef(null);
+
+  // Malzeme hapları tek satıra sığsın: sığmazsa yazı 15px'ten 10px'e kadar küçülür, yine sığmazsa alt satıra geçer
+  useLayoutEffect(() => {
+    const el = haplarRef.current;
+    if (!el) return undefined;
+    const sigdir = () => {
+      el.classList.remove('sar');
+      let fs = 15;
+      el.style.setProperty('--hf', `${fs}px`);
+      while (el.scrollWidth > el.clientWidth + 1 && fs > 10) {
+        fs -= 0.5;
+        el.style.setProperty('--hf', `${fs}px`);
+      }
+      if (el.scrollWidth > el.clientWidth + 1) el.classList.add('sar');
+    };
+    sigdir();
+    window.addEventListener('resize', sigdir);
+    return () => window.removeEventListener('resize', sigdir);
+  });
 
   if (!u) {
     return (
@@ -80,7 +100,7 @@ export default function UrunSandvic({ menu, urunKey, sepeteKoySandvic, sepetAdet
           </div>
         )}
         {u.malzemeler?.length > 0 && (
-          <div className="haplar">
+          <div className="haplar" ref={haplarRef}>
             {u.malzemeler.map((m, i) => {
               const renk = { background: HAP_RENK[i % HAP_RENK.length] };
               // Ekmek boyunda iki kez konan malzeme: çerçeve içinde "2×" + tek hap
