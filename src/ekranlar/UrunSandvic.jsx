@@ -1,14 +1,14 @@
 import { useState } from 'react';
-import { TL, sandvicKalemi, tukendiMi } from '../mantik';
+import { TL, ekmekKartlari, sandvicKalemi, tukendiMi } from '../mantik';
 import { git, geri } from '../yonlendirme';
-import { FotoBuyuk, Gorsel, Ikon, NotPenceresi, Pencere, Sayac } from '../parcalar/parcalar';
+import { FotoAd, FotoBuyuk, Gorsel, Ikon, NotPenceresi, Pencere, Sayac, adGorseldeMi } from '../parcalar/parcalar';
 
 const HAP_RENK = ['#FDE9D6', '#E9F1DF', '#FCEFC9', '#F6DDD2', '#E6EEF6', '#F3E3EE'];
 
-// Online sandviç sayfası: ekmek boyu, varsa soru, ekstra malzeme, not ve adet. Ekrana sığar, kaydırma yok.
-export default function UrunSandvic({ menu, urunKey, boyBaslangic, sepeteKoy, sepeteKoyKalem, sepetAdet }) {
+// Online sandviç sayfası: 4 ekmek kartı (fiyat seçilen ekmeğin boyundan), varsa soru, ekstra malzeme, not ve adet.
+export default function UrunSandvic({ menu, urunKey, sepeteKoySandvic, sepetAdet }) {
   const u = menu?.urunler.find((x) => x.key === urunKey);
-  const [boy, setBoy] = useState(boyBaslangic && u?.boylar?.[boyBaslangic] ? boyBaslangic : null);
+  const [ekmekKod, setEkmekKod] = useState(null);
   const [secim, setSecim] = useState({});
   const [ekstra, setEkstra] = useState({});
   const [adet, setAdet] = useState(1);
@@ -28,12 +28,15 @@ export default function UrunSandvic({ menu, urunKey, boyBaslangic, sepeteKoy, se
     );
   }
 
-  const boylar = [['normal', 'Küçük ekmek'], ['buyuk', 'Büyük ekmek']].filter(([b]) => u.boylar?.[b]);
+  const kartlar = ekmekKartlari(menu, u);
+  const ekmek = kartlar.find((k) => k.kod === ekmekKod) || null;
+  const boy = ekmek?.boy || null;
   const ekstraListe = (menu.byo?.malzemeler || []).filter((m) => (boy ? m.fiyat?.[boy] != null : m.fiyat?.buyuk != null || m.fiyat?.normal != null));
   const secilenEkstra = Object.entries(ekstra).filter(([, a]) => a > 0);
-  const kalem = boy ? sandvicKalemi(u, boy, secim, ekstra, menu.byo, not) : null;
+  const kalem = boy ? sandvicKalemi(u, boy, secim, ekstra, menu.byo, not, ekmek) : null;
   const toplam = kalem ? kalem.birim * adet : 0;
   const musait = !tukendiMi(u);
+  const adFotoda = adGorseldeMi(u);
 
   function degis(key, fark) {
     setEkstra((e) => {
@@ -49,9 +52,7 @@ export default function UrunSandvic({ menu, urunKey, boyBaslangic, sepeteKoy, se
       setTitre((t) => t + 1);
       return;
     }
-    const sade = !secilenEkstra.length && !(u.sorular || []).length && !not.trim();
-    if (sade) sepeteKoy(u, boy, adet);
-    else sepeteKoyKalem({ ...kalem, adet });
+    sepeteKoySandvic(kalem, adet);
     setEklendi(true);
     setTimeout(() => geri(), 650);
   }
@@ -59,8 +60,9 @@ export default function UrunSandvic({ menu, urunKey, boyBaslangic, sepeteKoy, se
   return (
     <div className="urun-sayfa sandvic-sayfa">
       <div className="urun-foto-alan">
-        <button type="button" className="urun-foto" onClick={() => setFotoAcik(true)} aria-label="Fotoğrafı büyüt">
+        <button type="button" className="urun-foto" onClick={() => setFotoAcik(true)} aria-label={`${u.ad} fotoğrafını büyüt`}>
           <Gorsel src={u.foto} ad={u.ad} />
+          <FotoAd u={u} sayfa />
           <span className="buyut-ipucu"><Ikon ad="buyut" boyut={16} /> Büyüt</span>
         </button>
         <button type="button" className="yuzen-geri" onClick={geri}><Ikon ad="geri" /> Geri</button>
@@ -72,20 +74,21 @@ export default function UrunSandvic({ menu, urunKey, boyBaslangic, sepeteKoy, se
       </div>
 
       <div className="urun-bilgi">
-        <div className="urun-baslik">
-          <h1>{u.ad}</h1>
-        </div>
-        {(boy === 'buyuk' ? u.icerikBuyuk || u.icerik : u.icerik) && <p className="urun-icerik" key={boy}>{boy === 'buyuk' ? u.icerikBuyuk || u.icerik : u.icerik}</p>}
+        {!adFotoda && (
+          <div className="urun-baslik">
+            <h1>{u.ad}</h1>
+          </div>
+        )}
         {u.malzemeler?.length > 0 && (
           <div className="haplar">
             {u.malzemeler.map((m, i) => {
               const renk = { background: HAP_RENK[i % HAP_RENK.length] };
-              // Ekmek boyunun ürün listesinde iki kez geçen malzeme: çerçeve içinde "2×" + iki hap
+              // Ekmek boyunda iki kez konan malzeme: çerçeve içinde "2×" + tek hap
               const n = (u.haplarBoy?.[boy || 'normal'] || {})[m] || 0;
               if (n >= 2) {
                 return (
                   <span key={`${m}-${boy}`} className="hap-cift" aria-label={`${n} porsiyon ${m}`}>
-                    <b>{n}×</b><span className="hap" style={renk}>{m}</span><span className="hap" style={renk}>{m}</span>
+                    <b>{n}×</b><span className="hap" style={renk}>{m}</span>
                   </span>
                 );
               }
@@ -95,11 +98,16 @@ export default function UrunSandvic({ menu, urunKey, boyBaslangic, sepeteKoy, se
         )}
 
         <div className={`ekmek-sec ${titre ? 'titre' : ''}`} key={titre}>
-          {!boy && <span className="ekmek-sec-baslik">Ekmek seçin</span>}
-          <div className="porsiyon-sec" role="radiogroup" aria-label="Ekmek">
-            {boylar.map(([b, ad]) => (
-              <button type="button" key={b} role="radio" aria-checked={boy === b} className={boy === b ? 'on' : ''} onClick={() => setBoy(b)}>
-                <span>{ad}</span><b>{TL(u.boylar[b].fiyat)}</b>
+          <span className="ekmek-sec-baslik">{ekmek ? ekmek.ad : 'Ekmeğinizi seçin'}</span>
+          <div className="ekmek-kartlari" role="radiogroup" aria-label="Ekmek">
+            {kartlar.map((k) => (
+              <button type="button" key={k.kod} role="radio" aria-checked={ekmekKod === k.kod} className={`ekmek-kart ${ekmekKod === k.kod ? 'on' : ''}`} onClick={() => setEkmekKod(k.kod)} aria-label={`${k.ad}, ${TL(u.boylar[k.boy].fiyat)}`}>
+                <span className="ekmek-kart-foto">
+                  {k.foto ? <Gorsel src={k.foto} ad={k.ad} className="dekupe" /> : <Ikon ad="sandvic" boyut={30} renk="#B4693A" kalinlik={1.6} />}
+                  {ekmekKod === k.kod && <i className="ekmek-kart-tik"><Ikon ad="tik" boyut={14} renk="#fff" kalinlik={3} /></i>}
+                </span>
+                <span className="ekmek-kart-ad">{k.kisa}</span>
+                <b>{TL(u.boylar[k.boy].fiyat)}</b>
               </button>
             ))}
           </div>
@@ -121,22 +129,25 @@ export default function UrunSandvic({ menu, urunKey, boyBaslangic, sepeteKoy, se
           </div>
         ))}
 
-        {ekstraListe.length > 0 && (
-          <button type="button" className="ss-ekstra-ac" onClick={() => setEkstraAcik(true)}>
-            <span>{secilenEkstra.length ? secilenEkstra.map(([k, a]) => `+${ekstraListe.find((m) => m.key === k)?.ad || ''}${a > 1 ? ` ×${a}` : ''}`).join(', ') : 'Ekstra malzeme ekle'}</span>
-            <Ikon ad={secilenEkstra.length ? 'not' : 'arti'} boyut={18} />
+        <div className="ss-ek-satir">
+          {ekstraListe.length > 0 && (
+            <button type="button" className="ss-ekstra-ac" onClick={() => setEkstraAcik(true)}>
+              <span>{secilenEkstra.length ? secilenEkstra.map(([k, a]) => `+${ekstraListe.find((m) => m.key === k)?.ad || ''}${a > 1 ? ` ×${a}` : ''}`).join(', ') : 'Ekstra malzeme'}</span>
+              <Ikon ad={secilenEkstra.length ? 'not' : 'arti'} boyut={18} />
+            </button>
+          )}
+          <button type="button" className="ss-ekstra-ac ss-not-ac" onClick={() => setNotAcik(true)}>
+            <span>{not ? 'Notu düzenle' : 'Not ekle'}</span>
+            <Ikon ad="not" boyut={18} />
           </button>
-        )}
+        </div>
         {not && <p className="urun-not">Notun: {not}</p>}
       </div>
 
-      <footer className="urun-alt">
-        <div className="urun-alt-ust">
-          <button type="button" className="ikinci-dugme" onClick={() => setNotAcik(true)}><Ikon ad="not" boyut={20} /> {not ? 'Notu düzenle' : 'Not ekle'}</button>
-          <Sayac adet={adet} buyuk onArti={() => setAdet((a) => Math.min(20, a + 1))} onEksi={() => setAdet((a) => Math.max(1, a - 1))} />
-        </div>
+      <footer className="urun-alt urun-alt-tek">
+        <Sayac adet={adet} buyuk onArti={() => setAdet((a) => Math.min(20, a + 1))} onEksi={() => setAdet((a) => Math.max(1, a - 1))} />
         <button type="button" className={`ana-dugme ${eklendi ? 'tamam' : ''} ${boy && musait ? '' : 'pasif'}`} onClick={ekle} disabled={eklendi || !musait}>
-          {eklendi ? <><Ikon ad="tik" /> Sepete eklendi</> : !musait ? <>Tükendi</> : boy ? <>Sepete ekle · {TL(toplam)}</> : <>Önce ekmek seçin</>}
+          {eklendi ? <><Ikon ad="tik" /> Eklendi</> : !musait ? <>Tükendi</> : boy ? <>Sepete ekle · {TL(toplam)}</> : <>Önce ekmek seçin</>}
         </button>
       </footer>
 
@@ -167,4 +178,3 @@ export default function UrunSandvic({ menu, urunKey, boyBaslangic, sepeteKoy, se
     </div>
   );
 }
-

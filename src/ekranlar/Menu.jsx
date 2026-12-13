@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { TL, sepettekiAdet, sicakHazirMi, tukendiMi } from '../mantik';
+import { TL, sepettekiAdet, sicakHazirMi, tukendiMi, urunSepetAdedi } from '../mantik';
 import { SITE } from '../ayarlar';
 import { git, geri } from '../yonlendirme';
-import { Gorsel, Ikon, SepetDugmesi, Sayac, Yukleniyor } from '../parcalar/parcalar';
+import { FotoAd, Gorsel, Ikon, SepetDugmesi, Sayac, Yukleniyor, adGorseldeMi } from '../parcalar/parcalar';
 
 // Menü: üstte ana kategori şeridi, altında alt kategori hapları. Aşağı kaydırılır.
 function ortala(kap) {
@@ -150,33 +150,29 @@ function YapKarti({ tabak }) {
   );
 }
 
-// Online sandviç kartı: büyük fotoğraf, altında iki ekmek düğmesi. Düğme ürün sayfasını o boy seçili açar.
+// Online sandviç kartı: büyük fotoğraf, altında ad + fiyat aralığı. Dokununca ürün sayfası açılır, ekmek orada seçilir.
 function SandvicKarti({ u, sepet }) {
-  const ac = (boy) => git(`/urun/${encodeURIComponent(u.key)}${boy ? `/${boy}` : ''}`);
+  const ac = () => git(`/urun/${encodeURIComponent(u.key)}`);
   const tk = tukendiMi(u);
+  const adet = urunSepetAdedi(sepet, u.key);
+  const fiyatlar = ['normal', 'buyuk'].map((b) => Number(u.boylar?.[b]?.fiyat) || 0).filter((x) => x > 0);
+  const enAz = Math.min(...fiyatlar);
+  const enCok = Math.max(...fiyatlar);
+  const adFotoda = adGorseldeMi(u);
   return (
     <div className={`urun-karti sandvic-karti ${tk ? 'tukendi' : ''}`}>
-      <button type="button" className="urun-karti-foto" onClick={() => ac(null)} aria-label={`${u.ad} ayrıntısı`}>
+      <button type="button" className="urun-karti-foto" onClick={ac} aria-label={`${u.ad} ayrıntısı`}>
         <Gorsel src={u.foto} ad={u.ad} />
+        <FotoAd u={u} />
+        {adet > 0 && <i className="kart-rozet" key={adet}>{adet}</i>}
       </button>
-      <div className="sandvic-karti-alt">
-        <button type="button" className="sandvic-karti-yazi" onClick={() => ac(null)}>
-          <span className="isim">{u.ad}</span>
-          {(u.kisa || u.malzemeler?.length > 0) && <span className="kisa">{u.kisa || <MalzemeYazisi u={u} />}</span>}
-        </button>
-        {tk ? <div className="tukendi-serit">Tükendi</div> : <div className="ekmek-dugmeleri">
-          {[['normal', 'Küçük ekmek'], ['buyuk', 'Büyük ekmek']].filter(([b]) => u.boylar?.[b]).map(([b, ad]) => {
-            const adet = sepettekiAdet(sepet, u.key, b);
-            return (
-              <button type="button" key={b} className={`ekmek-dugme ${adet ? 'dolu' : ''}`} onClick={() => ac(b)}>
-                <span>{ad}</span>
-                <b>{TL(u.boylar[b].fiyat)}</b>
-                {adet > 0 && <i className="ekmek-rozet" key={adet}>{adet}</i>}
-              </button>
-            );
-          })}
-        </div>}
-      </div>
+      <button type="button" className="sandvic-karti-alt sandvic-karti-yazi" onClick={ac}>
+        {!adFotoda && <span className="isim">{u.ad}</span>}
+        {(u.kisa || u.malzemeler?.length > 0) && <span className="kisa">{u.kisa || <MalzemeYazisi u={u} />}</span>}
+        {tk ? <span className="tukendi-serit">Tükendi</span> : fiyatlar.length > 0 && (
+          <span className="sandvic-fiyat">{enAz === enCok ? TL(enAz) : <>{TL(enAz)} <small>–</small> {TL(enCok)}</>}</span>
+        )}
+      </button>
     </div>
   );
 }
@@ -190,6 +186,7 @@ function UrunKarti({ u, sepet, ekle: ekleDogrudan, azalt }) {
       <div className="urun-karti-ust">
         <button type="button" className="urun-karti-foto" onClick={() => git(`/urun/${encodeURIComponent(u.key)}`)} aria-label={`${u.ad} ayrıntısı`}>
           <Gorsel src={u.foto} ad={u.ad} />
+          <FotoAd u={u} />
         </button>
         <div className="urun-karti-ekle">
           {tk ? <span className="tukendi-etiket">Tükendi</span> : adet > 0
@@ -199,7 +196,7 @@ function UrunKarti({ u, sepet, ekle: ekleDogrudan, azalt }) {
       </div>
       <button type="button" className="urun-karti-yazi" onClick={() => git(`/urun/${encodeURIComponent(u.key)}`)}>
         <span className="fiyat">{TL(u.fiyat)}</span>
-        <span className="isim">{u.ad}</span>
+        {!adGorseldeMi(u) && <span className="isim">{u.ad}</span>}
         {u.kisa && <span className="kisa">{u.kisa}</span>}
       </button>
     </div>

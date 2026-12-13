@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { menuGetir } from './api';
 import { siteAyarUygula } from './ayarlar';
 import { gecmiseEkle, gecmisOku, musteriOku, musteriYaz, sepetOku, sepetYaz } from './depo';
-import { adetDegistir, menudenAzalt, sepetAdet, sepetToplam, sepeteEkle, sepetiTazele, yeniUid } from './mantik';
+import { adetDegistir, menudenAzalt, sepetAdet, sepetToplam, sepeteEkle, sepeteSandvicKoy, sepetiTazele, yeniUid } from './mantik';
 import { git, useRota } from './yonlendirme';
 import Ana from './ekranlar/Ana';
 import Menu from './ekranlar/Menu';
@@ -63,6 +63,7 @@ export default function App() {
   const azalt = (key, porsiyon) => setSepet((s) => menudenAzalt(s, key, porsiyon));
   const adetDegis = (uid, fark) => setSepet((s) => adetDegistir(s, uid, fark));
   const sepeteKoyByo = (kalem) => setSepet((s) => [...s, kalem]);
+  const sepeteKoySandvic = (kalem, adet) => setSepet((s) => sepeteSandvicKoy(s, kalem, adet));
 
   function tekrarla(siparis) {
     const yeni = siparis.sepet.map((k) => ({ ...k, uid: yeniUid() }));
@@ -92,7 +93,7 @@ export default function App() {
       break;
     case 'urun':
       ekran = menu?.urunler.find((x) => x.key === rota.key)?.tip === 'sandvic'
-        ? <UrunSandvic key={`${rota.key}-${rota.boy}`} {...ortak} urunKey={rota.key} boyBaslangic={rota.boy} sepeteKoy={ekle} sepeteKoyKalem={sepeteKoyByo} />
+        ? <UrunSandvic key={rota.key} {...ortak} urunKey={rota.key} sepeteKoySandvic={sepeteKoySandvic} />
         : <Urun key={`${rota.key}-${rota.boy}`} {...ortak} urunKey={rota.key} porsiyonBaslangic={rota.boy} sepeteKoy={ekle} sepeteKoyKalem={sepeteKoyByo} />;
       break;
     case 'yap':

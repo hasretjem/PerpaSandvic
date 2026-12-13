@@ -87,8 +87,28 @@ export function sepeteEkle(sepet, urun, porsiyon = 'tam', adet = 1, not = '') {
   }];
 }
 
-// Online sandviç: soru cevapları ve ekstra malzemelerle
-export function sandvicKalemi(urun, boy, secimler, ekstralar, byo, not) {
+// ---- Sandviç sayfasındaki ekmek kartları (Hippos › Menü Düzenleme › Online sandviçler) ----
+// Eski yayınlanmış menüde ekmekKartlari yoksa Kendi Sandviçini Yap ekmeklerinden üretilir.
+const EKMEK_VARSAYILAN = [
+  { kod: 'buyuk-beyaz', boy: 'buyuk', tur: 'beyaz', ad: 'Büyük Beyaz Baget Ekmeği', kisa: 'Büyük Beyaz' },
+  { kod: 'buyuk-kepek', boy: 'buyuk', tur: 'kepek', ad: 'Domatesli Fesleğenli Tam Tahıllı Baget Ekmeği', kisa: 'Büyük Tam Tahıllı' },
+  { kod: 'normal-beyaz', boy: 'normal', tur: 'beyaz', ad: 'Küçük Beyaz Baget Ekmeği', kisa: 'Küçük Beyaz' },
+  { kod: 'normal-kepek', boy: 'normal', tur: 'kepek', ad: 'Küçük Kepek Baget Ekmeği', kisa: 'Küçük Kepek' },
+];
+export function ekmekKartlari(menu, urun) {
+  let liste = Array.isArray(menu?.ekmekKartlari) && menu.ekmekKartlari.length ? menu.ekmekKartlari : null;
+  if (!liste) {
+    const tur = (e) => (/kepek|tah[ıi]l/i.test(`${e.key} ${e.ad}`) ? 'kepek' : 'beyaz');
+    liste = EKMEK_VARSAYILAN.map((k) => {
+      const e = (menu?.byo?.ekmekler || []).find((x) => tur(x) === k.tur && x.fiyat?.[k.boy] != null);
+      return { ...k, ekmekKey: e?.key || null, foto: null };
+    });
+  }
+  return liste.filter((k) => !urun || urun.boylar?.[k.boy]);
+}
+
+// Online sandviç: soru cevapları ve ekstra malzemelerle; ekmek: seçilen ekmek kartı
+export function sandvicKalemi(urun, boy, secimler, ekstralar, byo, not, ekmek) {
   const ek = Object.entries(ekstralar || {}).filter(([, a]) => a > 0).map(([key, adet]) => {
     const m = (byo?.malzemeler || []).find((x) => x.key === key);
     return { key, ad: m?.ad || key, adet, fiyat: Number(m?.fiyat?.[boy]) || 0 };
@@ -96,7 +116,8 @@ export function sandvicKalemi(urun, boy, secimler, ekstralar, byo, not) {
   const birim = urunBirim(urun, boy) + ek.reduce((t, e) => t + e.fiyat * e.adet, 0);
   return {
     uid: yeniUid(), tip: 'sandvic', key: urun.key, porsiyon: boy, boy,
-    ad: kalemAdi(urun, boy),
+    ...(ekmek ? { ekmek: { key: ekmek.ekmekKey || null, kod: ekmek.kod, ad: ekmek.kisa || ekmek.ad } } : {}),
+    ad: ekmek ? `${urun.ad} (${ekmek.kisa || ekmek.ad})` : kalemAdi(urun, boy),
     secimler: (urun.sorular || []).map((q) => {
       const sec = q.secenekler.find((o) => o.id === Number(secimler?.[q.index])) || q.secenekler[0];
       return { index: q.index, soru: q.soru, id: sec.id, ad: sec.ad };
@@ -105,6 +126,16 @@ export function sandvicKalemi(urun, boy, secimler, ekstralar, byo, not) {
     birim: Math.round(birim * 100) / 100, adet: 1, not: (not || '').trim(),
   };
 }
+
+// Sandviç kalemini sepete koyar; aynı sandviç + aynı ekmek + aynı ekstralar/not varsa adedi artar
+const imza = (k) => JSON.stringify([k.key, k.boy, k.ekmek?.kod || '', k.secimler || [], k.ekstralar || [], k.not || '']);
+export function sepeteSandvicKoy(sepet, kalem, adet = 1) {
+  const i = sepet.findIndex((k) => k.tip === 'sandvic' && imza(k) === imza(kalem));
+  if (i >= 0) return sepet.map((k, j) => (j === i ? { ...k, adet: k.adet + adet } : k));
+  return [...sepet, { ...kalem, adet }];
+}
+// Bir ürünün sepetteki toplam adedi (porsiyon / ekmek fark etmeksizin)
+export const urunSepetAdedi = (sepet, key) => sepet.filter((k) => menuKalemiMi(k) && k.key === key).reduce((t, k) => t + k.adet, 0);
 
 // ---- Seçenek şablonları (ekstralar vb.) ----
 // secim: { [grupId]: { [secenekId]: adet } }
@@ -251,7 +282,7 @@ export function siparisGovdesi(sepet, musteri, odeme, not) {
     not: (not || '').trim(),
     toplam: sepetToplam(sepet),
     kalemler: sepet.map((k) => (k.tip === 'sandvic'
-      ? { tip: 'sandvic', key: k.key, ad: k.ad, boy: k.boy, secimler: k.secimler || [], ekstralar: k.ekstralar || [], adet: k.adet, birim: k.birim, not: k.not }
+      ? { tip: 'sandvic', key: k.key, ad: k.ad, boy: k.boy, ekmek: k.ekmek || null, secimler: k.secimler || [], ekstralar: k.ekstralar || [], adet: k.adet, birim: k.birim, not: k.not }
       : k.tip === 'tabak'
       ? { tip: 'tabak', ad: k.ad, malzemeler: k.malzemeler, adet: k.adet, birim: k.birim, not: k.not }
       : k.tip === 'byo'

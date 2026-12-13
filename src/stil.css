@@ -669,3 +669,38 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .hap-cift > b { font-family: var(--baslik); font-size: 21px; font-weight: 800; line-height: 1; color: var(--turuncu); }
 .haplar { align-items: center; }
 .iki-kat { color: var(--turuncu); font-weight: 800; margin-right: 3px; }
+
+/* ---- Ürün adı görselin sol altında (Hippos › Menü Düzenleme › Sitede ürün adının yeri) ---- */
+.urun-karti-foto, .urun-foto { position: relative; overflow: hidden; }
+.foto-ad { position: absolute; left: 0; bottom: 0; z-index: 1; max-width: 100%; font-family: var(--baslik); font-weight: 800; line-height: 1.08; text-align: left; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; pointer-events: none; }
+.foto-ad.golge { right: 0; color: #fff; padding: 28px 10px 8px; background: linear-gradient(to bottom, rgba(43, 29, 20, 0), rgba(43, 29, 20, .72)); text-shadow: 0 1px 3px rgba(0, 0, 0, .35); }
+.foto-ad.etiket { left: 8px; bottom: 8px; max-width: calc(100% - 16px); color: var(--kahve); background: rgba(251, 245, 236, .96); padding: 5px 9px; border-radius: 10px; box-shadow: 0 2px 8px rgba(43, 29, 20, .18); }
+.foto-ad.sayfa.golge { padding: 48px 16px 14px; max-width: none; right: 0; padding-right: 120px; }
+.foto-ad.sayfa.etiket { left: 14px; bottom: 14px; max-width: calc(100% - 140px); padding: 8px 14px; border-radius: 14px; }
+.kart-rozet { position: absolute; top: 8px; right: 8px; z-index: 2; min-width: 28px; height: 28px; padding: 0 7px; border-radius: 14px; background: var(--turuncu); color: #fff; font-style: normal; font-weight: 800; font-size: 15px; display: grid; place-items: center; border: 2px solid #fff; animation: zipla .3s ease; }
+
+/* Sandviç kartı: ekmek düğmeleri yok, fiyat aralığı */
+.sandvic-karti .sandvic-karti-alt { gap: 4px; }
+.sandvic-fiyat { margin-top: auto; padding-top: 4px; font-family: var(--baslik); font-weight: 800; font-size: 19px; color: var(--turuncu); }
+.sandvic-fiyat small { font-size: 15px; color: var(--kahve2); margin: 0 2px; }
+.sandvic-karti-yazi .tukendi-serit { min-height: 32px; }
+
+/* Sandviç sayfası: 4 ekmek kartı yan yana */
+.ekmek-kartlari { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.ekmek-kart { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 4px 8px; border-radius: 14px; border: 2px solid var(--cizgi); background: var(--kart); line-height: 1.12; min-width: 0; transition: border-color .15s, background .15s, transform .15s; }
+.ekmek-kart:active { transform: scale(.96); }
+.ekmek-kart.on { border-color: var(--turuncu); background: #FDEBDD; }
+.ekmek-kart-foto { position: relative; width: 100%; aspect-ratio: 1 / 1; border-radius: 10px; overflow: hidden; display: grid; place-items: center; background: var(--krem); }
+.ekmek-kart-foto .gorsel.dekupe { padding: 4%; }
+.ekmek-kart-tik { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border-radius: 11px; background: var(--turuncu); display: grid; place-items: center; animation: zipla .25s ease; }
+.ekmek-kart-ad { font-size: 13px; font-weight: 700; color: var(--kahve2); text-align: center; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.24em; }
+.ekmek-kart b { font-size: 16px; font-weight: 800; }
+.ekmek-sec.titre .ekmek-kartlari { animation: titre .45s ease; }
+.ekmek-sec.titre .ekmek-kart { animation: vurgu 1.2s ease; }
+.ekmek-sec .ekmek-sec-baslik { min-height: 1.3em; line-height: 1.2; }
+
+/* Ekstra + not yan yana, alt bar tek satır */
+.ss-ek-satir { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.ss-ek-satir .ss-not-ac { width: auto; }
+.urun-alt.urun-alt-tek { grid-template-columns: auto 1fr; align-items: center; }
+.urun-alt.urun-alt-tek .ana-dugme { min-width: 0; }

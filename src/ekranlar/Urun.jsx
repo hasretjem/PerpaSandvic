@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { TL, musaitMi, tukendiMi, grupSayisi, kuralYazisi, porsiyonBul, secimHatalari, seciliEkler, urunBirim, urunKalemi } from '../mantik';
 import { git, geri } from '../yonlendirme';
-import { FotoBuyuk, Gorsel, Ikon, NotPenceresi, Sayac } from '../parcalar/parcalar';
+import { FotoAd, FotoBuyuk, Gorsel, Ikon, NotPenceresi, Sayac, adGorseldeMi } from '../parcalar/parcalar';
 
 const HAP_RENK = ['#FDE9D6', '#E9F1DF', '#FCEFC9', '#F6DDD2', '#E6EEF6', '#F3E3EE'];
 
@@ -73,6 +73,7 @@ export default function Urun({ menu, urunKey, porsiyonBaslangic, sepeteKoy, sepe
       <div className="urun-foto-alan">
         <button type="button" className="urun-foto" onClick={() => setFotoAcik(true)} aria-label="Fotoğrafı büyüt">
           <Gorsel src={u.foto} ad={u.ad} />
+          <FotoAd u={u} sayfa />
           <span className="buyut-ipucu"><Ikon ad="buyut" boyut={16} /> Büyüt</span>
         </button>
         <button type="button" className="yuzen-geri" onClick={geri}><Ikon ad="geri" /> Geri</button>
@@ -85,7 +86,7 @@ export default function Urun({ menu, urunKey, porsiyonBaslangic, sepeteKoy, sepe
 
       <div className="urun-bilgi">
         <div className="urun-baslik">
-          <h1>{u.ad}</h1>
+          {adGorseldeMi(u) ? <span /> : <h1>{u.ad}</h1>}
           <span className="urun-fiyat">{TL(birim)}</span>
         </div>
         {u.icerik && <p className="urun-icerik">{u.icerik}</p>}
