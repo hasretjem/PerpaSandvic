@@ -737,13 +737,31 @@ button.yap-kart2:active { transform: scale(.985); }
 .yap-kart2-alt { display: flex; }
 .yap-kart2-basla { margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 56px; border-radius: 16px; background: var(--turuncu); color: #fff; font-size: 19px; font-weight: 800; box-shadow: 0 6px 16px rgba(158, 42, 43, .22); }
 
-/* Menü sayfası üst kısmı kompakt: Geri/Menü, kategoriler ve alt kategoriler daha az yer kaplar */
-.menu-yapiskan .ust-serit { min-height: 46px; padding: 2px 8px; }
-.menu-yapiskan .ust-serit h1 { font-size: 19px; }
-.menu-yapiskan .ust-geri { min-height: 40px; font-size: 16px; }
-.menu-yapiskan .kat-serit { gap: 6px; padding: 0 12px 7px; }
+/* Kompakt üst kısım (tüm sayfalar): Geri + başlık satırı ince */
+.ust-serit { min-height: 46px; padding: 2px 8px; }
+.ust-serit h1 { font-size: 19px; }
+.ust-geri { min-height: 40px; font-size: 16px; }
+.ust-serit .ust-sepet { width: 40px; height: 40px; border-radius: 12px; }
+
+/* Menü: "Menü" başlık satırı yok; Geri oku kategori şeridinin başında */
+.menu-ust { display: flex; align-items: center; gap: 6px; padding: 8px 0 7px 10px; }
+.menu-geri { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--kart); border: 1.5px solid var(--cizgi); }
+.menu-geri:active { background: var(--krem2); }
+.menu-ust .kat-serit { flex: 1 1 auto; min-width: 0; gap: 6px; padding: 0 12px 0 0; }
 .menu-yapiskan .kat-serit button { min-height: 40px; padding: 0 14px; font-size: 17px; border-radius: 12px; border-width: 1.5px; }
 .menu-yapiskan .alt-serit { gap: 4px; padding: 0 10px 6px; }
 .menu-yapiskan .alt-serit button { min-height: 32px; padding: 0 12px; font-size: 15px; border-width: 1.5px; }
-.menu-bolum { scroll-margin-top: 130px; }
+.menu-bolum { scroll-margin-top: 100px; }
 .menu-bolum[data-alt="yap"] { padding-top: 6px; }
+
+/* Kendi Sandviçini Yap: ekmek kartları tek satır, küçük; ipucu şeridi kısa */
+.yap-secim { padding: 6px 10px 8px; }
+.ekmek-kartlari.sik { gap: 6px; }
+.ekmek-kartlari.sik .ekmek-kart { padding: 4px 3px 5px; gap: 2px; border-radius: 12px; border-width: 1.5px; }
+.ekmek-kartlari.sik .ekmek-kart-foto { aspect-ratio: 3 / 2; border-radius: 9px; }
+.ekmek-kartlari.sik .ekmek-kart-ad { font-size: 12px; }
+.ekmek-kartlari.sik .ekmek-kart b { font-size: 14px; }
+.ekmek-kartlari.sik .ekmek-kart-tik { width: 18px; height: 18px; top: 3px; right: 3px; }
+.yap-secilen { min-height: 40px; padding: 4px 12px; }
+.yap-secilen-bos { font-size: 14px; }
+.yap-secilen .secilen-hap { min-height: 30px; font-size: 14px; }

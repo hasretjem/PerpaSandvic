@@ -1,21 +1,25 @@
 import { useMemo, useState } from 'react';
-import { TL, byoFiyat, byoKalemi } from '../mantik';
+import { TL, byoFiyat, byoKalemi, ekmekKartlari } from '../mantik';
 import { git, geri } from '../yonlendirme';
 import { Gorsel, Ikon, NotPenceresi } from '../parcalar/parcalar';
 
 // Kendi sandviçini yap: Kahvaltı ve Sandviç'te aynı ekran. Animasyon yok.
 export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepetAdet }) {
   const byo = menu?.byo;
-  const [boy, setBoy] = useState(boyBaslangic || 'buyuk');
-  const [ekmek, setEkmek] = useState(null);
+  const [ekmekKod, setEkmekKod] = useState(null);
   const [secim, setSecim] = useState({});
   const [not, setNot] = useState('');
   const [notAcik, setNotAcik] = useState(false);
   const [eklendi, setEklendi] = useState(false);
 
-  const ekmekler = useMemo(() => (byo?.ekmekler || []).filter((e) => e.fiyat?.[boy] != null), [byo, boy]);
+  // Sandviç sayfasındaki ekmek kartlarının aynısı (boy + ekmek tek seçimde), tek satırda
+  const ekmekFiyat = (k) => byo?.ekmekler?.find((e) => e.key === k.ekmekKey)?.fiyat?.[k.boy];
+  const kartlar = useMemo(() => ekmekKartlari(menu).filter((k) => k.ekmekKey && ekmekFiyat(k) != null), [menu]); // eslint-disable-line react-hooks/exhaustive-deps
+  const kart = kartlar.find((k) => k.kod === ekmekKod)
+    || kartlar.find((k) => k.boy === (boyBaslangic || 'buyuk')) || kartlar[0] || null;
+  const boy = kart?.boy || boyBaslangic || 'buyuk';
+  const seciliEkmek = kart?.ekmekKey || null;
   const malzemeler = useMemo(() => (byo?.malzemeler || []).filter((m) => m.fiyat?.[boy] != null), [byo, boy]);
-  const seciliEkmek = ekmekler.find((e) => e.key === ekmek) ? ekmek : ekmekler[0]?.key || null;
   const fiyat = byo ? byoFiyat(byo, boy, seciliEkmek, secim) : 0;
   const secilenler = Object.entries(secim).filter(([, a]) => a > 0);
 
@@ -52,15 +56,20 @@ export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepetAdet }) {
       <UstSatir sepetAdet={sepetAdet} />
 
       <div className="yap-secim">
-        <div className="hap-grup" role="radiogroup" aria-label="Boy">
-          {[['buyuk', 'Büyük'], ['normal', 'Küçük']].map(([b, ad]) => (
-            <button type="button" key={b} role="radio" aria-checked={boy === b} className={boy === b ? 'on' : ''} onClick={() => setBoy(b)}>{ad}</button>
-          ))}
-        </div>
-        <div className="hap-grup kaydir" role="radiogroup" aria-label="Ekmek">
-          {ekmekler.map((e) => (
-            <button type="button" key={e.key} role="radio" aria-checked={seciliEkmek === e.key} className={seciliEkmek === e.key ? 'on' : ''} onClick={() => setEkmek(e.key)}>{e.ad}</button>
-          ))}
+        <div className="ekmek-kartlari sik" role="radiogroup" aria-label="Ekmek">
+          {kartlar.map((k) => {
+            const on = kart?.kod === k.kod;
+            return (
+              <button type="button" key={k.kod} role="radio" aria-checked={on} className={`ekmek-kart ${on ? 'on' : ''}`} onClick={() => setEkmekKod(k.kod)} aria-label={`${k.ad}, ${TL(ekmekFiyat(k))}`}>
+                <span className="ekmek-kart-foto">
+                  {k.foto ? <Gorsel src={k.foto} ad={k.ad} className="dekupe" /> : <Ikon ad="sandvic" boyut={26} renk="#B4693A" kalinlik={1.6} />}
+                  {on && <i className="ekmek-kart-tik"><Ikon ad="tik" boyut={12} renk="#fff" kalinlik={3} /></i>}
+                </span>
+                <span className="ekmek-kart-ad">{k.kisa}</span>
+                <b>{TL(ekmekFiyat(k))}</b>
+              </button>
+            );
+          })}
         </div>
       </div>
 

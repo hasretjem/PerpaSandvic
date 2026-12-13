@@ -47,7 +47,7 @@ export default function Menu({ menu, katKey, sepet, ekle, azalt, sepetAdet, sepe
     const gozcu = new IntersectionObserver((girdiler) => {
       const gorunen = girdiler.filter((g) => g.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
       if (gorunen) setAktifAlt(gorunen.target.dataset.alt);
-    }, { rootMargin: '-125px 0px -60% 0px' });
+    }, { rootMargin: '-100px 0px -60% 0px' });
     Object.values(bolumler.current).forEach((el) => el && gozcu.observe(el));
     return () => gozcu.disconnect();
   }, [gruplar]);
@@ -78,16 +78,15 @@ export default function Menu({ menu, katKey, sepet, ekle, azalt, sepetAdet, sepe
   return (
     <div className="menu-sayfa">
       <div className="menu-yapiskan">
-        <header className="ust-serit">
-          <button type="button" className="ust-geri" onClick={geri}><Ikon ad="geri" /> <span>Geri</span></button>
-          <h1>Menü</h1>
-          <div className="ust-sag" />
-        </header>
-        <nav className="kat-serit" ref={serit} aria-label="Kategoriler">
-          {kategoriler.map((k) => (
-            <button type="button" key={k.key} className={k.key === kat?.key ? 'on' : ''} onClick={() => git(`/menu/${k.key}`, { degistir: true })}>{k.ad}</button>
-          ))}
-        </nav>
+        {/* "Menü" başlık satırı yok: Geri oku kategori şeridinin başında (daha çok ürün görünsün) */}
+        <div className="menu-ust">
+          <button type="button" className="menu-geri" onClick={geri} aria-label="Geri"><Ikon ad="geri" /></button>
+          <nav className="kat-serit" ref={serit} aria-label="Kategoriler">
+            {kategoriler.map((k) => (
+              <button type="button" key={k.key} className={k.key === kat?.key ? 'on' : ''} onClick={() => git(`/menu/${k.key}`, { degistir: true })}>{k.ad}</button>
+            ))}
+          </nav>
+        </div>
         {gruplar.length > 1 && (
           <nav className="alt-serit" ref={altSerit} aria-label="Alt kategoriler">
             {gruplar.map((g) => (
