@@ -656,3 +656,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .son-mini-ic b { font-size: 14px; color: var(--kahve); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .son-mini-tekrar { flex: none; width: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; background: var(--yesil-a); color: var(--yesil-k); font-size: 11px; font-weight: 800; }
 .son-mini-tekrar:active { background: #D3EBDD; }
+
+/* Sandviç: açıklama ve malzeme hapları tam görünsün (13 Aralık) */
+.sandvic-sayfa .urun-bilgi > * { flex-shrink: 0; }
+.sandvic-sayfa .urun-icerik { display: block; -webkit-line-clamp: unset; overflow: visible; }
+.sandvic-sayfa .haplar { max-height: none; overflow: visible; }
+@media (max-height: 700px) { .sandvic-sayfa .haplar { display: flex; } }
+.sandvic-karti-yazi .kisa, .urun-karti-yazi .kisa { display: block; -webkit-line-clamp: unset; overflow: visible; }
