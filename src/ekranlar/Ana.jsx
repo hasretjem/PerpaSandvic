@@ -69,8 +69,9 @@ export default function Ana({ menu, menuHata, sepetAdet, sepetTutar, musteri, ge
     }
     return kat.altBaslik || '';
   }
-  const KatKart = ({ kat, tur }) => (
-    <button type="button" className={`kk kk-${tur} ${kat.foto ? 'fotolu' : ''}`} onClick={() => git(`/menu/${kat.key}`)}>
+  // Bileşen değil düz fonksiyon: her banner kaymasında kartlar yeniden kurulup animasyon baştan oynamasın
+  const katKart = (kat, tur) => (
+    <button key={kat.key} type="button" className={`kk kk-${tur} ${kat.foto ? 'fotolu' : ''}`} onClick={() => git(`/menu/${kat.key}`)}>
       <span className="kk-yazi">
         <b>{kat.ad}</b>
         <small>{katAlt(kat, tur === 'buyuk')}</small>
@@ -117,9 +118,9 @@ export default function Ana({ menu, menuHata, sepetAdet, sepetTutar, musteri, ge
       {menuHata && !menu && <p className="uyari">Menü yüklenemedi. İnternet bağlantınızı kontrol edip sayfayı yenileyin.</p>}
 
       <nav className="kk-izgara" aria-label="Kategoriler" style={menu ? { gridTemplateRows: satirlar.join(' ') } : undefined}>
-        {buyuk && <KatKart kat={buyuk} tur="buyuk" />}
-        {orta.map((kat) => <KatKart key={kat.key} kat={kat} tur="orta" />)}
-        {seritler.map((kat) => <KatKart key={kat.key} kat={kat} tur="serit" />)}
+        {buyuk && katKart(buyuk, 'buyuk')}
+        {orta.map((kat) => katKart(kat, 'orta'))}
+        {seritler.map((kat) => katKart(kat, 'serit'))}
         {!menu && !menuHata && [0, 1, 2, 3, 4].map((i) => <span key={i} className={`kk kk-${i ? 'orta' : 'buyuk'} iskelet`} />)}
       </nav>
 
