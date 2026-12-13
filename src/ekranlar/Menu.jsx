@@ -137,7 +137,7 @@ export default function Menu({ menu, katKey, sepet, ekle, azalt, sepetAdet, sepe
 }
 
 // "Kendi … yap" kartı: menüdeki diğer kartlar gibi beyaz; fotoğraf alanında kısa video (Site Ayarları'ndan
-// kısaltılıp konumlandırılır). Video bir kez oynar, son karede durur; dokununca ya da sayfaya dönünce yeniden oynar.
+// kısaltılıp konumlandırılır). Kategoriye her gelişte bir kez oynar, son karede durur.
 const YAP_VIDEO_VARSAYILAN = { sandvic: { video: '/video/sandvic-yap.mp4', bas: 1, bit: 7.6, olcek: 1, x: 0, y: 0 } };
 function YapKarti({ tabak, menu }) {
   const tur = tabak ? 'tabak' : 'sandvic';
@@ -147,7 +147,9 @@ function YapKarti({ tabak, menu }) {
     // Kartın neresine dokunulursa dokunulsun (video, yazı, düğme) yapma sayfası açılır
     <button type="button" className="yap-kart2" onClick={ac}>
       <span className="yap-kart2-medya">
-        {ayar?.video ? <YapVideo ayar={ayar} /> : <span className="yap-kart2-ikon"><Ikon ad="sandvic" boyut={46} renk="#9E2A2B" kalinlik={1.6} /></span>}
+        {/* key: Kahvaltı ↔ Sandviç geçişinde video bileşeni yeniden kurulsun; yoksa "oynadı" bilgisi
+            önceki kategoriden kalır ve yeni video ilk karede donar */}
+        {ayar?.video ? <YapVideo key={`${tur}:${ayar.video}`} ayar={ayar} /> : <span className="yap-kart2-ikon"><Ikon ad="sandvic" boyut={46} renk="#9E2A2B" kalinlik={1.6} /></span>}
       </span>
       <span className="yap-kart2-alt">
         <b>{tabak ? 'Kendi tabağını yap' : 'Kendi sandviçini yap'}</b>
