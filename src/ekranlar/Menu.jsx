@@ -285,7 +285,7 @@ function YemekSatiri({ u, sepet, ekle, azalt }) {
   const porsiyonlar = sandvic
     ? [['normal', 'Küçük ekmek'], ['buyuk', 'Büyük ekmek']].filter(([b]) => u.boylar?.[b]).map(([b, ad]) => [b, ad, u.boylar[b].fiyat])
     : u.porsiyonlar?.length ? u.porsiyonlar.map((x) => [x.key, x.ad, x.fiyat])
-    : u.azFiyat ? [['az', 'Az porsiyon', u.azFiyat], ['tam', 'Tam porsiyon', u.fiyat]] : [['tam', 'Porsiyon', u.fiyat]];
+    : u.azFiyat ? [['az', 'Az porsiyon', u.azFiyat], ['tam', 'Tam porsiyon', u.fiyat]] : [['tam', u.adet ? 'Adet' : 'Porsiyon', u.fiyat]];
   // Seçenekli ürün (örn. salata ekstraları): ürün sayfası o porsiyon seçili açılır; diğerleri doğrudan eklenir
   const ekleVeyaSor = (p) => (u.secenekler?.length ? git(`/urun/${encodeURIComponent(u.key)}/${p}`) : ekle(u, p));
   const tk = tukendiMi(u);
