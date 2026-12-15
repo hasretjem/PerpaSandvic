@@ -243,7 +243,7 @@ export default function Sepet({ menu, menuTazele, sepet, setSepet, adetDegis, mu
 
       <footer className="sabit-alt">
         <div className="sabit-alt-toplam"><span>Toplam</span><b>{TL(toplam)}</b></div>
-        <button type="button" className={`ana-dugme ${hazir ? '' : 'pasif'}`} onClick={gonder} disabled={gonderiliyor} aria-disabled={!hazir}>
+        <button type="button" className={`ana-dugme ${SITE.siparisAcik && sepet.length ? '' : 'pasif'}`} onClick={gonder} disabled={gonderiliyor}>
           {gonderiliyor ? 'Gönderiliyor…' : 'Siparişi gönder'}
         </button>
       </footer>
