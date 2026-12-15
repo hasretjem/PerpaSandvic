@@ -16,6 +16,8 @@ export default function Sepet({ menu, menuTazele, sepet, setSepet, adetDegis, mu
   const [hata, setHata] = useState('');
   const [basari, setBasari] = useState(null); // { kod, wpUrl }
   const formRef = useRef(null);
+  const teslimatRef = useRef(null);
+  const [adresUyari, setAdresUyari] = useState(false);
 
   useEffect(() => { setMusteri({ ...m }); }, [m]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -45,6 +47,13 @@ export default function Sepet({ menu, menuTazele, sepet, setSepet, adetDegis, mu
   async function gonder() {
     setDokunuldu({ _hepsi: true });
     if (!hazir) {
+      // Adres/teslimat bilgisi eksikse: o bölüme kay, samimi bir uyarı göster, ilk boş kutuya imleç koy
+      if (!sorunlar.length && Object.keys(hatalar).length) {
+        setAdresUyari(true);
+        teslimatRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        setTimeout(() => teslimatRef.current?.querySelector('.hatali input, .hatali button')?.focus({ preventScroll: true }), 600);
+        return;
+      }
       formRef.current?.querySelector('.hatali, .sepet-satir.sorunlu')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
@@ -157,8 +166,11 @@ export default function Sepet({ menu, menuTazele, sepet, setSepet, adetDegis, mu
         <button type="button" className="bag ekle-bag" onClick={() => git('/menu')}><Ikon ad="arti" boyut={18} /> Başka ürün ekle</button>
       </section>
 
-      <section className="kart-bolum">
+      <section className={`kart-bolum teslimat ${adresUyari && Object.keys(hatalar).length ? 'uyarili' : ''}`} ref={teslimatRef}>
         <h2>Teslimat bilgileri</h2>
+        {adresUyari && Object.keys(hatalar).length > 0 && (
+          <p className="adres-uyari" role="alert">📍 Siparişini nereye getirelim? Aşağıdaki adres bilgilerini doldurur musun? 🙂</p>
+        )}
         <label className={`etiketli ${goster('ad') && hatalar.ad ? 'hatali' : ''}`}>
           <span>Adınız</span>
           <input className="alan" value={m.ad} onChange={alan('ad')} onBlur={() => setDokunuldu((d) => ({ ...d, ad: true }))} autoComplete="name" maxLength={40} placeholder="Ad Soyad" />

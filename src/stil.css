@@ -786,3 +786,9 @@ button.yap-kart2:active { transform: scale(.985); }
 .ekmek-uyari b { font-variant-numeric: tabular-nums; }
 .sepet-ekmek { margin: 10px 14px 0; }
 .ekmek-uyari.tk { background: #FDF2F2; color: var(--turuncu-k); }
+
+/* Sepet: adres eksikken gönder → bu bölüme kayar, samimi uyarı */
+.kart-bolum.teslimat { scroll-margin-top: 12px; }
+.kart-bolum.teslimat.uyarili { box-shadow: 0 0 0 3px var(--turuncu); animation: adresNabiz 1.2s ease 2; }
+.adres-uyari { margin: 4px 0 12px; padding: 12px 14px; border-radius: 14px; background: #FDF2F2; color: var(--turuncu-k); font-size: 17px; font-weight: 700; line-height: 1.35; }
+@keyframes adresNabiz { 0%, 100% { box-shadow: 0 0 0 3px var(--turuncu); } 50% { box-shadow: 0 0 0 8px rgba(158, 42, 43, .25); } }
