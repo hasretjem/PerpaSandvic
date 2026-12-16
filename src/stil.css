@@ -207,19 +207,19 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .yap-karti-dugme { margin-top: 8px; display: inline-flex; align-items: center; gap: 2px; background: var(--turuncu); padding: 10px 16px; border-radius: 14px; font-weight: 800; }
 .yap-karti-ikon { flex: none; width: 78px; height: 78px; border-radius: 50%; background: rgba(242, 178, 58, .22); display: grid; place-items: center; }
 
-/* ---------- Ürün sayfası (kaydırma yok) ---------- */
-.urun-sayfa { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+/* ---------- Ürün sayfası (sığarsa kaydırma yok, sığmazsa sayfa kayar) ---------- */
+.urun-sayfa { height: 100dvh; display: flex; flex-direction: column; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
 .urun-foto-alan { position: relative; flex: 0 0 38dvh; }
 .urun-foto { width: 100%; height: 100%; display: block; }
 .buyut-ipucu { position: absolute; right: 12px; bottom: 12px; display: inline-flex; align-items: center; gap: 4px; background: rgba(43, 29, 20, .7); color: #fff; font-size: 14px; font-weight: 600; padding: 6px 10px; border-radius: 999px; }
 .yuzen-geri { position: absolute; left: 12px; top: calc(12px + env(safe-area-inset-top)); display: inline-flex; align-items: center; gap: 2px; min-height: 48px; padding: 0 14px 0 8px; border-radius: 14px; background: rgba(255, 255, 255, .95); font-weight: 700; box-shadow: var(--golge); }
 .yuzen-sepet { position: absolute; right: 12px; top: calc(12px + env(safe-area-inset-top)); }
-.urun-bilgi { flex: 1 1 auto; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 6px; }
+.urun-bilgi { flex: 1 0 auto; min-height: 0; overflow: visible; display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 6px; }
 .urun-baslik { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .urun-baslik h1 { font-size: 26px; line-height: 1.1; }
 .urun-fiyat { flex: none; font-family: var(--baslik); font-weight: 800; font-size: 24px; color: var(--turuncu); }
 .urun-icerik { margin: 0; color: var(--kahve2); font-size: 17px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.haplar { display: flex; flex-wrap: wrap; gap: 6px; max-height: 76px; overflow: hidden; }
+.haplar { display: flex; flex-wrap: wrap; gap: 6px; }
 .hap { padding: 5px 12px; border-radius: 999px; font-size: 15px; font-weight: 600; color: var(--kahve); }
 .porsiyon-sec { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .porsiyon-sec button { min-height: 58px; border-radius: 14px; border: 2px solid var(--cizgi); background: var(--kart); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; }
@@ -230,12 +230,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .iyi-kart { display: flex; align-items: center; gap: 8px; padding: 6px; border-radius: 14px; background: var(--kart); box-shadow: var(--golge); text-align: left; min-height: 60px; }
 .iyi-kart .gorsel { width: 48px; height: 48px; border-radius: 10px; flex: none; }
 .iyi-kart span { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
-.iyi-kart b { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.iyi-kart b { font-size: 15px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; }
 .iyi-kart small { color: var(--turuncu); font-weight: 700; font-size: 15px; }
 .urun-not { margin: 0; font-size: 15px; color: var(--turuncu-k); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.urun-alt { flex: none; display: grid; gap: 10px; padding: 10px 16px calc(14px + env(safe-area-inset-bottom)); background: var(--krem); border-top: 1px solid var(--cizgi); }
+.urun-alt { flex: none; position: sticky; bottom: 0; z-index: 2; display: grid; gap: 10px; padding: 10px 16px calc(14px + env(safe-area-inset-bottom)); background: var(--krem); border-top: 1px solid var(--cizgi); }
 .urun-alt-ust { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-@media (max-height: 680px) { .urun-foto-alan { flex-basis: 30dvh; } .iyi-gider { display: none; } }
+@media (max-height: 680px) { .urun-foto-alan { flex-basis: 30dvh; } }
+.urun-bilgi > * { flex-shrink: 0; }
 
 /* ---------- Kendi sandviçini yap ---------- */
 .yap-sayfa { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
