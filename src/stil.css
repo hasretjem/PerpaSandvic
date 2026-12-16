@@ -209,7 +209,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 
 /* ---------- Ürün sayfası (sığarsa kaydırma yok, sığmazsa sayfa kayar) ---------- */
 .urun-sayfa { height: 100dvh; display: flex; flex-direction: column; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
-.urun-foto-alan { position: relative; flex: 0 0 38dvh; }
+.urun-foto-alan { position: relative; flex: 0 0 38dvh; min-height: 0; overflow: hidden; }
 .urun-foto { width: 100%; height: 100%; display: block; }
 .buyut-ipucu { position: absolute; right: 12px; bottom: 12px; display: inline-flex; align-items: center; gap: 4px; background: rgba(43, 29, 20, .7); color: #fff; font-size: 14px; font-weight: 600; padding: 6px 10px; border-radius: 999px; }
 .yuzen-geri { position: absolute; left: 12px; top: calc(12px + env(safe-area-inset-top)); display: inline-flex; align-items: center; gap: 2px; min-height: 48px; padding: 0 14px 0 8px; border-radius: 14px; background: rgba(255, 255, 255, .95); font-weight: 700; box-shadow: var(--golge); }
