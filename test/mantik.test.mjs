@@ -125,3 +125,14 @@ console.log('Tabak ve telefon testleri geçti ✓');
   assert.deepEqual(m.sepetBekleyenEkmekler(sepet, menu).map((x) => x.kisa), ['normal-beyaz']);
   console.log('Ekmek tükendi testleri geçti ✓');
 }
+
+// ---- Kendi sandviçin malzeme tükendi ----
+{
+  const m = await import('../src/mantik.js');
+  const assert = (await import('node:assert/strict')).default;
+  const menu = { urunler: [], byo: { ekmekler: [{ key: 'm:b', fiyat: { normal: 50 } }], malzemeler: [{ key: 'b:1', ad: 'Kaşar', fiyat: { normal: 20 }, tukendi: m.bugun() }, { key: 'b:2', ad: 'Domates', fiyat: { normal: 10 } }] }, ekmekKartlari: [] };
+  const sepet = [{ uid: 'x', tip: 'byo', ad: 'Kendi', boy: 'normal', ekmek: { key: 'm:b' }, malzemeler: [{ key: 'b:1', ad: 'Kaşar', adet: 1 }, { key: 'b:2', ad: 'Domates', adet: 1 }], adet: 1, birim: 80 }];
+  const s = m.sepetSorunlari(sepet, menu);
+  assert.equal(s.length, 1); assert.match(s[0].neden, /Kaşar tükendi/);
+  console.log('Malzeme tükendi testleri geçti ✓');
+}

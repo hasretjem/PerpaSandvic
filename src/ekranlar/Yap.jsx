@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { TL, byoFiyat, byoKalemi, ekmekKartlari, ekmekEngelli } from '../mantik';
+import { useEffect, useMemo, useState } from 'react';
+import { TL, byoFiyat, byoKalemi, ekmekKartlari, ekmekEngelli, tukendiMi } from '../mantik';
 import EkmekSecici, { useEkmekSayaci } from '../parcalar/EkmekSecici';
 import { git, geri } from '../yonlendirme';
 import { Gorsel, Ikon, NotPenceresi } from '../parcalar/parcalar';
@@ -24,6 +24,11 @@ export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepetAdet }) {
   const boy = kart?.boy || boyBaslangic || 'buyuk';
   const seciliEkmek = kart?.ekmekKey || null;
   const malzemeler = useMemo(() => (byo?.malzemeler || []).filter((m) => m.fiyat?.[boy] != null), [byo, boy]);
+  // Seçilmiş malzeme sonradan tükenirse seçimden çıkar
+  const tukenenSecili = Object.keys(secim).filter((k) => tukendiMi(byo?.malzemeler?.find((m) => m.key === k)));
+  useEffect(() => {
+    if (tukenenSecili.length) setSecim((s) => { const y = { ...s }; tukenenSecili.forEach((k) => delete y[k]); return y; });
+  }, [tukenenSecili.join(',')]); // eslint-disable-line react-hooks/exhaustive-deps
   const fiyat = byo ? byoFiyat(byo, boy, seciliEkmek, secim) : 0;
   const secilenler = Object.entries(secim).filter(([, a]) => a > 0);
 
@@ -79,12 +84,14 @@ export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepetAdet }) {
       <div className="malzeme-izgara">
         {malzemeler.map((m, i) => {
           const a = secim[m.key] || 0;
+          // Tükenen malzeme yerinde kalır; gri, "Tükendi" yazar, eklenemez
+          const tk = tukendiMi(m);
           return (
-            <div key={m.key} className={`malzeme ${a ? 'secili' : ''}`} style={{ '--sira': i }}>
-              <button type="button" className="malzeme-dugme" onClick={() => degistir(m.key, 1)} aria-label={`${m.ad} ekle`}>
+            <div key={m.key} className={`malzeme ${a ? 'secili' : ''} ${tk ? 'tukendi' : ''}`} style={{ '--sira': i }}>
+              <button type="button" className="malzeme-dugme" onClick={() => { if (!tk) degistir(m.key, 1); }} aria-label={`${m.ad} ${tk ? 'tükendi' : 'ekle'}`} disabled={tk}>
                 <Gorsel src={m.foto} ad={m.ad} yuvarlak dekupe={m.dekupe} zemin={m.dekupe ? m.zemin : undefined} />
                 <span className="malzeme-isim">{m.ad}</span>
-                <span className="malzeme-fiyat">+{TL(m.fiyat[boy])}</span>
+                <span className="malzeme-fiyat">{tk ? 'Tükendi' : `+${TL(m.fiyat[boy])}`}</span>
               </button>
               {a > 0 && (
                 <>
