@@ -34,7 +34,27 @@ assert.equal(g.toplam, M.sepetToplam(s));
 const w = M.whatsappMesaji({ kod: 7, sepet: s, musteri: mus, odemeAd: 'Nakit', not: '' });
 assert.ok(w.startsWith('Merhaba Perpa Sandviç 👋') && w.includes('(No: 7)') && w.includes('A Blok, 5. Kat') && w.endsWith('Teşekkürler 😊'));
 assert.ok(w.includes('Francala, Kaşar ×2, Domates') && w.includes('Not: acısız'));
-assert.ok(M.acikMi(new Date(2026, 0, 1, 9), '08:00', '17:00') && !M.acikMi(new Date(2026, 0, 1, 17, 5), '08:00', '17:00'));
+assert.ok(M.acikMi(new Date(Date.UTC(2026, 0, 1, 6)), '08:00', '17:00') && !M.acikMi(new Date(Date.UTC(2026, 0, 1, 14, 5)), '08:00', '17:00'));
+// Çalışma saati: İstanbul saatiyle (UTC+3), noktalı yazım, elle kapatma
+{
+  const ist = (sa, dk = 0) => new Date(Date.UTC(2026, 11, 17, sa - 3, dk));
+  assert.equal(M.saatDk('15.30'), 930); assert.equal(M.saatDk('15:30'), 930); assert.equal(M.saatDk('1530'), 930); assert.equal(M.saatDk('8'), 480); assert.equal(M.saatDk('25:00'), null); assert.equal(M.saatDk(''), null);
+  assert.equal(M.istanbulDk(ist(11, 40)), 700);
+  assert.ok(M.acikMi(ist(11, 40), '08:00', '15.30'));
+  assert.ok(M.acikMi(ist(15, 29), '08:00', '15.30'));
+  assert.ok(!M.acikMi(ist(15, 30), '08:00', '15.30'));
+  assert.ok(!M.acikMi(ist(7, 59), '08:00', '15:30'));
+  assert.ok(M.acikMi(ist(3), 'saçma', '15:30'), 'okunamayan saat siparişi kilitlemez');
+  const site = { siparisAcik: true, kapaliMesaj: '15.30 dan sonra servisimiz yok' };
+  assert.deepEqual(M.siparisDurumu(site, '08:00', '15.30', ist(11, 40)), { acik: true, sebep: null, mesaj: '' });
+  const sonra = M.siparisDurumu(site, '08:00', '15.30', ist(16));
+  assert.equal(sonra.acik, false); assert.equal(sonra.sebep, 'sonra'); assert.equal(sonra.mesaj, '15.30 dan sonra servisimiz yok');
+  const once = M.siparisDurumu(site, '08:00', '15.30', ist(7));
+  assert.equal(once.sebep, 'once'); assert.ok(once.mesaj.includes('08:00–15:30'));
+  const elle = M.siparisDurumu({ ...site, siparisAcik: false }, '08:00', '15.30', ist(11));
+  assert.equal(elle.acik, false); assert.equal(elle.sebep, 'elle');
+  assert.ok(M.siparisDurumu({ siparisAcik: true, kapaliMesaj: '' }, '08:00', '15:30', ist(18)).mesaj.includes('kapandı'));
+}
 console.log('Tüm mantık testleri geçti ✓');
 const tb = { malzemeler: [{ key: 't:1', ad: 'Domates', fiyat: 15 }, { key: 't:2', ad: 'Beyaz peynir', fiyat: 40 }] };
 const tk = M.tabakKalemi(tb, { 't:1': 2, 't:2': 1 }, 'az tuz');

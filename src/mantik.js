@@ -324,12 +324,44 @@ export function whatsappMesaji({ kod, sepet, musteri, odemeAd, not }) {
   ].join('\n');
 }
 
-// ---- Çalışma saati ----
+// ---- Çalışma saati (her zaman İstanbul saatiyle; müşterinin telefon saati / saat dilimi önemli değil) ----
+// "15:30", "15.30", "15,30", "1530", "15" gibi yazımları dakikaya çevirir; okunamazsa null
+export function saatDk(s) {
+  const t = String(s ?? '').trim();
+  let m = t.match(/^(\d{1,2})\s*[:.,]\s*(\d{1,2})$/);
+  if (!m) m = t.match(/^(\d{1,2})(\d{2})$/);
+  if (!m) { const h = t.match(/^(\d{1,2})$/); if (h) m = [t, h[1], '0']; }
+  if (!m) return null;
+  const sa = Number(m[1]);
+  const dk = Number(m[2]);
+  if (sa > 24 || dk > 59 || (sa === 24 && dk > 0)) return null;
+  return sa * 60 + dk;
+}
+export const saatYazi = (s) => { const d = saatDk(s); return d == null ? String(s || '') : `${String(Math.floor(d / 60)).padStart(2, '0')}:${String(d % 60).padStart(2, '0')}`; };
+export function istanbulDk(simdi = new Date()) {
+  const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(simdi);
+  const sa = Number(p.find((x) => x.type === 'hour')?.value);
+  const dk = Number(p.find((x) => x.type === 'minute')?.value);
+  return (sa % 24) * 60 + dk;
+}
+// Saat okunamazsa açık sayılır (yanlış yazılmış bir saat siparişi kilitlemesin)
 export function acikMi(simdi, acilis, kapanis) {
-  const dk = simdi.getHours() * 60 + simdi.getMinutes();
-  const [ah, am] = acilis.split(':').map(Number);
-  const [kh, km] = kapanis.split(':').map(Number);
-  return dk >= ah * 60 + am && dk < kh * 60 + km;
+  const a = saatDk(acilis);
+  const k = saatDk(kapanis);
+  if (a == null || k == null || a === k) return true;
+  const dk = istanbulDk(simdi);
+  return a < k ? dk >= a && dk < k : dk >= a || dk < k;
+}
+// Sipariş alınıyor mu? Elle kapatma (Hippos › Site ayarları) + açılış/kapanış saati.
+// { acik, sebep: 'elle' | 'once' | 'sonra' | null, mesaj }
+export function siparisDurumu(site, acilis, kapanis, simdi = new Date()) {
+  const ozel = String(site?.kapaliMesaj || '').trim();
+  if (site && site.siparisAcik === false) return { acik: false, sebep: 'elle', mesaj: ozel || 'Şu an sipariş alamıyoruz, anlayışınız için teşekkür ederiz 🙏' };
+  if (acikMi(simdi, acilis, kapanis)) return { acik: true, sebep: null, mesaj: '' };
+  const a = saatDk(acilis);
+  const once = a != null && istanbulDk(simdi) < a && a < (saatDk(kapanis) ?? 1440);
+  if (once) return { acik: false, sebep: 'once', mesaj: `Sipariş saatlerimiz ${saatYazi(acilis)}–${saatYazi(kapanis)}. Birazdan bekleriz 🙏` };
+  return { acik: false, sebep: 'sonra', mesaj: ozel || `Sipariş saatlerimiz ${saatYazi(acilis)}–${saatYazi(kapanis)}. Bugünlük siparişlerimiz kapandı, yarın bekleriz 🙏` };
 }
 
 // ---- Tükendi (Hippos'ta işaretlenir, sadece o gün geçerli) ve sıcak yemeklerin günü ----

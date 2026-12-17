@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { KATLAR, ODEMELER, SITE, WHATSAPP_NO } from '../ayarlar';
+import { ACILIS, KAPANIS, KATLAR, ODEMELER, SITE, WHATSAPP_NO } from '../ayarlar';
 import { siparisVer } from '../api';
-import { TL, formHatalari, kalanYazi, kalemSatirlari, sepetBekleyenEkmekler, sepetSorunlari, sepetToplam, siparisGovdesi, telefonBicim, whatsappMesaji } from '../mantik';
+import { TL, formHatalari, kalanYazi, kalemSatirlari, sepetBekleyenEkmekler, sepetSorunlari, sepetToplam, siparisDurumu, siparisGovdesi, telefonBicim, whatsappMesaji } from '../mantik';
 import { git, geri } from '../yonlendirme';
 import { Ikon, NotPenceresi, Pencere, Sayac } from '../parcalar/parcalar';
 
@@ -33,7 +33,11 @@ export default function Sepet({ menu, menuTazele, sepet, setSepet, adetDegis, mu
     return () => clearInterval(t);
   }, [bekleyen.length]);
   const sorunHarita = new Map(sorunlar.map((x) => [x.uid, x]));
-  const hazir = SITE.siparisAcik && sepet.length > 0 && Object.keys(hatalar).length === 0 && odemeSecili && !sorunlar.length;
+  // Sipariş açık mı: elle kapatma + İstanbul saatiyle açılış/kapanış (sayfa açık dururken de yarım dakikada bir bakılır)
+  const [, setSaatTik] = useState(0);
+  useEffect(() => { const t = setInterval(() => setSaatTik((x) => x + 1), 30000); return () => clearInterval(t); }, []);
+  const durum = siparisDurumu(SITE, ACILIS, KAPANIS);
+  const hazir = durum.acik && sepet.length > 0 && Object.keys(hatalar).length === 0 && odemeSecili && !sorunlar.length;
   const toplam = sepetToplam(sepet);
   const goster = (alan) => dokunuldu[alan] || dokunuldu._hepsi;
 
@@ -63,6 +67,8 @@ export default function Sepet({ menu, menuTazele, sepet, setSepet, adetDegis, mu
       // Göndermeden hemen önce menüyü tazele: bu arada tükenen ürün varsa sipariş gitmez
       let guncel = menu;
       try { guncel = await menuTazele(); } catch { /* bağlantı yoksa elimizdeki menüyle */ }
+      const d = siparisDurumu(SITE, ACILIS, KAPANIS);
+      if (!d.acik) { setHata(d.mesaj); return; }
       if (sepetSorunlari(sepet, guncel).length) {
         setHata('Sepetinizdeki bazı ürünler az önce tükendi. Lütfen işaretli ürünleri çıkarıp tekrar deneyin.');
         setTimeout(() => formRef.current?.querySelector('.sepet-satir.sorunlu')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
@@ -237,13 +243,13 @@ export default function Sepet({ menu, menuTazele, sepet, setSepet, adetDegis, mu
         {dokunuldu._hepsi && !odemeSecili && <em className="hata-yazi">Ödeme yöntemi seçin</em>}
       </section>
 
-      {!SITE.siparisAcik && <p className="uyari">{SITE.kapaliMesaj || 'Şu an sipariş alamıyoruz, anlayışınız için teşekkür ederiz 🙏'}</p>}
-      {hata && <p className="uyari">{hata}</p>}
+      {!durum.acik && <p className="uyari">{durum.mesaj}</p>}
+      {hata && hata !== durum.mesaj && <p className="uyari">{hata}</p>}
       <div className="alt-bosluk" />
 
       <footer className="sabit-alt">
         <div className="sabit-alt-toplam"><span>Toplam</span><b>{TL(toplam)}</b></div>
-        <button type="button" className={`ana-dugme ${SITE.siparisAcik && sepet.length ? '' : 'pasif'}`} onClick={gonder} disabled={gonderiliyor}>
+        <button type="button" className={`ana-dugme ${durum.acik && sepet.length ? '' : 'pasif'}`} onClick={gonder} disabled={gonderiliyor}>
           {gonderiliyor ? 'Gönderiliyor…' : 'Siparişi gönder'}
         </button>
       </footer>

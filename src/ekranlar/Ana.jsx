@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ACILIS, ISLETME, KAPANIS, SITE } from '../ayarlar';
-import { TL, acikMi, sicakHazirMi } from '../mantik';
+import { TL, siparisDurumu, sicakHazirMi } from '../mantik';
 import { git } from '../yonlendirme';
 import { Ikon, Pencere, SepetDugmesi, fotoYolu } from '../parcalar/parcalar';
 
@@ -18,7 +18,11 @@ export default function Ana({ menu, menuHata, sepetAdet, sepetTutar, musteri, ge
   const [acikSiparis, setAcikSiparis] = useState(null);
   const [kampanya, setKampanya] = useState(0);
   const [yon, setYon] = useState('ileri');
-  const acik = acikMi(new Date(), ACILIS, KAPANIS);
+  // Açık/Kapalı: elle kapatma + İstanbul saatiyle açılış/kapanış (yarım dakikada bir yeniden bakılır)
+  const [, setSaatTik] = useState(0);
+  useEffect(() => { const t = setInterval(() => setSaatTik((x) => x + 1), 30000); return () => clearInterval(t); }, []);
+  const durum = siparisDurumu(SITE, ACILIS, KAPANIS);
+  const acik = durum.acik;
 
   const gunun = sicakHazirMi(menu) ? (menu?.urunler || []).filter((u) => u.kat === 'sicak' && (u.alt === 'corba' || u.alt === 'sicak')).slice(0, 4) : [];
   const kampanyalar = [
@@ -114,7 +118,7 @@ export default function Ana({ menu, menuHata, sepetAdet, sepetTutar, musteri, ge
         </span>
       </section>
 
-      {!SITE.siparisAcik && <p className="uyari">{SITE.kapaliMesaj || 'Şu an sipariş alamıyoruz, anlayışınız için teşekkür ederiz 🙏'}</p>}
+      {!durum.acik && <p className="uyari">{durum.mesaj}</p>}
       {menuHata && !menu && <p className="uyari">Menü yüklenemedi. İnternet bağlantınızı kontrol edip sayfayı yenileyin.</p>}
 
       <nav className="kk-izgara" aria-label="Kategoriler" style={menu ? { gridTemplateRows: satirlar.join(' ') } : undefined}>
