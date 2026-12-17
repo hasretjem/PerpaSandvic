@@ -352,16 +352,44 @@ export function acikMi(simdi, acilis, kapanis) {
   const dk = istanbulDk(simdi);
   return a < k ? dk >= a && dk < k : dk >= a || dk < k;
 }
-// Sipariş alınıyor mu? Elle kapatma (Hippos › Site ayarları) + açılış/kapanış saati.
-// { acik, sebep: 'elle' | 'once' | 'sonra' | null, mesaj }
+// Gün gün saatler (Hippos › Site ayarları): site.gunler = [Pazartesi … Pazar] → { acik, acilis, kapanis }.
+// Liste yoksa her gün için tek açılış–kapanış kullanılır.
+export const GUN_ADLARI = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
+const GUN_KISA = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 };
+export function istanbulGun(simdi = new Date()) {
+  const k = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Istanbul', weekday: 'short' }).format(simdi);
+  return GUN_KISA[k] ?? 0;
+}
+export function gunSaati(site, acilis, kapanis, gun) {
+  const g = Array.isArray(site?.gunler) ? site.gunler[gun] : null;
+  if (!g) return { acik: true, acilis, kapanis };
+  return { acik: g.acik !== false, acilis: g.acilis || acilis, kapanis: g.kapanis || kapanis };
+}
+// Bugünden sonraki ilk açık gün: "yarın" ya da gün adı (hiç açık gün yoksa null)
+function sonrakiAcikGun(site, acilis, kapanis, bugunGun) {
+  for (let i = 1; i <= 7; i++) {
+    const gun = (bugunGun + i) % 7;
+    const s = gunSaati(site, acilis, kapanis, gun);
+    if (s.acik) return { ad: i === 1 ? 'yarın' : GUN_ADLARI[gun], saat: s };
+  }
+  return null;
+}
+// Sipariş alınıyor mu? Elle kapatma (Hippos › Site ayarları) + o günün açılış/kapanış saati.
+// { acik, sebep: 'elle' | 'gun' | 'once' | 'sonra' | null, mesaj, saat: { acilis, kapanis } | null }
 export function siparisDurumu(site, acilis, kapanis, simdi = new Date()) {
   const ozel = String(site?.kapaliMesaj || '').trim();
-  if (site && site.siparisAcik === false) return { acik: false, sebep: 'elle', mesaj: ozel || 'Şu an sipariş alamıyoruz, anlayışınız için teşekkür ederiz 🙏' };
-  if (acikMi(simdi, acilis, kapanis)) return { acik: true, sebep: null, mesaj: '' };
-  const a = saatDk(acilis);
-  const once = a != null && istanbulDk(simdi) < a && a < (saatDk(kapanis) ?? 1440);
-  if (once) return { acik: false, sebep: 'once', mesaj: `Sipariş saatlerimiz ${saatYazi(acilis)}–${saatYazi(kapanis)}. Birazdan bekleriz 🙏` };
-  return { acik: false, sebep: 'sonra', mesaj: ozel || `Sipariş saatlerimiz ${saatYazi(acilis)}–${saatYazi(kapanis)}. Bugünlük siparişlerimiz kapandı, yarın bekleriz 🙏` };
+  const gun = istanbulGun(simdi);
+  const bugun = gunSaati(site, acilis, kapanis, gun);
+  const saat = bugun.acik ? { acilis: saatYazi(bugun.acilis), kapanis: saatYazi(bugun.kapanis) } : null;
+  if (site && site.siparisAcik === false) return { acik: false, sebep: 'elle', mesaj: ozel || 'Şu an sipariş alamıyoruz, anlayışınız için teşekkür ederiz 🙏', saat };
+  const sonraki = sonrakiAcikGun(site, acilis, kapanis, gun);
+  const bekleriz = sonraki ? `${sonraki.ad === 'yarın' ? 'Yarın' : sonraki.ad} ${saatYazi(sonraki.saat.acilis)}'de bekleriz 🙏` : 'Bekleriz 🙏';
+  if (!bugun.acik) return { acik: false, sebep: 'gun', mesaj: `Bugün sipariş almıyoruz. ${bekleriz}`, saat };
+  if (acikMi(simdi, bugun.acilis, bugun.kapanis)) return { acik: true, sebep: null, mesaj: '', saat };
+  const a = saatDk(bugun.acilis);
+  const once = a != null && istanbulDk(simdi) < a && a < (saatDk(bugun.kapanis) ?? 1440);
+  if (once) return { acik: false, sebep: 'once', mesaj: `Bugün sipariş saatlerimiz ${saat.acilis}–${saat.kapanis}. Birazdan bekleriz 🙏`, saat };
+  return { acik: false, sebep: 'sonra', mesaj: ozel || `Bugünlük siparişlerimiz kapandı. ${bekleriz}`, saat };
 }
 
 // ---- Tükendi (Hippos'ta işaretlenir, sadece o gün geçerli) ve sıcak yemeklerin günü ----

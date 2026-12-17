@@ -96,7 +96,7 @@ export default function Ana({ menu, menuHata, sepetAdet, sepetTutar, musteri, ge
             <small>{musteri.ad ? `${musteri.ad} için teslimat` : `${ISLETME} · teslimat adresi`}</small>
             <b>{adresVar ? `${musteri.blok} Blok · ${musteri.kat}. Kat · No ${musteri.daire}` : 'Perpa içine teslimat'}</b>
           </span>
-          <span className={`adres-durum ${acik ? '' : 'kapali'}`} title={`${ACILIS}–${KAPANIS}`}>{acik ? 'Açık' : 'Kapalı'}</span>
+          <span className={`adres-durum ${acik ? '' : 'kapali'}`} title={durum.saat ? `${durum.saat.acilis}–${durum.saat.kapanis}` : 'Bugün kapalı'}>{acik ? 'Açık' : 'Kapalı'}</span>
         </button>
       </header>
 

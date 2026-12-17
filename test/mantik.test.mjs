@@ -46,7 +46,7 @@ assert.ok(M.acikMi(new Date(Date.UTC(2026, 0, 1, 6)), '08:00', '17:00') && !M.ac
   assert.ok(!M.acikMi(ist(7, 59), '08:00', '15:30'));
   assert.ok(M.acikMi(ist(3), 'saçma', '15:30'), 'okunamayan saat siparişi kilitlemez');
   const site = { siparisAcik: true, kapaliMesaj: '15.30 dan sonra servisimiz yok' };
-  assert.deepEqual(M.siparisDurumu(site, '08:00', '15.30', ist(11, 40)), { acik: true, sebep: null, mesaj: '' });
+  assert.deepEqual(M.siparisDurumu(site, '08:00', '15.30', ist(11, 40)), { acik: true, sebep: null, mesaj: '', saat: { acilis: '08:00', kapanis: '15:30' } });
   const sonra = M.siparisDurumu(site, '08:00', '15.30', ist(16));
   assert.equal(sonra.acik, false); assert.equal(sonra.sebep, 'sonra'); assert.equal(sonra.mesaj, '15.30 dan sonra servisimiz yok');
   const once = M.siparisDurumu(site, '08:00', '15.30', ist(7));
@@ -54,6 +54,22 @@ assert.ok(M.acikMi(new Date(Date.UTC(2026, 0, 1, 6)), '08:00', '17:00') && !M.ac
   const elle = M.siparisDurumu({ ...site, siparisAcik: false }, '08:00', '15.30', ist(11));
   assert.equal(elle.acik, false); assert.equal(elle.sebep, 'elle');
   assert.ok(M.siparisDurumu({ siparisAcik: true, kapaliMesaj: '' }, '08:00', '15:30', ist(18)).mesaj.includes('kapandı'));
+  // Gün gün saatler: 17 Aralık 2026 Perşembe (3)
+  assert.equal(M.istanbulGun(ist(11)), 3);
+  assert.equal(M.istanbulGun(new Date(Date.UTC(2026, 11, 20, 22, 30))), 0, 'Pazar 22:30 UTC = İstanbul Pazartesi 01:30');
+  const g = (acik, a, k) => ({ acik, acilis: a, kapanis: k });
+  const hafta = [g(true, '08:00', '15:30'), g(true, '08:00', '15:30'), g(true, '08:00', '15:30'), g(true, '09:00', '14:00'), g(true, '08:00', '15:30'), g(false, '08:00', '13:00'), g(false, '08:00', '13:00')];
+  const s2 = { siparisAcik: true, kapaliMesaj: '', gunler: hafta };
+  assert.ok(!M.siparisDurumu(s2, '08:00', '15:30', ist(8, 30)).acik, 'Perşembe 09:00 açılır');
+  const per = M.siparisDurumu(s2, '08:00', '15:30', ist(10));
+  assert.ok(per.acik); assert.deepEqual(per.saat, { acilis: '09:00', kapanis: '14:00' });
+  assert.equal(M.siparisDurumu(s2, '08:00', '15:30', ist(14, 30)).sebep, 'sonra');
+  const cuma = new Date(Date.UTC(2026, 11, 18, 14)); // Cuma 17:00
+  assert.ok(M.siparisDurumu(s2, '08:00', '15:30', cuma).mesaj.includes("Pazartesi 08:00'de"), 'hafta sonu kapalıysa Pazartesi denir');
+  const cmt = M.siparisDurumu(s2, '08:00', '15:30', new Date(Date.UTC(2026, 11, 19, 8)));
+  assert.equal(cmt.acik, false); assert.equal(cmt.sebep, 'gun'); assert.equal(cmt.saat, null);
+  assert.ok(M.siparisDurumu({ ...s2, kapaliMesaj: 'Paketçimiz yok 🙏' }, '08:00', '15:30', ist(15)).mesaj === 'Paketçimiz yok 🙏');
+  assert.ok(M.siparisDurumu({ siparisAcik: true, gunler: [] }, '08:00', '15:30', ist(11)).acik, 'boş liste: tek saat kullanılır');
 }
 console.log('Tüm mantık testleri geçti ✓');
 const tb = { malzemeler: [{ key: 't:1', ad: 'Domates', fiyat: 15 }, { key: 't:2', ad: 'Beyaz peynir', fiyat: 40 }] };
