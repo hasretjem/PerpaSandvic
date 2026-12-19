@@ -172,3 +172,22 @@ console.log('Tabak ve telefon testleri geçti ✓');
   assert.equal(s.length, 1); assert.match(s[0].neden, /Kaşar tükendi/);
   console.log('Malzeme tükendi testleri geçti ✓');
 }
+
+// ---- Hızlı stok ----
+{
+  const bug = M.bugun();
+  const y = { key: 'p:99', ad: 'Fasulye', fiyat: 200, azFiyat: 150, stok: { tam: 2, az: 1 } };
+  let t = [];
+  assert.equal(M.eklenebilir(t, y, 'tam'), 2);
+  t = M.sepeteEkle(t, y, 'tam', 2);
+  assert.equal(M.eklenebilir(t, y, 'tam'), 0, 'stok kadar eklendi');
+  assert.equal(M.eklenebilir(t, y, 'az'), 1);
+  assert.equal(M.sepetSorunlari(t, { urunler: [y] }).length, 0);
+  assert.equal(M.sepetSorunlari(t, { urunler: [{ ...y, stok: { tam: 1 } }] })[0].neden, 'en fazla 1 adet kaldı');
+  const tamBitti = { ...y, stok: undefined, tamTukendi: bug };
+  assert.ok(M.porsiyonYok(tamBitti, 'tam') && !M.porsiyonYok(tamBitti, 'az'), 'tam bitti, az var');
+  assert.ok(M.musaitMi({ urunler: [] }, tamBitti), 'az porsiyon hâlâ satılır');
+  assert.ok(!M.musaitMi({ urunler: [] }, { ...tamBitti, stok: { az: 0 } }), 'ikisi de bitti');
+  assert.equal(M.eklenebilir([], { key: 'p:1', fiyat: 5 }, 'tam'), Infinity, 'stoksuz ürün sınırsız');
+}
+console.log('hızlı stok testleri tamam');

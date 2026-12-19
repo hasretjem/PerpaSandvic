@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { menuGetir } from './api';
 import { siteAyarUygula } from './ayarlar';
 import { gecmiseEkle, gecmisOku, musteriOku, musteriYaz, sepetOku, sepetYaz } from './depo';
-import { adetDegistir, menudenAzalt, sepetAdet, sepetToplam, sepeteEkle, sepeteSandvicKoy, sepetiTazele, yeniUid } from './mantik';
+import { adetDegistir, eklenebilir, menudenAzalt, sepetAdet, sepetToplam, sepeteEkle, sepeteSandvicKoy, sepetiTazele, yeniUid } from './mantik';
 import { git, useRota } from './yonlendirme';
 import Ana from './ekranlar/Ana';
 import Menu from './ekranlar/Menu';
@@ -59,7 +59,13 @@ export default function App() {
     return () => clearTimeout(t);
   }, [bildirim]);
 
-  const ekle = (u, porsiyon = 'tam', adet = 1, not = '') => setSepet((s) => sepeteEkle(s, u, porsiyon, adet, not));
+  // Hızlı stoklu ürün: sepete kalan adetten fazlası eklenemez
+  const ekle = (u, porsiyon = 'tam', adet = 1, not = '') => {
+    const izin = Math.min(adet, eklenebilir(sepet, u, porsiyon));
+    if (izin <= 0) { setBildirim(porsiyon === 'az' ? 'Bu porsiyondan kalmadı 🙏' : 'Bu üründen kalmadı 🙏'); return; }
+    if (izin < adet) setBildirim(`Bu üründen sadece ${izin} adet ekleyebildik.`);
+    setSepet((s) => sepeteEkle(s, u, porsiyon, izin, not));
+  };
   const azalt = (key, porsiyon) => setSepet((s) => menudenAzalt(s, key, porsiyon));
   const adetDegis = (uid, fark) => setSepet((s) => adetDegistir(s, uid, fark));
   const sepeteKoyByo = (kalem) => setSepet((s) => [...s, kalem]);
@@ -85,7 +91,7 @@ export default function App() {
     setGecmis(g);
   }
 
-  const ortak = { menu, sepet, sepetAdet: sepetAdet(sepet), sepetTutar: sepetToplam(sepet) };
+  const ortak = { menu, sepet, sepetAdet: sepetAdet(sepet), sepetTutar: sepetToplam(sepet), bildir: setBildirim };
   let ekran;
   switch (rota.ad) {
     case 'menu':

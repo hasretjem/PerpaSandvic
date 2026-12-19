@@ -793,3 +793,11 @@ button.yap-kart2:active { transform: scale(.985); }
 .kart-bolum.teslimat.uyarili { box-shadow: 0 0 0 3px var(--turuncu); animation: adresNabiz 1.2s ease 2; }
 .adres-uyari { margin: 4px 0 12px; padding: 12px 14px; border-radius: 14px; background: #FDF2F2; color: var(--turuncu-k); font-size: 17px; font-weight: 700; line-height: 1.35; }
 @keyframes adresNabiz { 0%, 100% { box-shadow: 0 0 0 3px var(--turuncu); } 50% { box-shadow: 0 0 0 8px rgba(158, 42, 43, .25); } }
+
+/* ---- Hızlı stok: "Son 3" etiketi, biten porsiyon, dolu sayaç ---- */
+.son-adet { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: #C8102E; color: #fff; font-size: 11.5px; font-weight: 800; font-style: normal; letter-spacing: .01em; vertical-align: middle; line-height: 1.5; }
+.porsiyon-hap .son-adet { margin-left: 5px; font-size: 10.5px; }
+.porsiyon-hap.porsiyon-yok, .porsiyon-sec button.porsiyon-yok { opacity: .5; border-style: dashed; cursor: not-allowed; }
+.porsiyon-hap.porsiyon-yok b { color: #C8102E; font-size: 15px; }
+.sayac button.pasif, .sayac button:disabled { opacity: .3; cursor: not-allowed; }
+.urun-alt-ust .son-adet { margin-left: auto; margin-right: 8px; font-size: 13px; padding: 3px 10px; }

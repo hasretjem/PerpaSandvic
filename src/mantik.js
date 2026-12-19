@@ -421,9 +421,32 @@ export function kalemEkmekKarti(menu, k) {
 export const ekmekYokMu = (menu, u) => { const k = ekmekKartlari(menu, u); return k.length > 0 && k.every(ekmekEngelli); };
 // Mutfak bugünün menüsünü gönderdi mi? Göndermediyse sıcak yemekler gösterilmez (dünün yemekleri satılmasın)
 export const sicakHazirMi = (menu) => !!menu && menu.mutfakTarihi === bugun();
+// ---- Hızlı stok (Hippos'ta tükendi rozetinden 2–7 adet verilir) ----
+// u.stok = { tam|az|kucuk|buyuk: kalan adet } · u.tamTukendi: tam porsiyon tükendi (az porsiyon satılabilir)
+export function stokKalan(u, porsiyon = 'tam') {
+  const v = u?.stok?.[porsiyon || 'tam'];
+  return Number.isFinite(v) ? v : null;
+}
+export const porsiyonAnahtarlari = (u) => (u?.porsiyonlar?.length ? u.porsiyonlar.map((x) => x.key) : u?.azFiyat ? ['az', 'tam'] : ['tam']);
+// Bu porsiyon şu an verilemez mi? (ürün tükendi, tam porsiyon tükendi ya da stok 0)
+export function porsiyonYok(u, porsiyon = 'tam') {
+  if (!u || tukendiMi(u)) return true;
+  const p = porsiyon || 'tam';
+  if (p === 'tam' && u.tamTukendi === bugun()) return true;
+  return stokKalan(u, p) === 0;
+}
+// Sepette bu ürün+porsiyondan kaç adet var (seçenekli satırlar dahil)
+export const sepetteKac = (sepet, key, porsiyon = 'tam') => (sepet || []).filter((k) => k.tip === 'urun' && k.key === key && (k.porsiyon || 'tam') === (porsiyon || 'tam')).reduce((t, k) => t + k.adet, 0);
+// Sepete en fazla kaç adet daha eklenebilir (stok yoksa sınırsız: Infinity)
+export function eklenebilir(sepet, u, porsiyon = 'tam') {
+  if (porsiyonYok(u, porsiyon)) return 0;
+  const kalan = stokKalan(u, porsiyon);
+  return kalan == null ? Infinity : Math.max(0, kalan - sepetteKac(sepet, u.key, porsiyon));
+}
 export function musaitMi(menu, u) {
   if (!u) return false;
   if (tukendiMi(u)) return false;
+  if (porsiyonAnahtarlari(u).every((p) => porsiyonYok(u, p))) return false;
   if (u.kat === 'sicak' && !sicakHazirMi(menu)) return false;
   return true;
 }
@@ -438,6 +461,10 @@ export function sepetSorunlari(sepet, menu) {
       const u = harita.get(k.key);
       if (!u) sorunlar.push({ uid: k.uid, ad: k.ad, neden: 'menüde yok' });
       else if (tukendiMi(u)) sorunlar.push({ uid: k.uid, ad: k.ad, neden: 'tükendi' });
+      else if (k.tip === 'urun' && porsiyonYok(u, k.porsiyon)) sorunlar.push({ uid: k.uid, ad: k.ad, neden: 'tükendi' });
+      else if (k.tip === 'urun' && stokKalan(u, k.porsiyon) != null && sepetteKac(sepet, k.key, k.porsiyon) > stokKalan(u, k.porsiyon)) {
+        sorunlar.push({ uid: k.uid, ad: k.ad, neden: `en fazla ${stokKalan(u, k.porsiyon)} adet kaldı` });
+      }
       else if (k.tip === 'sandvic' && ekmekEngelli(kalemEkmekKarti(menu, k))) sorunlar.push({ uid: k.uid, ad: k.ad, neden: 'ekmeği tükendi' });
       else if (u.kat === 'sicak' && !sicakHazirMi(menu)) sorunlar.push({ uid: k.uid, ad: k.ad, neden: 'bugünün yemekleri henüz hazır değil' });
     } else if (k.tip === 'byo' && ekmekEngelli(kalemEkmekKarti(menu, k))) {

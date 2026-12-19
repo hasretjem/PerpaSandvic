@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { TL, ekmekYokMu, sepettekiAdet, sicakHazirMi, tukendiMi, urunSepetAdedi } from '../mantik';
+import { TL, eklenebilir, ekmekYokMu, porsiyonAnahtarlari, porsiyonYok, sepettekiAdet, sicakHazirMi, stokKalan, tukendiMi, urunSepetAdedi } from '../mantik';
 import { SITE } from '../ayarlar';
 import { git, geri } from '../yonlendirme';
 import { FotoAd, Gorsel, Ikon, SepetDugmesi, Sayac, Yukleniyor, adGorseldeMi, fotoYolu } from '../parcalar/parcalar';
@@ -31,7 +31,7 @@ export default function Menu({ menu, katKey, sepet, ekle, azalt, sepetAdet, sepe
       .map((a) => ({ ...a, urunler: a.key === 'yap' ? [] : urunler
         .filter((u) => (altlar.length === 1 && a.key === '_') || u.alt === a.key)
         // Tükenenler kendi alt kategorisinin sonuna
-        .map((u, i) => [u, i]).sort((x, y) => (tukendiMi(x[0]) - tukendiMi(y[0])) || x[1] - y[1]).map(([u]) => u) }))
+        .map((u, i) => [u, i]).sort((x, y) => (hepsiYok(x[0]) - hepsiYok(y[0])) || x[1] - y[1]).map(([u]) => u) }))
       .filter((g) => g.key === 'yap' || g.urunler.length > 0);
   }, [kat, menu]);
 
@@ -254,10 +254,16 @@ function SandvicKarti({ u, sepet, menu }) {
   );
 }
 
+// Ürün tamamen verilemez mi (tükendi ya da bütün porsiyonları bitti)
+const hepsiYok = (u) => tukendiMi(u) || (u.tip !== 'sandvic' && porsiyonAnahtarlari(u).every((p) => porsiyonYok(u, p)));
+// "Son 3" etiketi (hızlı stok)
+const SonAdet = ({ n }) => (n != null && n > 0 ? <span className="son-adet">Son {n}</span> : null);
+
 function UrunKarti({ u, sepet, ekle: ekleDogrudan, azalt }) {
   const adet = sepettekiAdet(sepet, u.key, 'tam');
   const ekle = (x, p) => (x.secenekler?.length ? git(`/urun/${encodeURIComponent(x.key)}`) : ekleDogrudan(x, p));
-  const tk = tukendiMi(u);
+  const tk = hepsiYok(u);
+  const dolu = eklenebilir(sepet, u, 'tam') <= 0;
   return (
     <div className={`urun-karti ${tk ? 'tukendi' : ''}`}>
       <div className="urun-karti-ust">
@@ -267,12 +273,12 @@ function UrunKarti({ u, sepet, ekle: ekleDogrudan, azalt }) {
         </button>
         <div className="urun-karti-ekle">
           {tk ? <span className="tukendi-etiket">Tükendi</span> : adet > 0
-            ? <Sayac adet={adet} onArti={() => ekle(u, 'tam')} onEksi={() => azalt(u.key, 'tam')} />
+            ? <Sayac adet={adet} artiPasif={dolu} onArti={() => ekle(u, 'tam')} onEksi={() => azalt(u.key, 'tam')} />
             : <button type="button" className="arti-dugme" aria-label={`${u.ad} sepete ekle`} onClick={() => ekle(u, 'tam')}><Ikon ad="arti" renk="#fff" kalinlik={2.6} /></button>}
         </div>
       </div>
       <button type="button" className="urun-karti-yazi" onClick={() => git(`/urun/${encodeURIComponent(u.key)}`)}>
-        <span className="fiyat">{TL(u.fiyat)}</span>
+        <span className="fiyat">{TL(u.fiyat)}{!tk && <SonAdet n={stokKalan(u, 'tam')} />}</span>
         {!adGorseldeMi(u) && <span className="isim">{u.ad}</span>}
         {u.kisa && <span className="kisa">{u.kisa}</span>}
       </button>
@@ -288,7 +294,7 @@ function YemekSatiri({ u, sepet, ekle, azalt }) {
     : u.azFiyat ? [['az', 'Az porsiyon', u.azFiyat], ['tam', 'Tam porsiyon', u.fiyat]] : [['tam', u.adet ? 'Adet' : 'Porsiyon', u.fiyat]];
   // Seçenekli ürün (örn. salata ekstraları): ürün sayfası o porsiyon seçili açılır; diğerleri doğrudan eklenir
   const ekleVeyaSor = (p) => (u.secenekler?.length ? git(`/urun/${encodeURIComponent(u.key)}/${p}`) : ekle(u, p));
-  const tk = tukendiMi(u);
+  const tk = hepsiYok(u);
   return (
     <div className={`yemek-satiri ${tk ? 'tukendi' : ''}`}>
       <button type="button" className="yemek-foto" onClick={() => git(`/urun/${encodeURIComponent(u.key)}`)} aria-label={`${u.ad} ayrıntısı`}>
@@ -302,17 +308,29 @@ function YemekSatiri({ u, sepet, ekle, azalt }) {
         {tk ? <div className="tukendi-serit">Tükendi</div> : <div className="porsiyonlar">
           {porsiyonlar.map(([p, ad, fiyat]) => {
             const adet = sepettekiAdet(sepet, u.key, p);
+            const yok = !sandvic && porsiyonYok(u, p);
+            const kalan = sandvic ? null : stokKalan(u, p);
+            if (yok && !adet) {
+              return (
+                <div key={p} className="porsiyon">
+                  <button type="button" className="porsiyon-hap porsiyon-yok" disabled>
+                    <span>{ad}</span>
+                    <b>Tükendi</b>
+                  </button>
+                </div>
+              );
+            }
             return (
               <div key={p} className={`porsiyon ${adet ? 'secili' : ''}`}>
                 {adet > 0 ? (
-                  <Sayac adet={adet} onArti={() => ekleVeyaSor(p)} onEksi={() => azalt(u.key, p)} />
+                  <Sayac adet={adet} artiPasif={!sandvic && eklenebilir(sepet, u, p) <= 0} onArti={() => ekleVeyaSor(p)} onEksi={() => azalt(u.key, p)} />
                 ) : (
                   <button type="button" className="porsiyon-hap" onClick={() => ekleVeyaSor(p)}>
-                    <span>{ad}</span>
+                    <span>{ad}{kalan != null && <i className="son-adet">Son {kalan}</i>}</span>
                     <b>{TL(fiyat)}</b>
                   </button>
                 )}
-                {adet > 0 && <small className="porsiyon-alt">{ad} · {TL(fiyat)}</small>}
+                {adet > 0 && <small className="porsiyon-alt">{ad} · {TL(fiyat)}{kalan != null ? ` · son ${kalan}` : ''}</small>}
               </div>
             );
           })}

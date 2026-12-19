@@ -1,16 +1,17 @@
 import { useRef, useState } from 'react';
-import { TL, musaitMi, tukendiMi, grupSayisi, kuralYazisi, porsiyonBul, secimHatalari, seciliEkler, urunBirim, urunKalemi } from '../mantik';
+import { TL, eklenebilir, musaitMi, porsiyonYok, stokKalan, tukendiMi, grupSayisi, kuralYazisi, porsiyonBul, secimHatalari, seciliEkler, urunBirim, urunKalemi } from '../mantik';
 import { git, geri } from '../yonlendirme';
 import { FotoAd, FotoBuyuk, Gorsel, Ikon, NotPenceresi, Sayac, adGorseldeMi } from '../parcalar/parcalar';
 
 const HAP_RENK = ['#FDE9D6', '#E9F1DF', '#FCEFC9', '#F6DDD2', '#E6EEF6', '#F3E3EE'];
 
 // Ürün sayfası: ekrana sığar, kaydırma yok.
-export default function Urun({ menu, urunKey, porsiyonBaslangic, sepeteKoy, sepeteKoyKalem, sepetAdet }) {
+export default function Urun({ menu, sepet, urunKey, porsiyonBaslangic, sepeteKoy, sepeteKoyKalem, sepetAdet }) {
   const u = menu?.urunler.find((x) => x.key === urunKey);
   const [porsiyon, setPorsiyon] = useState(() => {
     if (u?.porsiyonlar?.length) return porsiyonBul(u, porsiyonBaslangic) ? porsiyonBaslangic : u.porsiyonlar[0].key;
-    return porsiyonBaslangic === 'az' && u?.azFiyat ? 'az' : 'tam';
+    // Tam porsiyon bittiyse az porsiyonla açılır
+    return (porsiyonBaslangic === 'az' || porsiyonYok(u, 'tam')) && u?.azFiyat && !porsiyonYok(u, 'az') ? 'az' : 'tam';
   });
   const [secim, setSecim] = useState({});
   const [hatalar, setHatalar] = useState({});
@@ -32,7 +33,11 @@ export default function Urun({ menu, urunKey, porsiyonBaslangic, sepeteKoy, sepe
   }
   const iyiler = (u.iyiGider || []).map((k) => menu.urunler.find((x) => x.key === k)).filter(Boolean).slice(0, 2);
   const gruplar = u.secenekler || [];
-  const musait = musaitMi(menu, u);
+  // Hızlı stok: seçili porsiyondan sepete en fazla kaç adet daha eklenebilir
+  const enCok = Math.min(20, eklenebilir(sepet, u, porsiyon));
+  const porsiyonBitti = porsiyonYok(u, porsiyon) || enCok <= 0;
+  const musait = musaitMi(menu, u) && !porsiyonBitti;
+  const kalanAdet = stokKalan(u, porsiyon);
   const ekToplam = seciliEkler(u, secim).reduce((t, e) => t + e.fiyat * e.adet, 0);
   const birim = urunBirim(u, porsiyon) + ekToplam;
 
@@ -98,8 +103,8 @@ export default function Urun({ menu, urunKey, porsiyonBaslangic, sepeteKoy, sepe
         {(u.porsiyonlar?.length > 1 || u.azFiyat) && (
           <div className="porsiyon-sec" role="radiogroup" aria-label="Porsiyon">
             {(u.porsiyonlar?.length ? u.porsiyonlar.map((x) => [x.key, x.ad, x.fiyat]) : [['az', 'Az porsiyon', u.azFiyat], ['tam', 'Tam porsiyon', u.fiyat]]).map(([p, ad, f]) => (
-              <button type="button" key={p} role="radio" aria-checked={porsiyon === p} className={porsiyon === p ? 'on' : ''} onClick={() => setPorsiyon(p)}>
-                <span>{ad}</span><b>{TL(f)}</b>
+              <button type="button" key={p} role="radio" aria-checked={porsiyon === p} className={`${porsiyon === p ? 'on' : ''} ${porsiyonYok(u, p) ? 'porsiyon-yok' : ''}`} disabled={porsiyonYok(u, p)} onClick={() => { setPorsiyon(p); setAdet(1); }}>
+                <span>{ad}{!porsiyonYok(u, p) && stokKalan(u, p) != null && <i className="son-adet">Son {stokKalan(u, p)}</i>}</span><b>{porsiyonYok(u, p) ? 'Tükendi' : TL(f)}</b>
               </button>
             ))}
           </div>
@@ -149,10 +154,11 @@ export default function Urun({ menu, urunKey, porsiyonBaslangic, sepeteKoy, sepe
       <footer className="urun-alt">
         <div className="urun-alt-ust">
           <button type="button" className="ikinci-dugme" onClick={() => setNotAcik(true)}><Ikon ad="not" boyut={20} /> {not ? 'Notu düzenle' : 'Not ekle'}</button>
-          <Sayac adet={adet} buyuk onArti={() => setAdet((a) => Math.min(20, a + 1))} onEksi={() => setAdet((a) => Math.max(1, a - 1))} />
+          {kalanAdet != null && !porsiyonBitti && <span className="son-adet">Son {kalanAdet}</span>}
+          <Sayac adet={adet} buyuk artiPasif={adet >= enCok} onArti={() => setAdet((a) => Math.max(1, Math.min(enCok, a + 1)))} onEksi={() => setAdet((a) => Math.max(1, a - 1))} />
         </div>
         <button type="button" className={`ana-dugme ${eklendi ? 'tamam' : ''} ${musait ? '' : 'pasif'}`} onClick={ekle} disabled={eklendi || !musait}>
-          {eklendi ? <><Ikon ad="tik" /> Sepete eklendi</> : !musait ? <>{tukendiMi(u) ? 'Tükendi' : 'Bugünün yemekleri henüz hazır değil'}</> : <>Sepete ekle · {TL(birim * adet)}</>}
+          {eklendi ? <><Ikon ad="tik" /> Sepete eklendi</> : !musait ? <>{tukendiMi(u) || porsiyonYok(u, porsiyon) ? 'Tükendi' : porsiyonBitti ? 'Sepetinde kalan adedin hepsi var' : 'Bugünün yemekleri henüz hazır değil'}</> : <>Sepete ekle · {TL(birim * adet)}</>}
         </button>
       </footer>
 
