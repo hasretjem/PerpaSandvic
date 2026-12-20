@@ -6,6 +6,8 @@
 import { TL, porsiyonYok, sicakHazirMi, tukendiMi, yeniUid } from './mantik.js';
 
 const G = (ad) => `/salata/${ad}.webp`;
+// Ekranda her kelime büyük harfle başlasın (menüden gelen yemek adları da)
+const baslik = (ad) => String(ad || '').toLocaleLowerCase('tr-TR').replace(/(^|[\s\-(/])(\S)/g, (_, a, h) => a + h.toLocaleUpperCase('tr-TR'));
 
 // Hippos'taki ürünler (SALATALAR › Küçük Salata). Sitenin menüsünde yayınlanmadıkları için id ve fiyat burada.
 // Hippos'ta Sade Salata'ya seçenek şablonu bağlanırsa aynı adlı seçenekteki fiyat/ürün önceliklidir.
@@ -17,25 +19,25 @@ export const HIPPOS = {
 
 // Ücretsiz malzemeler (yuvarlak, dokununca eklenir)
 export const UCRETSIZ = [
-  { key: 'kivircik', kat: G('kat-kivircik'), ad: 'Kıvırcık-göbek', kase: G('kivircik-gobek'), yesillik: true, bul: /k[ıi]v[ıi]rc[ıi]k|g[öo]bek/i },
+  { key: 'kivircik', kat: G('kat-kivircik'), ad: 'Kıvırcık-Göbek', kase: G('kivircik-gobek'), yesillik: true, bul: /k[ıi]v[ıi]rc[ıi]k|g[öo]bek/i },
   { key: 'roka', kat: G('kat-roka'), ad: 'Roka', kase: G('roka'), yesillik: true, bul: /roka/i },
   { key: 'maydanoz', kat: G('kat-maydanoz'), ad: 'Maydanoz', kase: G('maydanoz'), yesillik: true, bul: /maydanoz/i },
   { key: 'misir', kat: G('kat-misir'), ad: 'Mısır', kase: G('misir'), bul: /m[ıi]s[ıi]r/i },
   { key: 'havuc', kat: G('kat-havuc'), ad: 'Havuç', kase: G('havuc'), bul: /havu[çc]/i },
-  { key: 'lahana', kat: G('kat-lahana'), ad: 'Kırmızı lahana', kase: G('kirmizi-lahana'), bul: /lahana/i },
-  { key: 'zeytin', kat: G('kat-zeytin'), ad: 'Kesik zeytin', kase: G('kesik-zeytin'), bul: /zeytin/i },
-  { key: 'kornison', kat: G('kat-kornison'), ad: 'Kornişon turşu', kase: G('kornison-tursu'), bul: /korni[şs]on/i },
-  { key: 'jalapeno', kat: G('kat-jalapeno'), ad: 'Jalapeno turşu', kase: G('jalapeno-tursu'), bul: /jalap/i },
+  { key: 'lahana', kat: G('kat-lahana'), ad: 'Kırmızı Lahana', kase: G('kirmizi-lahana'), bul: /lahana/i },
+  { key: 'zeytin', kat: G('kat-zeytin'), ad: 'Kesik Zeytin', kase: G('kesik-zeytin'), bul: /zeytin/i },
+  { key: 'kornison', kat: G('kat-kornison'), ad: 'Kornişon Turşu', kase: G('kornison-tursu'), bul: /korni[şs]on/i },
+  { key: 'jalapeno', kat: G('kat-jalapeno'), ad: 'Jalapeno Turşu', kase: G('jalapeno-tursu'), bul: /jalap/i },
 ];
 
 // Ücretli ekstralar (büyük kartlar). hippos: hangi kasa ürünüyle satılır; byo: Kendi Sandviçini Yap'taki aynı
 // malzemeye bağlı (küçük kase → küçük sandviçteki, büyük kase → büyük sandviçteki ürün ve fiyat).
 // Şinitzel ve köfte burada değil: sıcak yemeklerde menüdeyken oradan gelir (menudenUygun).
 export const UCRETLI = [
-  { key: 'peynir', kat: G('kat-peynir'), ad: 'Beyaz peynir', kase: G('beyaz-peynir'), bul: /beyaz peynir/i, byo: true },
-  { key: 'soya', kat: G('kat-soya-tavuk'), ad: 'Soya soslu tavuk', kase: G('soya-soslu-tavuk'), bul: /soya/i, hippos: 'ekstraTavuk' },
-  { key: 'tiftik', kat: G('kat-tiftik'), ad: 'Tiftik tavuk', kase: G('tiftik-tavuk'), bul: /tiftik|tavuk/i, hippos: 'ekstraTavuk' },
-  { key: 'ton', kat: G('kat-ton'), ad: 'Ton balığı', kase: G('ton-baligi'), bul: /ton/i, hippos: 'ekstraTon' },
+  { key: 'peynir', kat: G('kat-peynir'), ad: 'Beyaz Peynir', kase: G('beyaz-peynir'), bul: /beyaz peynir/i, byo: true },
+  { key: 'soya', kat: G('kat-soya-tavuk'), ad: 'Soya Soslu Tavuk', kase: G('soya-soslu-tavuk'), bul: /soya/i, hippos: 'ekstraTavuk' },
+  { key: 'tiftik', kat: G('kat-tiftik'), ad: 'Tiftik Tavuk', kase: G('tiftik-tavuk'), bul: /tiftik|tavuk/i, hippos: 'ekstraTavuk' },
+  { key: 'ton', kat: G('kat-ton'), ad: 'Ton Balığı', kase: G('ton-baligi'), bul: /ton/i, hippos: 'ekstraTon' },
 ];
 // Sıcak yemeklerden salataya eklenebilenler: zeytinyağlılar (az porsiyonu olanlar), şinitzel ve köfteler
 const SICAKTAN = /[şs]i?n[ıi]tzel|schn[ıi]tzel|k[öo]fte/i;
@@ -55,12 +57,12 @@ const salataBoyu = (boy) => (boy === 'buyuk' ? 'buyuk' : 'normal');
 // Soslar (küçük yuvarlak). renk: görseli gelene kadar dairenin rengi
 export const SOSLAR = [
   { key: 'yag', kase: G('sos-zeytinyagi'), ad: 'Zeytinyağı', renk: '#C9A227' },
-  { key: 'limon', kase: G('sos-limon'), ad: 'Limon suyu', renk: '#F4D35E' },
-  { key: 'nar', kase: G('sos-nar'), ad: 'Nar ekşisi', renk: '#7A1F2B' },
+  { key: 'limon', kase: G('sos-limon'), ad: 'Limon Suyu', renk: '#F4D35E' },
+  { key: 'nar', kase: G('sos-nar'), ad: 'Nar Ekşisi', renk: '#7A1F2B' },
   { key: 'sirke', kase: G('sos-sirke'), ad: 'Sirke', renk: '#D9A15B' },
-  { key: 'hardal', kase: G('sos-hardal'), ad: 'Ballı hardal', renk: '#D4A017', ucretli: true },
-  { key: 'binada', kase: G('sos-binada'), ad: 'Bin ada', renk: '#F08A5D', ucretli: true },
-  { key: 'fransiz', kase: G('sos-fransiz'), ad: 'Fransız sos', renk: '#F3E5C3', ucretli: true },
+  { key: 'hardal', kase: G('sos-hardal'), ad: 'Ballı Hardal', renk: '#D4A017', ucretli: true },
+  { key: 'binada', kase: G('sos-binada'), ad: 'Bin Ada', renk: '#F08A5D', ucretli: true },
+  { key: 'fransiz', kase: G('sos-fransiz'), ad: 'Fransız Sos', renk: '#F3E5C3', ucretli: true },
 ];
 
 // Sade salata (küçük / büyük boy tek satırda): taban fiyat
@@ -85,7 +87,7 @@ export function ucretliListe(menu, boy = 'kucuk') {
     ? (menu?.urunler || []).filter((u) => u.kat === 'sicak' && ((u.alt === 'zeytinyagli' && u.azFiyat) || SICAKTAN.test(u.ad))).map((u) => {
       const porsiyon = u.azFiyat ? 'az' : 'tam';
       return {
-        key: `m:${u.key}`, ad: u.ad, foto: u.foto || sicakKase(u.ad), kase: sicakKase(u.ad) || u.foto,
+        key: `m:${u.key}`, ad: baslik(u.ad), foto: u.foto || sicakKase(u.ad), kase: sicakKase(u.ad) || u.foto,
         kat: /[şs]i?n[ıi]tzel|schn/i.test(u.ad) ? G('kat-sinitzel') : null,
         kenarGorsel: /k[öo]fte/i.test(u.ad) ? G('kofte-6-dilim') : null,
         fiyat: Number(porsiyon === 'az' ? u.azFiyat : u.fiyat), menuKey: u.key, porsiyon, menu: true,
