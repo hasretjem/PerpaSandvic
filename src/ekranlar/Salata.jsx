@@ -126,7 +126,7 @@ export default function Salata({ menu, sepet, boyBaslangic, sepeteKoyKalem, sepe
           <div className="salata-izgara">
             {UCRETSIZ.map((m) => {
               const on = ucretsiz.includes(m.key);
-              const foto = byoFoto(menu, m) || m.kase;
+              const foto = m.secim || byoFoto(menu, m) || m.kase;
               return (
                 <button type="button" key={m.key} className={`salata-yuvarlak ${on ? 'secili' : ''}`} onClick={() => cevir(setUcretsiz, m.key)} aria-pressed={on}>
                   <span className="salata-yuvarlak-foto">
@@ -182,7 +182,7 @@ export default function Salata({ menu, sepet, boyBaslangic, sepeteKoyKalem, sepe
               const on = soslar.includes(s.key);
               return (
                 <button type="button" key={s.key} className={`salata-yuvarlak sos ${on ? 'secili' : ''}`} onClick={() => cevir(setSoslar, s.key)} aria-pressed={on}>
-                  <span className="salata-yuvarlak-foto"><Gorsel src={s.kase} ad={s.ad} yuvarlak dekupe zemin="#F3F1EC" />{on && <span className="salata-tik"><Ikon ad="tik" boyut={16} renk="#fff" kalinlik={3} /></span>}</span>
+                  <span className="salata-yuvarlak-foto"><Gorsel src={s.secim || s.kase} ad={s.ad} yuvarlak dekupe zemin="#F3F1EC" />{on && <span className="salata-tik"><Ikon ad="tik" boyut={16} renk="#fff" kalinlik={3} /></span>}</span>
                   <span className="salata-isim">{s.ad}</span>
                   <span className="salata-fiyat">{s.fiyat ? `+${TL(s.fiyat)}` : 'Ücretsiz'}</span>
                 </button>
