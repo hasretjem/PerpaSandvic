@@ -28,25 +28,29 @@ export const UCRETSIZ = [
   { key: 'jalapeno', ad: 'Jalapeno turşu', kase: G('jalapeno-tursu'), bul: /jalap/i },
 ];
 
-// Ücretli ekstralar (büyük kartlar). hippos: hangi kasa ürünüyle satılır; yoksa "yakında".
+// Ücretli ekstralar (büyük kartlar). hippos: hangi kasa ürünüyle satılır; byo: Kendi Sandviçini Yap'taki aynı
+// malzemeye bağlı (küçük kase → küçük sandviçteki, büyük kase → büyük sandviçteki ürün ve fiyat).
+// Şinitzel ve köfte burada değil: sıcak yemeklerde menüdeyken oradan gelir (menudenUygun).
 export const UCRETLI = [
-  { key: 'peynir', ad: 'Beyaz peynir', kase: G('beyaz-peynir'), bul: /beyaz peynir/i },
+  { key: 'peynir', ad: 'Beyaz peynir', kase: G('beyaz-peynir'), bul: /beyaz peynir/i, byo: true },
   { key: 'soya', ad: 'Soya soslu tavuk', kase: G('soya-soslu-tavuk'), bul: /soya/i, hippos: 'ekstraTavuk' },
   { key: 'tiftik', ad: 'Tiftik tavuk', kase: G('tiftik-tavuk'), bul: /tiftik|tavuk/i, hippos: 'ekstraTavuk' },
   { key: 'ton', ad: 'Ton balığı', kase: G('ton-baligi'), bul: /ton/i, hippos: 'ekstraTon' },
-  { key: 'sinitzel', ad: 'Şinitzel', kase: G('sinitzel'), bul: /[şs]i?n[ıi]tzel|schn/i },
-  { key: 'kofte', ad: 'Köfte', kase: G('kofte'), bul: /k[öo]fte/i },
 ];
+// Sıcak yemeklerden salataya eklenebilenler: zeytinyağlılar (az porsiyonu olanlar), şinitzel ve köfteler
+const SICAKTAN = /[şs]i?n[ıi]tzel|schn[ıi]tzel|k[öo]fte/i;
+const sicakKase = (ad) => (/[şs]i?n[ıi]tzel|schn/i.test(ad) ? G('sinitzel') : /k[öo]fte/i.test(ad) ? G('kofte') : null);
+const salataBoyu = (boy) => (boy === 'buyuk' ? 'buyuk' : 'normal');
 
 // Soslar (küçük yuvarlak). renk: görseli gelene kadar dairenin rengi
 export const SOSLAR = [
-  { key: 'yag', ad: 'Zeytinyağı', renk: '#C9A227' },
-  { key: 'limon', ad: 'Limon suyu', renk: '#F4D35E' },
-  { key: 'nar', ad: 'Nar ekşisi', renk: '#7A1F2B' },
-  { key: 'sirke', ad: 'Sirke', renk: '#D9A15B' },
-  { key: 'hardal', ad: 'Ballı hardal', renk: '#D4A017', ucretli: true },
-  { key: 'binada', ad: 'Bin ada', renk: '#F08A5D', ucretli: true },
-  { key: 'fransiz', ad: 'Fransız sos', renk: '#F3E5C3', ucretli: true },
+  { key: 'yag', kase: G('sos-zeytinyagi'), ad: 'Zeytinyağı', renk: '#C9A227' },
+  { key: 'limon', kase: G('sos-limon'), ad: 'Limon suyu', renk: '#F4D35E' },
+  { key: 'nar', kase: G('sos-nar'), ad: 'Nar ekşisi', renk: '#7A1F2B' },
+  { key: 'sirke', kase: G('sos-sirke'), ad: 'Sirke', renk: '#D9A15B' },
+  { key: 'hardal', kase: G('sos-hardal'), ad: 'Ballı hardal', renk: '#D4A017', ucretli: true },
+  { key: 'binada', kase: G('sos-binada'), ad: 'Bin ada', renk: '#F08A5D', ucretli: true },
+  { key: 'fransiz', kase: G('sos-fransiz'), ad: 'Fransız sos', renk: '#F3E5C3', ucretli: true },
 ];
 
 // Sade salata (küçük / büyük boy tek satırda): taban fiyat
@@ -64,16 +68,27 @@ function secenekBul(taban, ad) {
   return null;
 }
 
-// Ekranda gösterilecek ücretli kalemler: önce bugünün menüsündeki zeytinyağlılar (az porsiyon), sonra ekstralar
-export function ucretliListe(menu) {
+// Ekranda gösterilecek ücretli kalemler: önce bugünün menüsünden olanlar, sonra ekstralar
+export function ucretliListe(menu, boy = 'kucuk') {
   const taban = salataTabani(menu);
   const menudekiler = sicakHazirMi(menu)
-    ? (menu?.urunler || []).filter((u) => u.kat === 'sicak' && u.alt === 'zeytinyagli' && u.azFiyat).map((u) => ({
-      key: `m:${u.key}`, ad: u.ad, foto: u.foto, fiyat: Number(u.azFiyat), menuKey: u.key, menu: true,
-      tukendi: tukendiMi(u) || porsiyonYok(u, 'az'),
-    }))
+    ? (menu?.urunler || []).filter((u) => u.kat === 'sicak' && ((u.alt === 'zeytinyagli' && u.azFiyat) || SICAKTAN.test(u.ad))).map((u) => {
+      const porsiyon = u.azFiyat ? 'az' : 'tam';
+      return {
+        key: `m:${u.key}`, ad: u.ad, foto: u.foto || sicakKase(u.ad), kase: sicakKase(u.ad) || u.foto,
+        fiyat: Number(porsiyon === 'az' ? u.azFiyat : u.fiyat), menuKey: u.key, porsiyon, menu: true,
+        tukendi: tukendiMi(u) || porsiyonYok(u, porsiyon),
+      };
+    })
     : [];
   const ekstralar = UCRETLI.map((x) => {
+    if (x.byo) {
+      const m = (menu?.byo?.malzemeler || []).find((b) => x.bul.test(b.ad || ''));
+      const b = salataBoyu(boy);
+      const fiyat = m?.fiyat?.[b];
+      const urunId = m?.id?.[b];
+      return { ...x, foto: x.kase, fiyat: fiyat ?? null, urunId: urunId ?? null, byoKey: m?.key || null, tukendi: tukendiMi(m), yakinda: fiyat == null || urunId == null };
+    }
     const o = secenekBul(taban, x.ad);
     const h = x.hippos ? HIPPOS[x.hippos] : null;
     const urunId = o?.urunId ?? h?.urunId ?? null;
@@ -97,7 +112,7 @@ export function salataFiyat(menu, secim) {
   const taban = salataTabani(menu);
   const p = taban?.porsiyonlar.find((x) => x.key === secim.boy);
   let t = Number(p?.fiyat) || 0;
-  const ul = ucretliListe(menu);
+  const ul = ucretliListe(menu, secim.boy);
   (secim.ucretli || []).forEach((k) => { t += Number(ul.find((x) => x.key === k)?.fiyat) || 0; });
   const sl = sosListe(menu);
   (secim.soslar || []).forEach((k) => { t += Number(sl.find((x) => x.key === k)?.fiyat) || 0; });
@@ -107,7 +122,7 @@ export function salataFiyat(menu, secim) {
 export function salataKalemi(menu, secim, not) {
   const taban = salataTabani(menu);
   const p = taban.porsiyonlar.find((x) => x.key === secim.boy);
-  const ul = ucretliListe(menu);
+  const ul = ucretliListe(menu, secim.boy);
   const sl = sosListe(menu);
   const malz = UCRETSIZ.filter((m) => secim.ucretsiz.includes(m.key)).map((m) => m.ad);
   const ucretli = (secim.ucretli || []).map((k) => ul.find((x) => x.key === k)).filter(Boolean);
@@ -118,8 +133,8 @@ export function salataKalemi(menu, secim, not) {
   ucretli.forEach((x) => {
     if (x.menu) {
       // Hippos az porsiyon ürününü satar (ana ürünün id'si + porsiyon 'az')
-      ekler.push({ grupId: 'salata', grup: 'Menüden', id: x.key, ad: x.ad, urunId: Number(String(x.menuKey).replace(/^p:/, '')) || null, porsiyon: 'az', menuKey: x.menuKey, fiyat: x.fiyat, adet: 1 });
-    } else ekler.push({ grupId: 'salata', grup: 'Ekstra', id: x.key, ad: x.ad, urunId: x.urunId, fiyat: x.fiyat, adet: 1 });
+      ekler.push({ grupId: 'salata', grup: 'Menüden', id: x.key, ad: x.ad, urunId: Number(String(x.menuKey).replace(/^p:/, '')) || null, ...(x.porsiyon === 'az' ? { porsiyon: 'az' } : {}), menuKey: x.menuKey, fiyat: x.fiyat, adet: 1 });
+    } else ekler.push({ grupId: 'salata', grup: 'Ekstra', id: x.key, ad: x.ad, urunId: x.urunId, ...(x.byoKey ? { byoKey: x.byoKey } : {}), fiyat: x.fiyat, adet: 1 });
   });
   if (soslar.length) ekler.push({ grupId: 'salata', grup: 'Sos', id: 'sos-not', ad: soslar.map((x) => x.ad).join(', '), urunId: null, fiyat: 0, adet: 1, not: true });
   soslar.filter((x) => x.ucretli).forEach((x) => ekler.push({ grupId: 'salata', grup: 'Sos', id: x.key, ad: x.ad, urunId: x.urunId, fiyat: x.fiyat, adet: 1 }));
@@ -146,7 +161,14 @@ export function salataTazele(k, menu) {
   const ekler = (k.ekler || []).map((e) => {
     if (e.menuKey) {
       const u = menu.urunler.find((x) => x.key === e.menuKey);
-      return u?.azFiyat ? { ...e, fiyat: Number(u.azFiyat) } : null;
+      if (!u) return null;
+      if (e.porsiyon === 'az') return u.azFiyat ? { ...e, fiyat: Number(u.azFiyat) } : null;
+      return { ...e, fiyat: Number(u.fiyat) };
+    }
+    if (e.byoKey) {
+      const m = (menu.byo?.malzemeler || []).find((x) => x.key === e.byoKey);
+      const b = salataBoyu(k.porsiyon);
+      return m?.fiyat?.[b] != null ? { ...e, fiyat: Number(m.fiyat[b]), urunId: m.id?.[b] ?? e.urunId } : null;
     }
     return e;
   });

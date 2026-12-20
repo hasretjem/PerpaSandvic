@@ -18,7 +18,7 @@ export default function Salata({ menu, sepet, boyBaslangic, sepeteKoyKalem, sepe
   const [kucuk, setKucuk] = useState(false);
   const kaydirRef = useRef(null);
 
-  const ul = useMemo(() => ucretliListe(menu), [menu]);
+  const ul = useMemo(() => ucretliListe(menu, boy), [menu, boy]);
   const sl = useMemo(() => sosListe(menu), [menu]);
   const secim = { boy, ucretsiz, ucretli: ucretli.filter((k) => ul.some((x) => x.key === k && !x.tukendi && !x.yakinda)), soslar };
   const fiyat = menu && taban ? salataFiyat(menu, secim) : 0;
@@ -28,7 +28,7 @@ export default function Salata({ menu, sepet, boyBaslangic, sepeteKoyKalem, sepe
   // Kaseye oturan katmanlar: önce yeşillikler (ortada), sonra diğerleri çevrede
   const katmanlar = [
     ...UCRETSIZ.filter((m) => ucretsiz.includes(m.key)).map((m) => ({ key: m.key, src: m.kase, yesillik: m.yesillik })),
-    ...secim.ucretli.map((k) => ul.find((x) => x.key === k)).filter(Boolean).map((x) => ({ key: x.key, src: x.menu ? x.foto : x.kase, menu: x.menu })),
+    ...secim.ucretli.map((k) => ul.find((x) => x.key === k)).filter(Boolean).map((x) => ({ key: x.key, src: x.kase || x.foto, menu: !String(x.kase || '').startsWith('/salata/') })),
   ];
 
   // "Yanına iyi gider": Sade Salata'ya Hippos'ta seçilenler, yoksa içecek ve tatlılar (3'lü 2 satır)
@@ -142,7 +142,7 @@ export default function Salata({ menu, sepet, boyBaslangic, sepeteKoyKalem, sepe
               return (
                 <button type="button" key={x.key} className={`salata-kart ${on ? 'secili' : ''} ${pasif ? 'pasif' : ''}`} disabled={pasif} onClick={() => cevir(setUcretli, x.key)} aria-pressed={on}>
                   <span className={`salata-kart-foto ${x.menu ? 'menu' : ''}`}>
-                    <Gorsel src={x.foto} ad={x.ad} dekupe={!x.menu} />
+                    <Gorsel src={x.foto} ad={x.ad} dekupe={String(x.foto || '').startsWith('/salata/')} />
                     {on && <span className="salata-tik"><Ikon ad="tik" boyut={18} renk="#fff" kalinlik={3} /></span>}
                   </span>
                   <span className="salata-kart-alt">
@@ -162,7 +162,7 @@ export default function Salata({ menu, sepet, boyBaslangic, sepeteKoyKalem, sepe
               const on = soslar.includes(s.key);
               return (
                 <button type="button" key={s.key} className={`salata-yuvarlak sos ${on ? 'secili' : ''}`} onClick={() => cevir(setSoslar, s.key)} aria-pressed={on}>
-                  <span className="salata-yuvarlak-foto"><span className="salata-sos-renk" style={{ '--sos': s.renk }} />{on && <span className="salata-tik"><Ikon ad="tik" boyut={16} renk="#fff" kalinlik={3} /></span>}</span>
+                  <span className="salata-yuvarlak-foto"><Gorsel src={s.kase} ad={s.ad} yuvarlak dekupe zemin="#F3F1EC" />{on && <span className="salata-tik"><Ikon ad="tik" boyut={16} renk="#fff" kalinlik={3} /></span>}</span>
                   <span className="salata-isim">{s.ad}</span>
                   <span className="salata-fiyat">{s.fiyat ? `+${TL(s.fiyat)}` : 'Ücretsiz'}</span>
                 </button>
@@ -224,7 +224,7 @@ function Kase({ katmanlar, soslar }) {
           const [x, y] = diger.length === 1 && !yesil.length ? [0, 0] : CEVRE[i % CEVRE.length];
           return <img key={k.key} className={`salata-katman ${k.menu ? 'menu' : ''}`} src={fotoKaynak(k.src)} alt="" style={{ '--x': `${x}%`, '--y': `${y}%`, '--b': diger.length > 6 ? '36%' : '42%', '--d': `${(i * 47) % 360}deg` }} />;
         })}
-        {soslar.length > 0 && <span className="salata-sos-iz" style={{ '--sos': soslar[0].renk }} />}
+        {soslar.map((s, i) => <img key={s.key} className="salata-katman sos" src={s.kase} alt="" style={{ '--x': '0%', '--y': `${(i - (soslar.length - 1) / 2) * 6}%`, '--b': '86%', '--d': `${i * 35}deg` }} />)}
       </div>
     </div>
   );

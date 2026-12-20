@@ -470,8 +470,8 @@ export function sepetSorunlari(sepet, menu) {
       if (!u) sorunlar.push({ uid: k.uid, ad: k.ad, neden: 'menüde yok' });
       else if (tukendiMi(u)) sorunlar.push({ uid: k.uid, ad: k.ad, neden: 'tükendi' });
       else if (k.tip === 'urun' && porsiyonYok(u, k.porsiyon)) sorunlar.push({ uid: k.uid, ad: k.ad, neden: 'tükendi' });
-      else if (k.salata && (k.ekler || []).some((e) => e.menuKey && porsiyonYok(harita.get(e.menuKey), 'az'))) {
-        const adlar = k.ekler.filter((e) => e.menuKey && porsiyonYok(harita.get(e.menuKey), 'az')).map((e) => e.ad);
+      else if (k.salata && (k.ekler || []).some((e) => e.menuKey && porsiyonYok(harita.get(e.menuKey), e.porsiyon || 'tam'))) {
+        const adlar = k.ekler.filter((e) => e.menuKey && porsiyonYok(harita.get(e.menuKey), e.porsiyon || 'tam')).map((e) => e.ad);
         sorunlar.push({ uid: k.uid, ad: k.ad, neden: `${adlar.join(', ')} tükendi` });
       }
       else if (k.tip === 'urun' && stokKalan(u, k.porsiyon) != null && sepetteKac(sepet, k.key, k.porsiyon) > stokKalan(u, k.porsiyon)) {

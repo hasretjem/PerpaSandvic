@@ -873,3 +873,4 @@ button.yap-kart2:active { transform: scale(.985); }
 .adet-hesap b { font-family: var(--baslik); font-size: 20px; color: var(--kahve) !important; }
 .sayac-adet.sayac-etiketli, .sayac.buyuk .sayac-adet.sayac-etiketli { min-width: 72px; padding: 0 2px; font-size: 19px; line-height: 1; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; }
 .adet-on { font-style: normal; color: var(--yesil-k) !important; margin-right: 6px; }
+.salata-katman.sos { z-index: 4; opacity: .95; }
