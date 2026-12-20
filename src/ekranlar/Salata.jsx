@@ -232,7 +232,7 @@ function byoFoto(menu, m) {
 // Kase: boş kase üstüne seçilenler sabit sırayla kat kat biner. Kat görseli olan malzeme kasenin tamamına serilir;
 // henüz kat görseli olmayan eski yığın görselle çevreye oturur; köfte (adetli) kenara, her adet ayrı.
 const CEVRE = [[0, -24], [21, -12], [21, 12], [0, 24], [-21, 12], [-21, -12], [12, -21], [-12, 21], [24, 0], [-24, 0], [-12, -21], [12, 21]];
-const KENAR = [[22, 30, -12], [-22, 30, 14], [0, -40, 6], [32, -12, -30], [-32, -12, 28]];
+const KENAR = [[22, 30, -12], [-22, 30, 14], [0, 38, 6], [36, 14, -30], [-36, 14, 28]];
 function Kase({ katmanlar, soslar }) {
   let c = 0;
   let k = 0;
