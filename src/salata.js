@@ -6,8 +6,8 @@
 import { TL, porsiyonYok, sicakHazirMi, stokKalan, tukendiMi, yeniUid } from './mantik.js';
 
 const G = (ad) => `/salata/${ad}.webp`;
-const GK = (ad) => `/salata/${ad}.webp?v=2`; // kase katları: tam boyutlu, sürüm değişince yenisi çekilir
-const GS = (ad) => `/salata/${ad}.webp?v=8`; // seçim görselleri: sürüm değişince telefonlar yenisini çeker
+const GK = (ad) => `/salata/${ad}.webp?v=3`; // kase katları: tam boyutlu, sürüm değişince yenisi çekilir
+const GS = (ad) => `/salata/${ad}.webp?v=9`; // seçim görselleri: sürüm değişince telefonlar yenisini çeker
 // Ekranda her kelime büyük harfle başlasın (menüden gelen yemek adları da)
 const baslik = (ad) => String(ad || '').toLocaleLowerCase('tr-TR').replace(/(^|[\s\-(/])(\S)/g, (_, a, h) => a + h.toLocaleUpperCase('tr-TR'));
 
@@ -21,11 +21,11 @@ export const HIPPOS = {
 
 // Ücretsiz malzemeler (yuvarlak, dokununca eklenir)
 export const UCRETSIZ = [
-  { key: 'kivircik', kat: GK('kat-kivircik'), ad: 'Kıvırcık-Göbek', kase: G('kivircik-gobek'), yesillik: true, bul: /k[ıi]v[ıi]rc[ıi]k|g[öo]bek/i },
-  { key: 'roka', kat: GK('kat-roka'), ad: 'Roka', kase: G('roka'), yesillik: true, bul: /roka/i },
-  { key: 'maydanoz', kat: GK('kat-maydanoz'), ad: 'Maydanoz', kase: G('maydanoz'), yesillik: true, bul: /maydanoz/i },
+  { key: 'kivircik', secim: GS('secim-kivircik'), kat: GK('kat-kivircik'), ad: 'Kıvırcık-Göbek', kase: G('kivircik-gobek'), yesillik: true, bul: /k[ıi]v[ıi]rc[ıi]k|g[öo]bek/i },
+  { key: 'roka', secim: GS('secim-roka'), kat: GK('kat-roka'), ad: 'Roka', kase: G('roka'), yesillik: true, bul: /roka/i },
+  { key: 'maydanoz', secim: GS('secim-maydanoz'), kat: GK('kat-maydanoz'), ad: 'Maydanoz', kase: G('maydanoz'), yesillik: true, bul: /maydanoz/i },
   { key: 'misir', secim: GS('secim-misir'), kat: GK('kat-misir'), ad: 'Mısır', kase: G('misir'), bul: /m[ıi]s[ıi]r/i },
-  { key: 'havuc', kat: GK('kat-havuc'), ad: 'Havuç', kase: G('havuc'), bul: /havu[çc]/i },
+  { key: 'havuc', secim: GS('secim-havuc'), kat: GK('kat-havuc'), ad: 'Havuç', kase: G('havuc'), bul: /havu[çc]/i },
   { key: 'lahana', secim: GS('secim-lahana'), kat: GK('kat-lahana'), ad: 'Kırmızı Lahana', kase: G('kirmizi-lahana'), bul: /lahana/i },
   { key: 'domates', secim: GS('secim-domates'), kat: GK('kat-domates'), ad: 'Domates', kase: null, bul: /domates/i },
   { key: 'salatalik', secim: GS('secim-salatalik'), kat: GK('kat-salatalik'), ad: 'Salatalık', kase: null, bul: /salatal[ıi]k/i },
@@ -63,13 +63,13 @@ const salataBoyu = (boy) => (boy === 'buyuk' ? 'buyuk' : 'normal');
 
 // Soslar (küçük yuvarlak). renk: görseli gelene kadar dairenin rengi
 export const SOSLAR = [
-  { key: 'yag', kase: G('sos-zeytinyagi'), ad: 'Zeytinyağı', renk: '#C9A227' },
-  { key: 'limon', kase: G('sos-limon'), ad: 'Limon Suyu', renk: '#F4D35E' },
-  { key: 'nar', kase: G('sos-nar'), ad: 'Nar Ekşisi', renk: '#7A1F2B' },
-  { key: 'sirke', kase: G('sos-sirke'), ad: 'Sirke', renk: '#D9A15B' },
+  { key: 'yag', secim: GS('secim-sos-zeytinyagi'), kase: G('sos-zeytinyagi'), ad: 'Zeytinyağı', renk: '#C9A227' },
+  { key: 'limon', secim: GS('secim-sos-limon'), kase: G('sos-limon'), ad: 'Limon Suyu', renk: '#F4D35E' },
+  { key: 'nar', secim: GS('secim-sos-nar'), kase: G('sos-nar'), ad: 'Nar Ekşisi', renk: '#7A1F2B' },
+  { key: 'sirke', secim: GS('secim-sos-sirke'), kase: G('sos-sirke'), ad: 'Sirke', renk: '#D9A15B' },
   { key: 'hardal', secim: GS('secim-sos-hardal'), kase: G('sos-hardal'), ad: 'Ballı Hardal', renk: '#D4A017', ucretli: true },
-  { key: 'binada', kase: G('sos-binada'), ad: 'Bin Ada', renk: '#F08A5D', ucretli: true },
-  { key: 'fransiz', kase: G('sos-fransiz'), ad: 'Fransız Sos', renk: '#F3E5C3', ucretli: true },
+  { key: 'binada', secim: GS('secim-sos-binada'), kase: G('sos-binada'), ad: 'Bin Ada', renk: '#F08A5D', ucretli: true },
+  { key: 'fransiz', secim: GS('secim-sos-fransiz'), kase: G('sos-fransiz'), ad: 'Fransız Sos', renk: '#F3E5C3', ucretli: true },
 ];
 
 // Sade salata (küçük / büyük boy tek satırda): taban fiyat
