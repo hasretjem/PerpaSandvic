@@ -957,5 +957,5 @@ button.yap-kart2:active { transform: scale(.985); }
 .salata-kart-eksi { top: 10px; left: 10px; width: 40px; height: 40px; }
 /* Hippos'ta "N adet kaldı" verilen ücretlilerde kalan sayı */
 .salata-son-adet { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); padding: 3px 10px; border-radius: 999px; background: var(--turuncu); color: #fff; font-weight: 800; font-size: 13px; white-space: nowrap; box-shadow: var(--golge); }
-/* Parça gölgesi: ışık sol üstten; yaprağa değen sıkı gölge + yumuşak düşen gölge */
-.salata-katman.tam { filter: saturate(1.2) contrast(1.05) drop-shadow(.5px 1px 1px rgba(25, 18, 5, .5)) drop-shadow(2px 4px 4px rgba(25, 18, 5, .32)); }
+/* Gölge artık kat görsellerinin içinde (her telefonda aynı görünür, kaydırmayı yormaz) */
+.salata-katman.tam { filter: saturate(1.2) contrast(1.05); }
