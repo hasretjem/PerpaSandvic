@@ -950,3 +950,5 @@ button.yap-kart2:active { transform: scale(.985); }
 .salata-iyi-eksi:active { transform: scale(.92); }
 /* Seçim dairesi: yakın kırpılmış görsel daireyi kenardan kenara doldurur */
 .salata-yuvarlak-foto .gorsel.dekupe { padding: 0; object-fit: cover; }
+/* Ücretli kartlar: görsel kartın foto alanını kenardan kenara doldurur, gölge kart kenarında doğal biter */
+.salata-kart-foto .gorsel.dekupe { padding: 0; object-fit: cover; object-position: 50% 30%; }
