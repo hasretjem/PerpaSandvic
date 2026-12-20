@@ -816,7 +816,7 @@ button.yap-kart2:active { transform: scale(.985); }
 .salata-kase-bilgi b { font-family: var(--baslik); font-size: 17px; }
 .salata-kase-bilgi span { font-size: 14px; color: var(--kahve2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .salata-kase-alan.kucuk { flex-direction: row; gap: 12px; padding: 6px 16px; }
-.salata-kase-alan.kucuk .salata-kase { width: 84px; }
+.salata-kase-alan.kucuk .salata-kase { width: 104px; }
 .salata-kase-alan.kucuk .salata-kase-bilgi { align-items: flex-start; text-align: left; }
 .salata-kaydir { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 4px 0 18px; scroll-padding-top: 8px; }
 .salata-bolum { padding: 14px 12px 4px; }
@@ -844,7 +844,7 @@ button.yap-kart2:active { transform: scale(.985); }
 .salata-kart { display: flex; flex-direction: column; border-radius: 16px; background: var(--kart); box-shadow: var(--golge); border: 3px solid transparent; overflow: hidden; text-align: left; transition: border-color .15s, transform .12s; }
 .salata-kart:active { transform: scale(.98); }
 .salata-kart.secili { border-color: var(--turuncu); }
-.salata-kart-foto { position: relative; aspect-ratio: 4 / 3; background: #F7F5F1; }
+.salata-kart-foto { position: relative; aspect-ratio: 5 / 4; background: #F7F5F1; }
 .salata-kart-foto .gorsel.dekupe { padding: 6%; }
 .salata-kart-foto .salata-tik { top: 8px; right: 8px; width: 30px; height: 30px; border-radius: 15px; }
 .salata-kart-alt { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px 10px; }

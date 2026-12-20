@@ -35,8 +35,10 @@ export default function Salata({ menu, sepet, boyBaslangic, sepeteKoyKalem, sepe
   const iyiler = useMemo(() => {
     if (!menu) return [];
     const secili = (taban?.iyiGider || []).map((k) => menu.urunler.find((x) => x.key === k)).filter(Boolean);
-    const yedek = menu.urunler.filter((u) => (u.kat === 'icecek' || u.kat === 'tatli') && !u.porsiyonlar?.length && !u.secenekler?.length && u.foto);
-    return [...secili, ...yedek.filter((u) => !secili.includes(u))].filter((u) => musaitMi(menu, u)).slice(0, 6);
+    const uygun = (u) => !u.porsiyonlar?.length && !u.secenekler?.length && u.foto && musaitMi(menu, u) && !secili.includes(u);
+    const tatli = menu.urunler.filter((u) => (u.kat === 'tatli' || u.alt === 'tatli') && uygun(u)).slice(0, 2);
+    const icecek = menu.urunler.filter((u) => u.kat === 'icecek' && uygun(u));
+    return [...secili.filter((u) => musaitMi(menu, u)), ...tatli, ...icecek].slice(0, 6);
   }, [menu, taban]);
 
   function ekle() {
