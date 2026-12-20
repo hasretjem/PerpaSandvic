@@ -463,6 +463,10 @@ export function sepetSorunlari(sepet, menu) {
   if (!menu) return [];
   const harita = new Map(menu.urunler.map((u) => [u.key, u]));
   const tabakMal = new Map((menu.tabak?.malzemeler || []).map((m) => [m.key, m]));
+  // Salatadaki ek: menüden gelen yemek, kahvaltıdaki yumurta ya da sandviçteki beyaz peynir tükendiyse
+  const salataEkBitti = (e) => (e.menuKey && porsiyonYok(harita.get(e.menuKey), e.porsiyon || 'tam'))
+    || (e.tabakKey && tukendiMi(tabakMal.get(e.tabakKey)))
+    || (e.byoKey && tukendiMi(menu.byo?.malzemeler?.find((x) => x.key === e.byoKey)));
   const sorunlar = [];
   sepet.forEach((k) => {
     if (menuKalemiMi(k)) {
@@ -470,8 +474,8 @@ export function sepetSorunlari(sepet, menu) {
       if (!u) sorunlar.push({ uid: k.uid, ad: k.ad, neden: 'menüde yok' });
       else if (tukendiMi(u)) sorunlar.push({ uid: k.uid, ad: k.ad, neden: 'tükendi' });
       else if (k.tip === 'urun' && porsiyonYok(u, k.porsiyon)) sorunlar.push({ uid: k.uid, ad: k.ad, neden: 'tükendi' });
-      else if (k.salata && (k.ekler || []).some((e) => e.menuKey && porsiyonYok(harita.get(e.menuKey), e.porsiyon || 'tam'))) {
-        const adlar = k.ekler.filter((e) => e.menuKey && porsiyonYok(harita.get(e.menuKey), e.porsiyon || 'tam')).map((e) => e.ad);
+      else if (k.salata && (k.ekler || []).some((e) => salataEkBitti(e))) {
+        const adlar = k.ekler.filter((e) => salataEkBitti(e)).map((e) => e.ad);
         sorunlar.push({ uid: k.uid, ad: k.ad, neden: `${adlar.join(', ')} tükendi` });
       }
       else if (k.tip === 'urun' && stokKalan(u, k.porsiyon) != null && sepetteKac(sepet, k.key, k.porsiyon) > stokKalan(u, k.porsiyon)) {

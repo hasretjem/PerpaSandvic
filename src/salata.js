@@ -25,7 +25,10 @@ export const UCRETSIZ = [
   { key: 'misir', kat: G('kat-misir'), ad: 'Mısır', kase: G('misir'), bul: /m[ıi]s[ıi]r/i },
   { key: 'havuc', kat: G('kat-havuc'), ad: 'Havuç', kase: G('havuc'), bul: /havu[çc]/i },
   { key: 'lahana', kat: G('kat-lahana'), ad: 'Kırmızı Lahana', kase: G('kirmizi-lahana'), bul: /lahana/i },
-  { key: 'zeytin', kat: G('kat-zeytin'), ad: 'Kesik Zeytin', kase: G('kesik-zeytin'), bul: /zeytin/i },
+  { key: 'domates', kat: null, ad: 'Domates', kase: null, bul: /domates/i },
+  { key: 'salatalik', kat: null, ad: 'Salatalık', kase: null, bul: /salatal[ıi]k/i },
+  { key: 'siyah-zeytin', kat: G('kat-siyah-zeytin'), ad: 'Kesik Siyah Zeytin', kase: G('kesik-siyah-zeytin'), bul: /siyah zeytin/i },
+  { key: 'yesil-zeytin', kat: G('kat-yesil-zeytin'), ad: 'Kesik Yeşil Zeytin', kase: G('kesik-yesil-zeytin'), bul: /ye[şs]il zeytin/i },
   { key: 'kornison', kat: G('kat-kornison'), ad: 'Kornişon Turşu', kase: G('kornison-tursu'), bul: /korni[şs]on/i },
   { key: 'jalapeno', kat: G('kat-jalapeno'), ad: 'Jalapeno Turşu', kase: G('jalapeno-tursu'), bul: /jalap/i },
 ];
@@ -38,12 +41,14 @@ export const UCRETLI = [
   { key: 'soya', kat: G('kat-soya-tavuk'), ad: 'Soya Soslu Tavuk', kase: G('soya-soslu-tavuk'), bul: /soya/i, hippos: 'ekstraTavuk' },
   { key: 'tiftik', kat: G('kat-tiftik'), ad: 'Tiftik Tavuk', kase: G('tiftik-tavuk'), bul: /tiftik|tavuk/i, hippos: 'ekstraTavuk' },
   { key: 'ton', kat: G('kat-ton'), ad: 'Ton Balığı', kase: G('ton-baligi'), bul: /ton/i, hippos: 'ekstraTon' },
+  // Kahvaltıdaki yumurta (KAHVALTI › Kahvaltı Çeşitleri): fiyatı ve tükendi durumu oradan, adetle
+  { key: 'yumurta', kat: null, ad: 'Yumurta', kase: null, bul: /yumurta/i, tabak: true, adetli: true },
 ];
 // Sıcak yemeklerden salataya eklenebilenler: zeytinyağlılar (az porsiyonu olanlar), şinitzel ve köfteler
 const SICAKTAN = /[şs]i?n[ıi]tzel|schn[ıi]tzel|k[öo]fte/i;
 const sicakKase = (ad) => (/[şs]i?n[ıi]tzel|schn/i.test(ad) ? G('sinitzel') : /k[öo]fte/i.test(ad) ? G('kofte') : null);
 // Kasedeki sabit kat sırası (alttan üste); seçim sırası değiştirmez. Menüden gelenler ücretlilerin sonunda, soslar en üstte.
-export const KAT_SIRASI = ['kivircik', 'roka', 'maydanoz', 'lahana', 'havuc', 'misir', 'zeytin', 'kornison', 'jalapeno', 'peynir', 'soya', 'tiftik', 'ton', 'sinitzel'];
+export const KAT_SIRASI = ['kivircik', 'roka', 'maydanoz', 'lahana', 'havuc', 'domates', 'salatalik', 'misir', 'siyah-zeytin', 'yesil-zeytin', 'kornison', 'jalapeno', 'peynir', 'soya', 'tiftik', 'ton', 'yumurta', 'sinitzel'];
 export const katSirasi = (key, ad = '') => {
   const i = KAT_SIRASI.indexOf(key);
   if (i >= 0) return i;
@@ -97,6 +102,11 @@ export function ucretliListe(menu, boy = 'kucuk') {
     })
     : [];
   const ekstralar = UCRETLI.map((x) => {
+    if (x.tabak) {
+      const m = (menu?.tabak?.malzemeler || []).find((t) => x.bul.test(t.ad || ''));
+      const fiyat = m ? Number(m.fiyat) : null;
+      return { ...x, foto: x.kase || m?.foto || null, fiyat, urunId: m?.id ?? null, tabakKey: m?.key || null, tukendi: tukendiMi(m), yakinda: fiyat == null || m?.id == null };
+    }
     if (x.byo) {
       const m = (menu?.byo?.malzemeler || []).find((b) => x.bul.test(b.ad || ''));
       const b = salataBoyu(boy);
@@ -149,7 +159,7 @@ export function salataKalemi(menu, secim, not) {
     if (x.menu) {
       // Hippos az porsiyon ürününü satar (ana ürünün id'si + porsiyon 'az')
       ekler.push({ grupId: 'salata', grup: 'Menüden', id: x.key, ad: x.ad, urunId: Number(String(x.menuKey).replace(/^p:/, '')) || null, ...(x.porsiyon === 'az' ? { porsiyon: 'az' } : {}), menuKey: x.menuKey, fiyat: x.fiyat, adet: adetOf(secim, x.key) });
-    } else ekler.push({ grupId: 'salata', grup: 'Ekstra', id: x.key, ad: x.ad, urunId: x.urunId, ...(x.byoKey ? { byoKey: x.byoKey } : {}), fiyat: x.fiyat, adet: adetOf(secim, x.key) });
+    } else ekler.push({ grupId: 'salata', grup: 'Ekstra', id: x.key, ad: x.ad, urunId: x.urunId, ...(x.byoKey ? { byoKey: x.byoKey } : {}), ...(x.tabakKey ? { tabakKey: x.tabakKey } : {}), fiyat: x.fiyat, adet: adetOf(secim, x.key) });
   });
   if (soslar.length) ekler.push({ grupId: 'salata', grup: 'Sos', id: 'sos-not', ad: soslar.map((x) => x.ad).join(', '), urunId: null, fiyat: 0, adet: 1, not: true });
   soslar.filter((x) => x.ucretli).forEach((x) => ekler.push({ grupId: 'salata', grup: 'Sos', id: x.key, ad: x.ad, urunId: x.urunId, fiyat: x.fiyat, adet: 1 }));
@@ -179,6 +189,10 @@ export function salataTazele(k, menu) {
       if (!u) return null;
       if (e.porsiyon === 'az') return u.azFiyat ? { ...e, fiyat: Number(u.azFiyat) } : null;
       return { ...e, fiyat: Number(u.fiyat) };
+    }
+    if (e.tabakKey) {
+      const m = (menu.tabak?.malzemeler || []).find((x) => x.key === e.tabakKey);
+      return m ? { ...e, fiyat: Number(m.fiyat), urunId: m.id ?? e.urunId } : null;
     }
     if (e.byoKey) {
       const m = (menu.byo?.malzemeler || []).find((x) => x.key === e.byoKey);
