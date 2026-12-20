@@ -922,3 +922,15 @@ button.yap-kart2:active { transform: scale(.985); }
 .salata-govde .salata-kase { pointer-events: auto; }
 /* Kasenin altına hafif gölge */
 .salata-govde .salata-kase-bos { filter: drop-shadow(0 12px 16px rgba(28, 25, 23, .22)) drop-shadow(0 3px 5px rgba(28, 25, 23, .12)); }
+
+/* İştah açıcı dokunuşlar: canlı renk, parçaların altında hafif gölge, yandan yumuşak ışık, sosla parlaklık */
+.salata-katman { filter: saturate(1.2) contrast(1.05); }
+.salata-katman.tam { filter: saturate(1.2) contrast(1.05) drop-shadow(0 2px 2px rgba(40, 28, 10, .28)); }
+.salata-katman.kenar { filter: saturate(1.2) contrast(1.05) drop-shadow(0 2px 4px rgba(0, 0, 0, .25)); }
+.salata-katman.sos { filter: saturate(1.15); }
+.salata-isik { position: absolute; inset: 2%; border-radius: 50%; z-index: 86; pointer-events: none; mix-blend-mode: soft-light;
+  background: radial-gradient(circle at 30% 25%, rgba(255, 248, 225, .55), rgba(255, 248, 225, 0) 55%), radial-gradient(circle at 75% 80%, rgba(40, 25, 5, .35), rgba(40, 25, 5, 0) 55%); }
+.salata-parlak { position: absolute; inset: 6%; border-radius: 50%; z-index: 87; pointer-events: none; mix-blend-mode: screen; animation: parlakGel .6s ease;
+  background: radial-gradient(ellipse 22% 14% at 36% 32%, rgba(255, 255, 255, .28), transparent 70%), radial-gradient(ellipse 16% 10% at 62% 58%, rgba(255, 255, 255, .18), transparent 70%), radial-gradient(ellipse 12% 8% at 44% 70%, rgba(255, 255, 255, .14), transparent 70%); }
+@keyframes parlakGel { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .salata-parlak { animation: none; } }

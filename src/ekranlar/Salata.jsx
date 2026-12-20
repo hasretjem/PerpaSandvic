@@ -252,6 +252,8 @@ function Kase({ katmanlar, soslar }) {
           const [px, py] = yiginSay === 1 ? [0, 0] : CEVRE[c++ % CEVRE.length];
           return <img key={x.key} className={`salata-katman ${x.menu ? 'menu' : ''}`} src={fotoKaynak(x.src)} alt="" style={{ zIndex: z + 1, '--x': `${px}%`, '--y': `${py}%`, '--b': yiginSay > 6 ? '36%' : '42%', '--d': '0deg' }} />;
         })}
+        <div className="salata-isik" />
+        {soslar.length > 0 && <div className="salata-parlak" />}
         {soslar.map((s, i) => <img key={s.key} className="salata-katman sos" src={s.kase} alt="" style={{ '--x': '0%', '--y': `${(i - (soslar.length - 1) / 2) * 6}%`, '--b': '86%', '--d': `${i * 35}deg` }} />)}
       </div>
     </div>
