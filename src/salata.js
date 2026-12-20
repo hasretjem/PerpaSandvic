@@ -105,7 +105,7 @@ export function ucretliListe(menu, boy = 'kucuk') {
     if (x.tabak) {
       const m = (menu?.tabak?.malzemeler || []).find((t) => x.bul.test(t.ad || ''));
       const fiyat = m ? Number(m.fiyat) : null;
-      return { ...x, foto: x.kase || m?.foto || null, fiyat, urunId: m?.id ?? null, tabakKey: m?.key || null, tukendi: tukendiMi(m), yakinda: fiyat == null || m?.id == null };
+      return { ...x, foto: x.kase || m?.foto || null, kenarGorsel: x.kenarGorsel || m?.foto || null, fiyat, urunId: m?.id ?? null, tabakKey: m?.key || null, tukendi: tukendiMi(m), yakinda: fiyat == null || m?.id == null };
     }
     if (x.byo) {
       const m = (menu?.byo?.malzemeler || []).find((b) => x.bul.test(b.ad || ''));
