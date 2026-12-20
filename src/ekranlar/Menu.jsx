@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { TL, adetliMi, eklenebilir, ekmekYokMu, porsiyonAnahtarlari, porsiyonYok, sepettekiAdet, sicakHazirMi, stokKalan, tukendiMi, urunSepetAdedi } from '../mantik';
 import { SITE } from '../ayarlar';
+import { salataTabani } from '../salata';
 import { git, geri } from '../yonlendirme';
 import { FotoAd, Gorsel, Ikon, SepetDugmesi, Sayac, Yukleniyor, adGorseldeMi, fotoYolu } from '../parcalar/parcalar';
 
@@ -98,6 +99,9 @@ export default function Menu({ menu, katKey, sepet, ekle, azalt, sepetAdet, sepe
 
       <main className="menu-icerik" onTouchStart={dokunBasla} onTouchEnd={dokunBitir}>
         {!menu && <Yukleniyor satir={6} />}
+        {kat?.key === 'salata' && salataTabani(menu) && !tukendiMi(salataTabani(menu)) && (
+          <section className="menu-bolum"><SalataYapKarti /></section>
+        )}
         {gruplar.map((g) => (
           <section key={g.key} className="menu-bolum" data-alt={g.key} ref={(el) => { bolumler.current[g.key] = el; }}>
             {/* "Kendi … Yap" adı zaten alt kategori hapında yazıyor; altta bir daha başlık yok */}
@@ -154,6 +158,31 @@ function YapKarti({ tabak, menu }) {
       <span className="yap-kart2-alt">
         <b>{tabak ? 'Kendi tabağını yap' : 'Kendi sandviçini yap'}</b>
         <small>{tabak ? 'Peynirden zeytine, sevdiklerini seç' : 'Ekmeğini seç, malzemelerini ekle'}</small>
+        <span className="yap-kart2-basla">Başla <Ikon ad="sag" boyut={20} renk="#fff" /></span>
+      </span>
+    </button>
+  );
+}
+
+// "Kendi salatanı yap" kartı (Salatalar'ın en üstünde): kasede birkaç malzeme
+function SalataYapKarti() {
+  const katman = (ad, x, y, b) => <img src={`/salata/${ad}.webp`} alt="" className="salata-kart-katman" style={{ left: `${x}%`, top: `${y}%`, width: `${b}%` }} />;
+  return (
+    <button type="button" className="yap-kart2" onClick={() => git('/salata/kucuk')}>
+      <span className="yap-kart2-medya salata-kart-medya">
+        <span className="salata-kart-kase">
+          <img src="/salata/kase.webp" alt="" className="salata-kart-bos" />
+          {katman('kivircik-gobek', 22, 24, 56)}
+          {katman('roka', 30, 30, 46)}
+          {katman('kirmizi-lahana', 46, 22, 34)}
+          {katman('misir', 24, 50, 30)}
+          {katman('ton-baligi', 48, 48, 32)}
+          {katman('sos-hardal', 20, 22, 60)}
+        </span>
+      </span>
+      <span className="yap-kart2-alt">
+        <b>Kendi salatanı yap</b>
+        <small>Kaseni seç, sevdiklerine dokun</small>
         <span className="yap-kart2-basla">Başla <Ikon ad="sag" boyut={20} renk="#fff" /></span>
       </span>
     </button>
