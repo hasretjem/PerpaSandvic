@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { TL, eklenebilir, musaitMi, porsiyonYok, stokKalan, tukendiMi, grupSayisi, kuralYazisi, porsiyonBul, secimHatalari, seciliEkler, urunBirim, urunKalemi } from '../mantik';
+import { TL, adetliMi, eklenebilir, musaitMi, porsiyonYok, stokKalan, tukendiMi, grupSayisi, kuralYazisi, porsiyonBul, secimHatalari, seciliEkler, urunBirim, urunKalemi } from '../mantik';
 import { git, geri } from '../yonlendirme';
 import { FotoAd, FotoBuyuk, Gorsel, Ikon, NotPenceresi, Sayac, adGorseldeMi } from '../parcalar/parcalar';
 
@@ -37,6 +37,7 @@ export default function Urun({ menu, sepet, urunKey, porsiyonBaslangic, sepeteKo
   const enCok = Math.min(20, eklenebilir(sepet, u, porsiyon));
   const porsiyonBitti = porsiyonYok(u, porsiyon) || enCok <= 0;
   const musait = musaitMi(menu, u) && !porsiyonBitti;
+  const adetli = adetliMi(u);
   const kalanAdet = stokKalan(u, porsiyon);
   const ekToplam = seciliEkler(u, secim).reduce((t, e) => t + e.fiyat * e.adet, 0);
   const birim = urunBirim(u, porsiyon) + ekToplam;
@@ -79,6 +80,7 @@ export default function Urun({ menu, sepet, urunKey, porsiyonBaslangic, sepeteKo
         <button type="button" className="urun-foto" onClick={() => setFotoAcik(true)} aria-label="Fotoğrafı büyüt">
           <Gorsel src={u.foto} ad={u.ad} />
           <FotoAd u={u} sayfa />
+          {adetli && <span className="adet-rozet buyuk">1 adet</span>}
           <span className="buyut-ipucu"><Ikon ad="buyut" boyut={16} /> Büyüt</span>
         </button>
         <button type="button" className="yuzen-geri" onClick={geri}><Ikon ad="geri" /> Geri</button>
@@ -89,11 +91,15 @@ export default function Urun({ menu, sepet, urunKey, porsiyonBaslangic, sepeteKo
         )}
       </div>
 
+      {adetli && <p className="adet-gorsel-not">Görsel servis örneğidir, fiyat 1 adet içindir.</p>}
       <div className="urun-bilgi">
         <div className="urun-baslik">
           {adGorseldeMi(u) ? <span /> : <h1>{u.ad}</h1>}
-          <span className="urun-fiyat">{TL(birim)}</span>
+          <span className="urun-fiyat">{TL(birim)}{adetli && <small>/ adet</small>}</span>
         </div>
+        {adetli && (
+          <div className="adet-hesap"><span>{adet} adet × {TL(birim)}</span><b>{TL(birim * adet)}</b></div>
+        )}
         {u.icerik && <p className="urun-icerik">{u.icerik}</p>}
         {u.malzemeler?.length > 0 && (
           <div className="haplar">
@@ -155,10 +161,10 @@ export default function Urun({ menu, sepet, urunKey, porsiyonBaslangic, sepeteKo
         <div className="urun-alt-ust">
           <button type="button" className="ikinci-dugme" onClick={() => setNotAcik(true)}><Ikon ad="not" boyut={20} /> {not ? 'Notu düzenle' : 'Not ekle'}</button>
           {kalanAdet != null && !porsiyonBitti && <span className="son-adet">Son {kalanAdet}</span>}
-          <Sayac adet={adet} buyuk artiPasif={adet >= enCok} onArti={() => setAdet((a) => Math.max(1, Math.min(enCok, a + 1)))} onEksi={() => setAdet((a) => Math.max(1, a - 1))} />
+          <Sayac adet={adet} etiket={adetli ? 'adet' : ''} buyuk artiPasif={adet >= enCok} onArti={() => setAdet((a) => Math.max(1, Math.min(enCok, a + 1)))} onEksi={() => setAdet((a) => Math.max(1, a - 1))} />
         </div>
         <button type="button" className={`ana-dugme ${eklendi ? 'tamam' : ''} ${musait ? '' : 'pasif'}`} onClick={ekle} disabled={eklendi || !musait}>
-          {eklendi ? <><Ikon ad="tik" /> Sepete eklendi</> : !musait ? <>{tukendiMi(u) || porsiyonYok(u, porsiyon) ? 'Tükendi' : porsiyonBitti ? 'Sepetinde kalan adedin hepsi var' : 'Bugünün yemekleri henüz hazır değil'}</> : <>Sepete ekle · {TL(birim * adet)}</>}
+          {eklendi ? <><Ikon ad="tik" /> Sepete eklendi</> : !musait ? <>{tukendiMi(u) || porsiyonYok(u, porsiyon) ? 'Tükendi' : porsiyonBitti ? 'Sepetinde kalan adedin hepsi var' : 'Bugünün yemekleri henüz hazır değil'}</> : <>Sepete ekle · {adetli ? `${adet} adet · ` : ''}{TL(birim * adet)}</>}
         </button>
       </footer>
 

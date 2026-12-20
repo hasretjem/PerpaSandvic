@@ -156,7 +156,7 @@ export default function Sepet({ menu, menuTazele, sepet, setSepet, adetDegis, mu
           return (
             <div key={k.uid} className={`sepet-satir ${sorun ? 'sorunlu' : ''}`}>
               <div className="sepet-satir-yazi">
-                <b>{k.ad}</b>
+                <b>{k.adetli && <em className="adet-on">{k.adet} adet</em>}{k.ad}</b>
                 {alt.map((s) => <small key={s}>{s.trim()}</small>)}
                 {sorun && (
                   <span className="sepet-sorun">

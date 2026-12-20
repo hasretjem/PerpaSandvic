@@ -191,3 +191,19 @@ console.log('Tabak ve telefon testleri geçti ✓');
   assert.equal(M.eklenebilir([], { key: 'p:1', fiyat: 5 }, 'tam'), Infinity, 'stoksuz ürün sınırsız');
 }
 console.log('hızlı stok testleri tamam');
+
+// Adet satılan ürün: sepette ve WhatsApp mesajında "N adet" ve birim fiyat yazar
+{
+  const kofte = { key: 'p:900', ad: 'Ev Köftesi', tip: 'yemek', adet: true, fiyat: 90, azFiyat: null };
+  const tavuk = { key: 'p:901', ad: 'Tas Kebabı', tip: 'yemek', adet: false, fiyat: 305, azFiyat: 200 };
+  assert.equal(M.adetliMi(kofte), true);
+  assert.equal(M.adetliMi(tavuk), false);
+  assert.equal(M.adetliMi({ ...kofte, azFiyat: 60 }), false, 'az porsiyonu olan adet sayılmaz');
+  let a = M.sepeteEkle([], kofte, 'tam', 2);
+  assert.equal(a[0].adetli, true);
+  assert.deepEqual(M.kalemSatirlari(a[0]), ['2 adet Ev Köftesi — 180 ₺', '   90 ₺ / adet']);
+  a = M.sepeteEkle(a, tavuk, 'tam');
+  assert.equal(a[1].adetli, undefined);
+  assert.equal(M.kalemSatirlari(a[1])[0], '1× Tas Kebabı — 305 ₺');
+  console.log('Adet ürün testleri geçti ✓');
+}

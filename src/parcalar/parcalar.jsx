@@ -46,11 +46,11 @@ export function Gorsel({ src: ham, ad, yuvarlak, dekupe, zemin, className = '', 
   );
 }
 
-export function Sayac({ adet, onArti, onEksi, buyuk, artiPasif }) {
+export function Sayac({ adet, onArti, onEksi, buyuk, artiPasif, etiket }) {
   return (
     <div className={`sayac ${buyuk ? 'buyuk' : ''}`}>
       <button type="button" aria-label="Azalt" onClick={onEksi}><Ikon ad="eksi" boyut={20} /></button>
-      <span className="sayac-adet" key={adet}>{adet}</span>
+      <span className={`sayac-adet ${etiket ? 'etiketli' : ''}`} key={adet}>{adet}{etiket ? ` ${etiket}` : ''}</span>
       <button type="button" aria-label="Artır" onClick={onArti} disabled={artiPasif} className={artiPasif ? 'pasif' : ''}><Ikon ad="arti" boyut={20} /></button>
     </div>
   );

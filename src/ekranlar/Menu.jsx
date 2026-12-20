@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { TL, eklenebilir, ekmekYokMu, porsiyonAnahtarlari, porsiyonYok, sepettekiAdet, sicakHazirMi, stokKalan, tukendiMi, urunSepetAdedi } from '../mantik';
+import { TL, adetliMi, eklenebilir, ekmekYokMu, porsiyonAnahtarlari, porsiyonYok, sepettekiAdet, sicakHazirMi, stokKalan, tukendiMi, urunSepetAdedi } from '../mantik';
 import { SITE } from '../ayarlar';
 import { git, geri } from '../yonlendirme';
 import { FotoAd, Gorsel, Ikon, SepetDugmesi, Sayac, Yukleniyor, adGorseldeMi, fotoYolu } from '../parcalar/parcalar';
@@ -291,7 +291,8 @@ function YemekSatiri({ u, sepet, ekle, azalt }) {
   const porsiyonlar = sandvic
     ? [['normal', 'Küçük ekmek'], ['buyuk', 'Büyük ekmek']].filter(([b]) => u.boylar?.[b]).map(([b, ad]) => [b, ad, u.boylar[b].fiyat])
     : u.porsiyonlar?.length ? u.porsiyonlar.map((x) => [x.key, x.ad, x.fiyat])
-    : u.azFiyat ? [['az', 'Az porsiyon', u.azFiyat], ['tam', 'Tam porsiyon', u.fiyat]] : [['tam', u.adet ? 'Adet' : 'Porsiyon', u.fiyat]];
+    : u.azFiyat ? [['az', 'Az porsiyon', u.azFiyat], ['tam', 'Tam porsiyon', u.fiyat]] : [['tam', u.adet ? '1 adet' : 'Porsiyon', u.fiyat]];
+  const adetli = adetliMi(u);
   // Seçenekli ürün (örn. salata ekstraları): ürün sayfası o porsiyon seçili açılır; diğerleri doğrudan eklenir
   const ekleVeyaSor = (p) => (u.secenekler?.length ? git(`/urun/${encodeURIComponent(u.key)}/${p}`) : ekle(u, p));
   const tk = hepsiYok(u);
@@ -299,11 +300,13 @@ function YemekSatiri({ u, sepet, ekle, azalt }) {
     <div className={`yemek-satiri ${tk ? 'tukendi' : ''}`}>
       <button type="button" className="yemek-foto" onClick={() => git(`/urun/${encodeURIComponent(u.key)}`)} aria-label={`${u.ad} ayrıntısı`}>
         <Gorsel src={u.foto} ad={u.ad} />
+        {adetli && <span className="adet-rozet">1 adet</span>}
       </button>
       <div className="yemek-sag">
         <button type="button" className="yemek-isim" onClick={() => git(`/urun/${encodeURIComponent(u.key)}`)}>
           {u.ad}
           {sandvic && (u.kisa || u.malzemeler?.length > 0) && <small className="yemek-kisa">{u.kisa || <MalzemeYazisi u={u} />}</small>}
+          {adetli && <small className="adet-not">Fiyat 1 adet içindir</small>}
         </button>
         {tk ? <div className="tukendi-serit">Tükendi</div> : <div className="porsiyonlar">
           {porsiyonlar.map(([p, ad, fiyat]) => {
@@ -330,7 +333,7 @@ function YemekSatiri({ u, sepet, ekle, azalt }) {
                     <b>{TL(fiyat)}</b>
                   </button>
                 )}
-                {adet > 0 && <small className="porsiyon-alt">{ad} · {TL(fiyat)}{kalan != null ? ` · son ${kalan}` : ''}</small>}
+                {adet > 0 && <small className="porsiyon-alt">{adetli ? `${adet} adet · ${TL(fiyat * adet)}` : `${ad} · ${TL(fiyat)}`}{kalan != null ? ` · son ${kalan}` : ''}</small>}
               </div>
             );
           })}

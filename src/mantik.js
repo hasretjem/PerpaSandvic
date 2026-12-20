@@ -69,6 +69,8 @@ export function urunBirim(urun, porsiyon) {
   if (urun.porsiyonlar?.length) return Number(porsiyonBul(urun, porsiyon)?.fiyat) || 0;
   return porsiyon === 'az' && urun.azFiyat ? Number(urun.azFiyat) : Number(urun.fiyat);
 }
+// Adet satılan ürün (Hippos'ta birimi "adet"): fiyat 1 adet içindir, görseldeki sayı servis örneğidir
+export const adetliMi = (u) => !!u?.adet && u.tip !== 'sandvic' && !u.porsiyonlar?.length && !u.azFiyat;
 const kalemAdi = (urun, porsiyon) => {
   if (urun.tip === 'sandvic') return `${urun.ad} (${BOY_ADI[porsiyon] || porsiyon})`;
   if (urun.porsiyonlar?.length) return `${urun.ad} (${porsiyonBul(urun, porsiyon)?.ad || porsiyon})`;
@@ -84,6 +86,7 @@ export function sepeteEkle(sepet, urun, porsiyon = 'tam', adet = 1, not = '') {
     uid: yeniUid(), tip, key: urun.key, porsiyon,
     ...(tip === 'sandvic' ? { boy: porsiyon, secimler: [], ekstralar: [] } : {}),
     ad: kalemAdi(urun, porsiyon),
+    ...(adetliMi(urun) ? { adetli: true } : {}),
     birim: urunBirim(urun, porsiyon), adet, not: temizNot,
   }];
 }
@@ -172,6 +175,7 @@ export function urunKalemi(urun, porsiyon, secim, adet = 1, not = '') {
   return {
     uid: yeniUid(), tip: 'urun', key: urun.key, porsiyon,
     ad: kalemAdi(urun, porsiyon),
+    ...(adetliMi(urun) ? { adetli: true } : {}),
     ekler,
     birim: Math.round(birim * 100) / 100, adet, not: (not || '').trim(),
   };
@@ -295,7 +299,8 @@ export function siparisGovdesi(sepet, musteri, odeme, not) {
 
 // ---- WhatsApp mesajı ----
 export function kalemSatirlari(k) {
-  const satirlar = [`${k.adet}× ${k.ad} — ${TL(k.birim * k.adet)}`];
+  const satirlar = [k.adetli ? `${k.adet} adet ${k.ad} — ${TL(k.birim * k.adet)}` : `${k.adet}× ${k.ad} — ${TL(k.birim * k.adet)}`];
+  if (k.adetli) satirlar.push(`   ${TL(k.birim)} / adet`);
   if (k.tip === 'sandvic' && ((k.secimler || []).length || (k.ekstralar || []).length)) {
     satirlar.push(`   ${[...(k.secimler || []).map((x) => x.ad), ...(k.ekstralar || []).map((e) => `+${e.ad}${e.adet > 1 ? ` ×${e.adet}` : ''}`)].join(', ')}`);
   }
