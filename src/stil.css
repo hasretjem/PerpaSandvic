@@ -952,3 +952,6 @@ button.yap-kart2:active { transform: scale(.985); }
 .salata-yuvarlak-foto .gorsel.dekupe { padding: 0; object-fit: cover; }
 /* Ücretli kartlar: görsel kartın foto alanını kenardan kenara doldurur, gölge kart kenarında doğal biter */
 .salata-kart-foto .gorsel.dekupe { padding: 0; object-fit: cover; object-position: 50% 30%; }
+/* Adetli ücretliler (yumurta, köfte): içecekler gibi sağ üstte adet, sol üstte − */
+.salata-kart-sayi { top: 10px; right: 10px; min-width: 30px; height: 30px; border-radius: 15px; font-size: 16px; }
+.salata-kart-eksi { top: 10px; left: 10px; width: 40px; height: 40px; }

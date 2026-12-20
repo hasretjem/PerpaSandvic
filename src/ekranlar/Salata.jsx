@@ -43,6 +43,15 @@ export default function Salata({ menu, sepet, boyBaslangic, sepeteKoyKalem, sepe
     })),
   ].sort((a, b) => a.sira - b.sira);
   const adetDegis = (key, fark) => setAdetler((a) => ({ ...a, [key]: Math.max(1, Math.min(5, (a[key] || 1) + fark)) }));
+  // adetli (yumurta, köfte): karta her dokunuş bir adet ekler, sol üstteki − bir adet çıkarır, 1'de kaldırır
+  const adetliEkle = (key) => {
+    if (!ucretli.includes(key)) { setUcretli((l) => [...l, key]); setAdetler((a) => ({ ...a, [key]: 1 })); }
+    else adetDegis(key, 1);
+  };
+  const adetliAzalt = (key) => {
+    if ((adetler[key] || 1) <= 1) { setUcretli((l) => l.filter((x) => x !== key)); setAdetler((a) => ({ ...a, [key]: 1 })); }
+    else adetDegis(key, -1);
+  };
 
   // "Yanına iyi gider": Sade Salata'ya Hippos'ta seçilenler, yoksa içecek ve tatlılar (3'lü 2 satır)
   const iyiler = useMemo(() => {
@@ -152,10 +161,10 @@ export default function Salata({ menu, sepet, boyBaslangic, sepeteKoyKalem, sepe
               const pasif = x.tukendi || x.yakinda;
               return (
                 <div key={x.key} className="salata-kart-sar">
-                <button type="button" className={`salata-kart ${on ? 'secili' : ''} ${pasif ? 'pasif' : ''}`} disabled={pasif} onClick={() => cevir(setUcretli, x.key)} aria-pressed={on}>
+                <button type="button" className={`salata-kart ${on ? 'secili' : ''} ${pasif ? 'pasif' : ''}`} disabled={pasif} onClick={() => (x.adetli ? adetliEkle(x.key) : cevir(setUcretli, x.key))} aria-pressed={on} aria-label={x.adetli ? `${x.ad} ekle` : undefined}>
                   <span className={`salata-kart-foto ${x.menu ? 'menu' : ''}`}>
                     <Gorsel src={x.foto} ad={x.ad} dekupe={String(x.foto || '').startsWith('/salata/')} />
-                    {on && <span className="salata-tik"><Ikon ad="tik" boyut={18} renk="#fff" kalinlik={3} /></span>}
+                    {on && (x.adetli ? <span className="salata-iyi-adet salata-kart-sayi">{adetler[x.key] || 1}</span> : <span className="salata-tik"><Ikon ad="tik" boyut={18} renk="#fff" kalinlik={3} /></span>)}
                   </span>
                   <span className="salata-kart-alt">
                     <b>{x.ad}</b>
@@ -163,11 +172,7 @@ export default function Salata({ menu, sepet, boyBaslangic, sepeteKoyKalem, sepe
                   </span>
                 </button>
                 {on && x.adetli && (
-                  <span className="salata-kart-adet">
-                    <button type="button" onClick={() => adetDegis(x.key, -1)} aria-label={`${x.ad} azalt`}><Ikon ad="eksi" boyut={18} kalinlik={3} /></button>
-                    <b>{adetler[x.key] || 1}</b>
-                    <button type="button" onClick={() => adetDegis(x.key, 1)} aria-label={`${x.ad} artır`}><Ikon ad="arti" boyut={18} kalinlik={3} /></button>
-                  </span>
+                  <button type="button" className="salata-iyi-eksi salata-kart-eksi" onClick={() => adetliAzalt(x.key)} aria-label={`${x.ad} çıkar`}><Ikon ad="eksi" boyut={18} renk="#fff" kalinlik={3} /></button>
                 )}
                 </div>
               );
