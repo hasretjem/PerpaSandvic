@@ -897,3 +897,24 @@ button.yap-kart2:active { transform: scale(.985); }
 .salata-kase-ic { overflow: visible !important; }
 .salata-katman.tam { -webkit-mask-image: none; mask-image: none; transform: scale(1.1); }
 @keyframes katSerpil { from { opacity: 0; transform: scale(1.25); } to { transform: scale(1.1); } }
+
+/* Salata kasesi v4: yazısız, büyük, ortada tek başına. Kaydırınca küçülmez; dönerek yukarı çıkar,
+   yarısı üstte kalır, ürünler kasenin sağından solundan görünmeye devam eder. */
+.salata-govde { --kase: min(74vw, 40dvh, 330px); --p: 0; position: relative; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.salata-govde .salata-kaydir { padding-top: calc(var(--kase) + 18px); scroll-padding-top: calc(var(--kase) / 2 + 12px); }
+.salata-govde .salata-kase-alan { position: absolute; top: 0; left: 0; right: 0; z-index: 30; padding: 6px 0 0; background: none; border: 0; pointer-events: none; display: flex; justify-content: center; }
+.salata-govde .salata-kase { width: var(--kase); transform: translateY(calc(var(--p) * -50%)) rotate(calc(var(--p) * 150deg)); transition: none; will-change: transform; }
+.gizli-yazi { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* Seçilen malzeme kaseye yukarıdan küçük bir sekmeyle düşer */
+.salata-katman.tam { animation: katdus .55s cubic-bezier(.3, .7, .4, 1); }
+@keyframes katdus {
+  0% { opacity: 0; transform: translateY(-38%) scale(1.18); }
+  55% { opacity: 1; transform: translateY(3%) scale(1.08); }
+  78% { transform: translateY(-1.5%) scale(1.1); }
+  100% { transform: translateY(0) scale(1.1); }
+}
+.salata-katman { animation-duration: .55s; }
+@media (prefers-reduced-motion: reduce) {
+  .salata-govde .salata-kase { transform: translateY(calc(var(--p) * -50%)); }
+  .salata-katman, .salata-katman.tam { animation: none; }
+}

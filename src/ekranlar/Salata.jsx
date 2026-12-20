@@ -16,8 +16,16 @@ export default function Salata({ menu, sepet, boyBaslangic, sepeteKoyKalem, sepe
   const [not, setNot] = useState('');
   const [notAcik, setNotAcik] = useState(false);
   const [eklendi, setEklendi] = useState(false);
-  const [kucuk, setKucuk] = useState(false);
   const kaydirRef = useRef(null);
+  const govdeRef = useRef(null);
+  // Aşağı kaydırdıkça kase küçülmeden dönerek yukarı çıkar ve yarısı görünür kalır (--p: 0 → 1)
+  const kaydir = (e) => {
+    const g = govdeRef.current;
+    const kase = g?.querySelector('.salata-kase');
+    if (!g || !kase) return;
+    const p = Math.max(0, Math.min(1, e.currentTarget.scrollTop / (kase.offsetHeight / 2 + 8)));
+    g.style.setProperty('--p', p.toFixed(3));
+  };
 
   const ul = useMemo(() => ucretliListe(menu, boy), [menu, boy]);
   const sl = useMemo(() => sosListe(menu), [menu]);
@@ -28,7 +36,7 @@ export default function Salata({ menu, sepet, boyBaslangic, sepeteKoyKalem, sepe
 
   // Kaseye oturan katmanlar: her malzemenin sabit katı var (alttan üste), seçim sırası değiştirmez
   const katmanlar = [
-    ...UCRETSIZ.filter((m) => ucretsiz.includes(m.key)).map((m) => ({ key: m.key, src: m.kat || m.kase, tam: !!m.kat, sira: katSirasi(m.key) })),
+    ...UCRETSIZ.filter((m) => ucretsiz.includes(m.key)).map((m) => ({ key: m.key, src: m.key === 'roka' && !ucretsiz.includes('kivircik') ? '/salata/kat-roka-taban.webp' : m.kat || m.kase, tam: !!m.kat, sira: katSirasi(m.key) })),
     ...secim.ucretli.map((k) => ul.find((x) => x.key === k)).filter(Boolean).map((x) => ({
       key: x.key, src: x.kat || x.kase || x.foto, tam: !!x.kat, sira: katSirasi(x.key, x.ad),
       menu: !String(x.kase || '').startsWith('/salata/'), kenar: x.adetli, kenarSrc: x.kenarGorsel, adet: adetler[x.key] || 1,
@@ -94,15 +102,13 @@ export default function Salata({ menu, sepet, boyBaslangic, sepeteKoyKalem, sepe
     <div className="yap-sayfa salata-sayfa">
       {ust}
 
-      <div className={`salata-kase-alan ${kucuk ? 'kucuk' : ''}`}>
+      <div className="salata-govde" ref={govdeRef}>
+      <div className="salata-kase-alan">
         <Kase katmanlar={katmanlar} soslar={soslar.map((k) => sl.find((x) => x.key === k)).filter(Boolean)} />
-        <div className="salata-kase-bilgi" aria-live="polite">
-          <b>{boy === 'buyuk' ? 'Büyük kase' : 'Küçük kase'}</b>
-          <span>{ozet.length ? ozet.join(', ') : 'Malzemelere dokun, kasene eklensin'}</span>
-        </div>
+        <div className="gizli-yazi" aria-live="polite">{boy === 'buyuk' ? 'Büyük kase' : 'Küçük kase'}{ozet.length ? `: ${ozet.join(', ')}` : ''}</div>
       </div>
 
-      <div className="salata-kaydir" ref={kaydirRef} onScroll={(e) => setKucuk(e.currentTarget.scrollTop > 24)}>
+      <div className="salata-kaydir" ref={kaydirRef} onScroll={kaydir}>
         <section className="salata-bolum">
           <h2>Kasenin boyu</h2>
           <div className="porsiyon-sec salata-boy">
@@ -203,6 +209,7 @@ export default function Salata({ menu, sepet, boyBaslangic, sepeteKoyKalem, sepe
             </div>
           </section>
         )}
+      </div>
       </div>
 
       <footer className="yap-alt">
