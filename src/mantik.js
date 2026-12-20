@@ -316,7 +316,7 @@ export function whatsappMesaji({ kod, sepet, musteri, odemeAd, not }) {
     '',
     `Toplam: ${TL(sepetToplam(sepet))}`,
     `Ödeme: ${odemeAd}`,
-    `Adres: ${musteri.blok} Blok, ${musteri.kat}. Kat, No ${musteri.daire}`,
+    `Adres: ${musteri.blok}${musteri.kat} ${musteri.daire}`,
     `${musteri.ad} · ${telefonBicim(musteri.telefon)}`,
     ...(not ? [`Not: ${not}`] : []),
     '',

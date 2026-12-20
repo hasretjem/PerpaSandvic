@@ -32,7 +32,7 @@ const g = M.siparisGovdesi(s, mus, 'nakit', '');
 assert.equal(g.musteri.kat, 5);
 assert.equal(g.toplam, M.sepetToplam(s));
 const w = M.whatsappMesaji({ kod: 7, sepet: s, musteri: mus, odemeAd: 'Nakit', not: '' });
-assert.ok(w.startsWith('Merhaba Perpa Sandviç 👋') && w.includes('(No: 7)') && w.includes('A Blok, 5. Kat') && w.endsWith('Teşekkürler 😊'));
+assert.ok(w.startsWith('Merhaba Perpa Sandviç 👋') && w.includes('(No: 7)') && w.includes('Adres: A5 ') && w.endsWith('Teşekkürler 😊'));
 assert.ok(w.includes('Francala, Kaşar ×2, Domates') && w.includes('Not: acısız'));
 assert.ok(M.acikMi(new Date(Date.UTC(2026, 0, 1, 6)), '08:00', '17:00') && !M.acikMi(new Date(Date.UTC(2026, 0, 1, 14, 5)), '08:00', '17:00'));
 // Çalışma saati: İstanbul saatiyle (UTC+3), noktalı yazım, elle kapatma
