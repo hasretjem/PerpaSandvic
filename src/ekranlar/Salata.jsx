@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { TL, musaitMi, eklenebilir, porsiyonYok, tukendiMi } from '../mantik';
+import { TL, musaitMi, eklenebilir, porsiyonYok, stokKullanimi, tukendiMi } from '../mantik';
 import { UCRETSIZ, katSirasi, salataFiyat, salataKalemi, salataTabani, sosListe, ucretliListe } from '../salata';
 import { git, geri } from '../yonlendirme';
 import { Gorsel, Ikon, NotPenceresi } from '../parcalar/parcalar';
@@ -29,7 +29,11 @@ export default function Salata({ menu, sepet, boyBaslangic, sepeteKoyKalem, sepe
 
   const ul = useMemo(() => ucretliListe(menu, boy), [menu, boy]);
   const sl = useMemo(() => sosListe(menu), [menu]);
-  const secim = { boy, ucretsiz, ucretli: ucretli.filter((k) => ul.some((x) => x.key === k && !x.tukendi && !x.yakinda)), soslar, adetler };
+  // Hippos'ta "N adet kaldı" verilen ücretliler: sepetteki diğer salata/tabak/ürünlerde kullanılan düşülür
+  const kalanOf = (x) => (x?.stok == null ? Infinity : Math.max(0, x.stok - stokKullanimi(sepet, { menuKey: x.menuKey, porsiyon: x.porsiyon, tabakKey: x.tabakKey })));
+  const ustSinir = (x) => Math.min(5, kalanOf(x));
+  const adetlerEtkin = Object.fromEntries(Object.entries(adetler).map(([k, v]) => [k, Math.min(v, Math.max(1, ustSinir(ul.find((x) => x.key === k))))]));
+  const secim = { boy, ucretsiz, ucretli: ucretli.filter((k) => ul.some((x) => x.key === k && !x.tukendi && !x.yakinda && kalanOf(x) > 0)), soslar, adetler: adetlerEtkin };
   const fiyat = menu && taban ? salataFiyat(menu, secim) : 0;
 
   const cevir = (set, key) => set((l) => (l.includes(key) ? l.filter((x) => x !== key) : [...l, key]));
@@ -39,18 +43,21 @@ export default function Salata({ menu, sepet, boyBaslangic, sepeteKoyKalem, sepe
     ...UCRETSIZ.filter((m) => ucretsiz.includes(m.key)).map((m) => ({ key: m.key, src: m.key === 'roka' && !ucretsiz.includes('kivircik') ? '/salata/kat-roka-taban.webp' : m.kat || m.kase || byoFoto(menu, m), tam: !!m.kat, sira: katSirasi(m.key) })),
     ...secim.ucretli.map((k) => ul.find((x) => x.key === k)).filter(Boolean).map((x) => ({
       key: x.key, src: x.kat || x.kase || x.foto, tam: !!x.kat, sira: katSirasi(x.key, x.ad),
-      menu: !!x.menu && !String(x.kase || '').startsWith('/salata/'), kenar: x.adetli && !!x.kenarGorsel, kenarSrc: x.kenarGorsel, adet: adetler[x.key] || 1,
+      menu: !!x.menu && !String(x.kase || '').startsWith('/salata/'), kenar: x.adetli && !!x.kenarGorsel, kenarSrc: x.kenarGorsel, adet: adetlerEtkin[x.key] || 1,
     })),
   ].sort((a, b) => a.sira - b.sira);
   const adetDegis = (key, fark) => setAdetler((a) => ({ ...a, [key]: Math.max(1, Math.min(5, (a[key] || 1) + fark)) }));
   // adetli (yumurta, köfte): karta her dokunuş bir adet ekler, sol üstteki − bir adet çıkarır, 1'de kaldırır
   const adetliEkle = (key) => {
+    const sinir = ustSinir(ul.find((x) => x.key === key));
+    if (sinir < 1) return;
     if (!ucretli.includes(key)) { setUcretli((l) => [...l, key]); setAdetler((a) => ({ ...a, [key]: 1 })); }
-    else adetDegis(key, 1);
+    else if ((adetlerEtkin[key] || 1) < sinir) setAdetler((a) => ({ ...a, [key]: (adetlerEtkin[key] || 1) + 1 }));
   };
   const adetliAzalt = (key) => {
-    if ((adetler[key] || 1) <= 1) { setUcretli((l) => l.filter((x) => x !== key)); setAdetler((a) => ({ ...a, [key]: 1 })); }
-    else adetDegis(key, -1);
+    const v = adetlerEtkin[key] || 1;
+    if (v <= 1) { setUcretli((l) => l.filter((x) => x !== key)); setAdetler((a) => ({ ...a, [key]: 1 })); }
+    else setAdetler((a) => ({ ...a, [key]: v - 1 }));
   };
 
   // "Yanına iyi gider": Sade Salata'ya Hippos'ta seçilenler, yoksa içecek ve tatlılar (3'lü 2 satır)
@@ -105,7 +112,7 @@ export default function Salata({ menu, sepet, boyBaslangic, sepeteKoyKalem, sepe
   }
 
   const boyFiyat = (k) => taban.porsiyonlar.find((x) => x.key === k)?.fiyat;
-  const ozet = [...UCRETSIZ.filter((m) => ucretsiz.includes(m.key)).map((m) => m.ad), ...secim.ucretli.map((k) => { const x = ul.find((y) => y.key === k); return x && (x.adetli && (adetler[k] || 1) > 1 ? `${adetler[k]} ${x.ad}` : x.ad); }), ...soslar.map((k) => sl.find((x) => x.key === k)?.ad)].filter(Boolean);
+  const ozet = [...UCRETSIZ.filter((m) => ucretsiz.includes(m.key)).map((m) => m.ad), ...secim.ucretli.map((k) => { const x = ul.find((y) => y.key === k); return x && (x.adetli && (adetlerEtkin[k] || 1) > 1 ? `${adetlerEtkin[k]} ${x.ad}` : x.ad); }), ...soslar.map((k) => sl.find((x) => x.key === k)?.ad)].filter(Boolean);
 
   return (
     <div className="yap-sayfa salata-sayfa">
@@ -158,17 +165,20 @@ export default function Salata({ menu, sepet, boyBaslangic, sepeteKoyKalem, sepe
           <div className="salata-kartlar">
             {ul.map((x) => {
               const on = secim.ucretli.includes(x.key);
-              const pasif = x.tukendi || x.yakinda;
+              const kalan = kalanOf(x);
+              const bitti = x.tukendi || kalan <= 0;
+              const pasif = bitti || x.yakinda;
               return (
                 <div key={x.key} className="salata-kart-sar">
                 <button type="button" className={`salata-kart ${on ? 'secili' : ''} ${pasif ? 'pasif' : ''}`} disabled={pasif} onClick={() => (x.adetli ? adetliEkle(x.key) : cevir(setUcretli, x.key))} aria-pressed={on} aria-label={x.adetli ? `${x.ad} ekle` : undefined}>
                   <span className={`salata-kart-foto ${x.menu ? 'menu' : ''}`}>
                     <Gorsel src={x.foto} ad={x.ad} dekupe={String(x.foto || '').startsWith('/salata/')} />
-                    {on && (x.adetli ? <span className="salata-iyi-adet salata-kart-sayi">{adetler[x.key] || 1}</span> : <span className="salata-tik"><Ikon ad="tik" boyut={18} renk="#fff" kalinlik={3} /></span>)}
+                    {!bitti && Number.isFinite(kalan) && <span className="salata-son-adet">Son {kalan}</span>}
+                    {on && (x.adetli ? <span className="salata-iyi-adet salata-kart-sayi">{adetlerEtkin[x.key] || 1}</span> : <span className="salata-tik"><Ikon ad="tik" boyut={18} renk="#fff" kalinlik={3} /></span>)}
                   </span>
                   <span className="salata-kart-alt">
                     <b>{x.ad}</b>
-                    <span className="salata-kart-fiyat">{x.tukendi ? 'Tükendi' : x.yakinda ? 'Yakında' : on && x.adetli ? <>{adetler[x.key] || 1} adet · +{TL(x.fiyat * (adetler[x.key] || 1))}</> : on ? <><Ikon ad="tik" boyut={16} /> Eklendi</> : <>+{TL(x.fiyat)}{x.adetli ? ' / adet' : ''}</>}</span>
+                    <span className="salata-kart-fiyat">{bitti ? 'Tükendi' : x.yakinda ? 'Yakında' : on && x.adetli ? <>{adetlerEtkin[x.key] || 1} adet · +{TL(x.fiyat * (adetlerEtkin[x.key] || 1))}</> : on ? <><Ikon ad="tik" boyut={16} /> Eklendi</> : <>+{TL(x.fiyat)}{x.adetli ? ' / adet' : ''}</>}</span>
                   </span>
                 </button>
                 {on && x.adetli && (

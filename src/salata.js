@@ -3,7 +3,7 @@
 //   - ücretsiz malzemeler ve soslar mutfak için not satırı,
 //   - ücretli ekstralar Hippos ürünü (urunId) olarak ayrı satır, fiyatı kasadaki üründen,
 //   - menüden eklenen yemek: o yemeğin az porsiyonu (porsiyon: 'az').
-import { TL, porsiyonYok, sicakHazirMi, tukendiMi, yeniUid } from './mantik.js';
+import { TL, porsiyonYok, sicakHazirMi, stokKalan, tukendiMi, yeniUid } from './mantik.js';
 
 const G = (ad) => `/salata/${ad}.webp`;
 const GK = (ad) => `/salata/${ad}.webp?v=2`; // kase katları: tam boyutlu, sürüm değişince yenisi çekilir
@@ -98,7 +98,7 @@ export function ucretliListe(menu, boy = 'kucuk') {
         kat: /[şs]i?n[ıi]tzel|schn/i.test(u.ad) ? GK('kat-sinitzel') : null,
         kenarGorsel: /k[öo]fte/i.test(u.ad) ? GK('kofte-6-dilim') : null,
         fiyat: Number(porsiyon === 'az' ? u.azFiyat : u.fiyat), menuKey: u.key, porsiyon, menu: true,
-        tukendi: tukendiMi(u) || porsiyonYok(u, porsiyon),
+        tukendi: tukendiMi(u) || porsiyonYok(u, porsiyon), stok: stokKalan(u, porsiyon),
         adetli: /k[öo]fte/i.test(u.ad),
       };
     })
@@ -107,7 +107,7 @@ export function ucretliListe(menu, boy = 'kucuk') {
     if (x.tabak) {
       const m = (menu?.tabak?.malzemeler || []).find((t) => x.bul.test(t.ad || ''));
       const fiyat = m ? Number(m.fiyat) : null;
-      return { ...x, foto: x.secim || x.kase || m?.foto || null, kenarGorsel: x.kenarGorsel || m?.foto || null, fiyat, urunId: m?.id ?? null, tabakKey: m?.key || null, tukendi: tukendiMi(m), yakinda: fiyat == null || m?.id == null };
+      return { ...x, foto: x.secim || x.kase || m?.foto || null, kenarGorsel: x.kenarGorsel || m?.foto || null, fiyat, urunId: m?.id ?? null, tabakKey: m?.key || null, stok: stokKalan(m, 'tam'), tukendi: tukendiMi(m) || stokKalan(m, 'tam') === 0, yakinda: fiyat == null || m?.id == null };
     }
     if (x.byo) {
       const m = (menu?.byo?.malzemeler || []).find((b) => x.bul.test(b.ad || ''));

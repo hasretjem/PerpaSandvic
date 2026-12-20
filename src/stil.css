@@ -955,3 +955,5 @@ button.yap-kart2:active { transform: scale(.985); }
 /* Adetli ücretliler (yumurta, köfte): içecekler gibi sağ üstte adet, sol üstte − */
 .salata-kart-sayi { top: 10px; right: 10px; min-width: 30px; height: 30px; border-radius: 15px; font-size: 16px; }
 .salata-kart-eksi { top: 10px; left: 10px; width: 40px; height: 40px; }
+/* Hippos'ta "N adet kaldı" verilen ücretlilerde kalan sayı */
+.salata-son-adet { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); padding: 3px 10px; border-radius: 999px; background: var(--turuncu); color: #fff; font-weight: 800; font-size: 13px; white-space: nowrap; box-shadow: var(--golge); }

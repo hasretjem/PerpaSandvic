@@ -445,11 +445,25 @@ export function porsiyonYok(u, porsiyon = 'tam') {
 }
 // Sepette bu ürün+porsiyondan kaç adet var (seçenekli satırlar dahil)
 export const sepetteKac = (sepet, key, porsiyon = 'tam') => (sepet || []).filter((k) => k.tip === 'urun' && k.key === key && (k.porsiyon || 'tam') === (porsiyon || 'tam')).reduce((t, k) => t + k.adet, 0);
+// Stoklu bir şeyin sepette toplam kaç adet kullanıldığı: menü ürünü (anahtar + porsiyon; tek başına ya da salataya eklenmiş)
+// ya da kahvaltı malzemesi (yumurta: kahvaltı tabağında ya da salatada)
+export function stokKullanimi(sepet, { menuKey, porsiyon = 'tam', tabakKey } = {}) {
+  let t = 0;
+  (sepet || []).forEach((k) => {
+    const ka = Math.max(1, Number(k.adet) || 1);
+    if (menuKey && k.tip === 'urun' && !k.salata && k.key === menuKey && (k.porsiyon || 'tam') === (porsiyon || 'tam')) t += ka;
+    if (tabakKey && k.tip === 'tabak') (k.malzemeler || []).forEach((m) => { if (m.key === tabakKey) t += ka * Math.max(1, Number(m.adet) || 1); });
+    if (k.salata) (k.ekler || []).forEach((e) => {
+      if ((menuKey && e.menuKey === menuKey && (e.porsiyon || 'tam') === (porsiyon || 'tam')) || (tabakKey && e.tabakKey === tabakKey)) t += ka * Math.max(1, Number(e.adet) || 1);
+    });
+  });
+  return t;
+}
 // Sepete en fazla kaç adet daha eklenebilir (stok yoksa sınırsız: Infinity)
 export function eklenebilir(sepet, u, porsiyon = 'tam') {
   if (porsiyonYok(u, porsiyon)) return 0;
   const kalan = stokKalan(u, porsiyon);
-  return kalan == null ? Infinity : Math.max(0, kalan - sepetteKac(sepet, u.key, porsiyon));
+  return kalan == null ? Infinity : Math.max(0, kalan - stokKullanimi(sepet, { menuKey: u.key, porsiyon }));
 }
 export function musaitMi(menu, u) {
   if (!u) return false;
@@ -467,6 +481,9 @@ export function sepetSorunlari(sepet, menu) {
   const salataEkBitti = (e) => (e.menuKey && porsiyonYok(harita.get(e.menuKey), e.porsiyon || 'tam'))
     || (e.tabakKey && tukendiMi(tabakMal.get(e.tabakKey)))
     || (e.byoKey && tukendiMi(menu.byo?.malzemeler?.find((x) => x.key === e.byoKey)));
+  // Salatadaki ekin hızlı stoku (Hippos'ta "N adet kaldı") ve sepetin tamamında bunu aşıp aşmadığı
+  const salataEkStok = (e) => (e.menuKey ? stokKalan(harita.get(e.menuKey), e.porsiyon || 'tam') : e.tabakKey ? stokKalan(tabakMal.get(e.tabakKey), 'tam') : null);
+  const salataEkFazla = (e) => { const s = salataEkStok(e); return s != null && stokKullanimi(sepet, { menuKey: e.menuKey, porsiyon: e.porsiyon || 'tam', tabakKey: e.tabakKey }) > s; };
   const sorunlar = [];
   sepet.forEach((k) => {
     if (menuKalemiMi(k)) {
@@ -478,7 +495,11 @@ export function sepetSorunlari(sepet, menu) {
         const adlar = k.ekler.filter((e) => salataEkBitti(e)).map((e) => e.ad);
         sorunlar.push({ uid: k.uid, ad: k.ad, neden: `${adlar.join(', ')} tükendi` });
       }
-      else if (k.tip === 'urun' && stokKalan(u, k.porsiyon) != null && sepetteKac(sepet, k.key, k.porsiyon) > stokKalan(u, k.porsiyon)) {
+      else if (k.salata && (k.ekler || []).some((e) => salataEkFazla(e))) {
+        const e = k.ekler.find((x) => salataEkFazla(x));
+        sorunlar.push({ uid: k.uid, ad: k.ad, neden: `${e.ad}: en fazla ${salataEkStok(e)} adet kaldı` });
+      }
+      else if (k.tip === 'urun' && !k.salata && stokKalan(u, k.porsiyon) != null && stokKullanimi(sepet, { menuKey: k.key, porsiyon: k.porsiyon }) > stokKalan(u, k.porsiyon)) {
         sorunlar.push({ uid: k.uid, ad: k.ad, neden: `en fazla ${stokKalan(u, k.porsiyon)} adet kaldı` });
       }
       else if (k.tip === 'sandvic' && ekmekEngelli(kalemEkmekKarti(menu, k))) sorunlar.push({ uid: k.uid, ad: k.ad, neden: 'ekmeği tükendi' });
