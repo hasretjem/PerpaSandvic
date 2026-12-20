@@ -1,4 +1,5 @@
 // Ekrandan bağımsız, test edilebilir hesaplar: fiyat, sepet, doğrulama, WhatsApp mesajı.
+import { salataOzet, salataTazele } from './salata.js';
 
 export const TL = (n) => `${(Math.round((Number(n) || 0) * 100) / 100).toLocaleString('tr-TR', { maximumFractionDigits: 2 })} ₺`;
 
@@ -212,6 +213,7 @@ export function sepetiTazele(sepet, menu) {
         const secim = Object.fromEntries(k.malzemeler.map((m) => [m.key, m.adet]));
         return { ...k, birim: byoFiyat(menu.byo, k.boy, k.ekmek.key, secim) || k.birim };
       }
+      if (k.salata) return salataTazele(k, menu);
       const u = harita.get(k.key);
       if (!u) return null;
       if (k.tip === 'sandvic') {
@@ -287,7 +289,7 @@ export function siparisGovdesi(sepet, musteri, odeme, not) {
       ? { tip: 'tabak', ad: k.ad, malzemeler: k.malzemeler, adet: k.adet, birim: k.birim, not: k.not }
       : k.tip === 'byo'
       ? { tip: 'byo', ad: k.ad, boy: k.boy, ekmek: k.ekmek, malzemeler: k.malzemeler, adet: k.adet, birim: k.birim, not: k.not }
-      : { tip: 'urun', key: k.key, ad: k.ad, porsiyon: k.porsiyon, ekler: (k.ekler || []).map(({ grup, id, ad, urunId, adet }) => ({ grup, id, ad, urunId, adet })), adet: k.adet, birim: k.birim, not: k.not })),
+      : { tip: 'urun', key: k.key, ad: k.ad, porsiyon: k.porsiyon, ekler: (k.ekler || []).map(({ grup, id, ad, urunId, adet, porsiyon }) => ({ grup, id, ad, urunId, adet, ...(porsiyon ? { porsiyon } : {}) })), ...(k.salata ? { salata: true } : {}), adet: k.adet, birim: k.birim, not: k.not })),
   };
 }
 
@@ -297,7 +299,8 @@ export function kalemSatirlari(k) {
   if (k.tip === 'sandvic' && ((k.secimler || []).length || (k.ekstralar || []).length)) {
     satirlar.push(`   ${[...(k.secimler || []).map((x) => x.ad), ...(k.ekstralar || []).map((e) => `+${e.ad}${e.adet > 1 ? ` ×${e.adet}` : ''}`)].join(', ')}`);
   }
-  if (k.tip === 'urun' && (k.ekler || []).length) {
+  if (k.salata) satirlar.push(`   ${salataOzet(k)}`);
+  else if (k.tip === 'urun' && (k.ekler || []).length) {
     satirlar.push(`   ${k.ekler.map((e) => `${e.fiyat > 0 ? '+' : ''}${e.ad}${e.adet > 1 ? ` ×${e.adet}` : ''}`).join(', ')}`);
   }
   if (k.tip === 'byo' || k.tip === 'tabak') {
@@ -462,6 +465,10 @@ export function sepetSorunlari(sepet, menu) {
       if (!u) sorunlar.push({ uid: k.uid, ad: k.ad, neden: 'menüde yok' });
       else if (tukendiMi(u)) sorunlar.push({ uid: k.uid, ad: k.ad, neden: 'tükendi' });
       else if (k.tip === 'urun' && porsiyonYok(u, k.porsiyon)) sorunlar.push({ uid: k.uid, ad: k.ad, neden: 'tükendi' });
+      else if (k.salata && (k.ekler || []).some((e) => e.menuKey && porsiyonYok(harita.get(e.menuKey), 'az'))) {
+        const adlar = k.ekler.filter((e) => e.menuKey && porsiyonYok(harita.get(e.menuKey), 'az')).map((e) => e.ad);
+        sorunlar.push({ uid: k.uid, ad: k.ad, neden: `${adlar.join(', ')} tükendi` });
+      }
       else if (k.tip === 'urun' && stokKalan(u, k.porsiyon) != null && sepetteKac(sepet, k.key, k.porsiyon) > stokKalan(u, k.porsiyon)) {
         sorunlar.push({ uid: k.uid, ad: k.ad, neden: `en fazla ${stokKalan(u, k.porsiyon)} adet kaldı` });
       }

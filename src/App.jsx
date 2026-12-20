@@ -10,6 +10,7 @@ import Urun from './ekranlar/Urun';
 import UrunSandvic from './ekranlar/UrunSandvic';
 import Yap from './ekranlar/Yap';
 import Tabak from './ekranlar/Tabak';
+import Salata from './ekranlar/Salata';
 import Sepet from './ekranlar/Sepet';
 import Tamam from './ekranlar/Tamam';
 import Gecmis from './ekranlar/Gecmis';
@@ -107,6 +108,9 @@ export default function App() {
       break;
     case 'tabak':
       ekran = <Tabak {...ortak} sepeteKoyByo={sepeteKoyByo} />;
+      break;
+    case 'salata':
+      ekran = <Salata {...ortak} boyBaslangic={rota.boy} sepeteKoyKalem={sepeteKoyByo} sepeteKoy={ekle} />;
       break;
     case 'sepet':
       ekran = <Sepet menu={menu} menuTazele={menuTazele} sepet={sepet} setSepet={setSepet} adetDegis={adetDegis} musteri={musteri} setMusteri={setMusteri} siparisBitti={siparisBitti} />;
