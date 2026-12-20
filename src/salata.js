@@ -17,10 +17,10 @@ export const HIPPOS = {
 
 // Ücretsiz malzemeler (yuvarlak, dokununca eklenir)
 export const UCRETSIZ = [
-  { key: 'kivircik', ad: 'Kıvırcık-göbek', kase: G('kivircik-gobek'), yesillik: true, bul: /k[ıi]v[ıi]rc[ıi]k|g[öo]bek/i },
-  { key: 'roka', ad: 'Roka', kase: G('roka'), yesillik: true, bul: /roka/i },
-  { key: 'maydanoz', ad: 'Maydanoz', kase: G('maydanoz'), yesillik: true, bul: /maydanoz/i },
-  { key: 'misir', ad: 'Mısır', kase: G('misir'), bul: /m[ıi]s[ıi]r/i },
+  { key: 'kivircik', kat: G('kat-kivircik'), ad: 'Kıvırcık-göbek', kase: G('kivircik-gobek'), yesillik: true, bul: /k[ıi]v[ıi]rc[ıi]k|g[öo]bek/i },
+  { key: 'roka', kat: G('kat-roka'), ad: 'Roka', kase: G('roka'), yesillik: true, bul: /roka/i },
+  { key: 'maydanoz', kat: G('kat-maydanoz'), ad: 'Maydanoz', kase: G('maydanoz'), yesillik: true, bul: /maydanoz/i },
+  { key: 'misir', kat: G('kat-misir'), ad: 'Mısır', kase: G('misir'), bul: /m[ıi]s[ıi]r/i },
   { key: 'havuc', ad: 'Havuç', kase: G('havuc'), bul: /havu[çc]/i },
   { key: 'lahana', ad: 'Kırmızı lahana', kase: G('kirmizi-lahana'), bul: /lahana/i },
   { key: 'zeytin', ad: 'Kesik zeytin', kase: G('kesik-zeytin'), bul: /zeytin/i },
@@ -40,6 +40,16 @@ export const UCRETLI = [
 // Sıcak yemeklerden salataya eklenebilenler: zeytinyağlılar (az porsiyonu olanlar), şinitzel ve köfteler
 const SICAKTAN = /[şs]i?n[ıi]tzel|schn[ıi]tzel|k[öo]fte/i;
 const sicakKase = (ad) => (/[şs]i?n[ıi]tzel|schn/i.test(ad) ? G('sinitzel') : /k[öo]fte/i.test(ad) ? G('kofte') : null);
+// Kasedeki sabit kat sırası (alttan üste); seçim sırası değiştirmez. Menüden gelenler ücretlilerin sonunda, soslar en üstte.
+export const KAT_SIRASI = ['kivircik', 'roka', 'maydanoz', 'lahana', 'havuc', 'misir', 'zeytin', 'kornison', 'jalapeno', 'peynir', 'soya', 'tiftik', 'ton', 'sinitzel'];
+export const katSirasi = (key, ad = '') => {
+  const i = KAT_SIRASI.indexOf(key);
+  if (i >= 0) return i;
+  if (/[şs]i?n[ıi]tzel|schn/i.test(ad)) return KAT_SIRASI.indexOf('sinitzel');
+  return KAT_SIRASI.length; // menüden gelen diğer yemekler
+};
+export const adetliMi = (x) => !!x?.menu && /k[öo]fte/i.test(x.ad || '');
+const adetOf = (secim, k) => Math.max(1, Number(secim.adetler?.[k]) || 1);
 const salataBoyu = (boy) => (boy === 'buyuk' ? 'buyuk' : 'normal');
 
 // Soslar (küçük yuvarlak). renk: görseli gelene kadar dairenin rengi
@@ -78,6 +88,7 @@ export function ucretliListe(menu, boy = 'kucuk') {
         key: `m:${u.key}`, ad: u.ad, foto: u.foto || sicakKase(u.ad), kase: sicakKase(u.ad) || u.foto,
         fiyat: Number(porsiyon === 'az' ? u.azFiyat : u.fiyat), menuKey: u.key, porsiyon, menu: true,
         tukendi: tukendiMi(u) || porsiyonYok(u, porsiyon),
+        adetli: /k[öo]fte/i.test(u.ad),
       };
     })
     : [];
@@ -113,7 +124,7 @@ export function salataFiyat(menu, secim) {
   const p = taban?.porsiyonlar.find((x) => x.key === secim.boy);
   let t = Number(p?.fiyat) || 0;
   const ul = ucretliListe(menu, secim.boy);
-  (secim.ucretli || []).forEach((k) => { t += Number(ul.find((x) => x.key === k)?.fiyat) || 0; });
+  (secim.ucretli || []).forEach((k) => { t += (Number(ul.find((x) => x.key === k)?.fiyat) || 0) * adetOf(secim, k); });
   const sl = sosListe(menu);
   (secim.soslar || []).forEach((k) => { t += Number(sl.find((x) => x.key === k)?.fiyat) || 0; });
   return Math.round(t * 100) / 100;
@@ -129,12 +140,12 @@ export function salataKalemi(menu, secim, not) {
   const soslar = (secim.soslar || []).map((k) => sl.find((x) => x.key === k)).filter(Boolean);
   const ekler = [];
   if (malz.length) ekler.push({ grupId: 'salata', grup: 'Malzemeler', id: 'malzeme', ad: malz.join(', '), urunId: null, fiyat: 0, adet: 1 });
-  if (ucretli.length) ekler.push({ grupId: 'salata', grup: 'Ekstra', id: 'ekstra-not', ad: ucretli.map((x) => x.ad).join(', '), urunId: null, fiyat: 0, adet: 1, not: true });
+  if (ucretli.length) ekler.push({ grupId: 'salata', grup: 'Ekstra', id: 'ekstra-not', ad: ucretli.map((x) => (adetOf(secim, x.key) > 1 ? `${x.ad} ×${adetOf(secim, x.key)}` : x.ad)).join(', '), urunId: null, fiyat: 0, adet: 1, not: true });
   ucretli.forEach((x) => {
     if (x.menu) {
       // Hippos az porsiyon ürününü satar (ana ürünün id'si + porsiyon 'az')
-      ekler.push({ grupId: 'salata', grup: 'Menüden', id: x.key, ad: x.ad, urunId: Number(String(x.menuKey).replace(/^p:/, '')) || null, ...(x.porsiyon === 'az' ? { porsiyon: 'az' } : {}), menuKey: x.menuKey, fiyat: x.fiyat, adet: 1 });
-    } else ekler.push({ grupId: 'salata', grup: 'Ekstra', id: x.key, ad: x.ad, urunId: x.urunId, ...(x.byoKey ? { byoKey: x.byoKey } : {}), fiyat: x.fiyat, adet: 1 });
+      ekler.push({ grupId: 'salata', grup: 'Menüden', id: x.key, ad: x.ad, urunId: Number(String(x.menuKey).replace(/^p:/, '')) || null, ...(x.porsiyon === 'az' ? { porsiyon: 'az' } : {}), menuKey: x.menuKey, fiyat: x.fiyat, adet: adetOf(secim, x.key) });
+    } else ekler.push({ grupId: 'salata', grup: 'Ekstra', id: x.key, ad: x.ad, urunId: x.urunId, ...(x.byoKey ? { byoKey: x.byoKey } : {}), fiyat: x.fiyat, adet: adetOf(secim, x.key) });
   });
   if (soslar.length) ekler.push({ grupId: 'salata', grup: 'Sos', id: 'sos-not', ad: soslar.map((x) => x.ad).join(', '), urunId: null, fiyat: 0, adet: 1, not: true });
   soslar.filter((x) => x.ucretli).forEach((x) => ekler.push({ grupId: 'salata', grup: 'Sos', id: x.key, ad: x.ad, urunId: x.urunId, fiyat: x.fiyat, adet: 1 }));

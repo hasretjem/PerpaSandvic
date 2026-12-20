@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { TL, musaitMi, eklenebilir, porsiyonYok, tukendiMi } from '../mantik';
-import { UCRETSIZ, salataFiyat, salataKalemi, salataTabani, sosListe, ucretliListe } from '../salata';
+import { UCRETSIZ, katSirasi, salataFiyat, salataKalemi, salataTabani, sosListe, ucretliListe } from '../salata';
 import { git, geri } from '../yonlendirme';
 import { Gorsel, Ikon, NotPenceresi } from '../parcalar/parcalar';
 
@@ -12,6 +12,7 @@ export default function Salata({ menu, sepet, boyBaslangic, sepeteKoyKalem, sepe
   const [ucretsiz, setUcretsiz] = useState([]);
   const [ucretli, setUcretli] = useState([]);
   const [soslar, setSoslar] = useState([]);
+  const [adetler, setAdetler] = useState({});
   const [not, setNot] = useState('');
   const [notAcik, setNotAcik] = useState(false);
   const [eklendi, setEklendi] = useState(false);
@@ -20,16 +21,20 @@ export default function Salata({ menu, sepet, boyBaslangic, sepeteKoyKalem, sepe
 
   const ul = useMemo(() => ucretliListe(menu, boy), [menu, boy]);
   const sl = useMemo(() => sosListe(menu), [menu]);
-  const secim = { boy, ucretsiz, ucretli: ucretli.filter((k) => ul.some((x) => x.key === k && !x.tukendi && !x.yakinda)), soslar };
+  const secim = { boy, ucretsiz, ucretli: ucretli.filter((k) => ul.some((x) => x.key === k && !x.tukendi && !x.yakinda)), soslar, adetler };
   const fiyat = menu && taban ? salataFiyat(menu, secim) : 0;
 
   const cevir = (set, key) => set((l) => (l.includes(key) ? l.filter((x) => x !== key) : [...l, key]));
 
-  // Kaseye oturan katmanlar: önce yeşillikler (ortada), sonra diğerleri çevrede
+  // Kaseye oturan katmanlar: her malzemenin sabit katı var (alttan üste), seçim sırası değiştirmez
   const katmanlar = [
-    ...UCRETSIZ.filter((m) => ucretsiz.includes(m.key)).map((m) => ({ key: m.key, src: m.kase, yesillik: m.yesillik })),
-    ...secim.ucretli.map((k) => ul.find((x) => x.key === k)).filter(Boolean).map((x) => ({ key: x.key, src: x.kase || x.foto, menu: !String(x.kase || '').startsWith('/salata/') })),
-  ];
+    ...UCRETSIZ.filter((m) => ucretsiz.includes(m.key)).map((m) => ({ key: m.key, src: m.kat || m.kase, tam: !!m.kat, sira: katSirasi(m.key) })),
+    ...secim.ucretli.map((k) => ul.find((x) => x.key === k)).filter(Boolean).map((x) => ({
+      key: x.key, src: x.kat || x.kase || x.foto, tam: !!x.kat, sira: katSirasi(x.key, x.ad),
+      menu: !String(x.kase || '').startsWith('/salata/'), kenar: x.adetli, adet: adetler[x.key] || 1,
+    })),
+  ].sort((a, b) => a.sira - b.sira);
+  const adetDegis = (key, fark) => setAdetler((a) => ({ ...a, [key]: Math.max(1, Math.min(5, (a[key] || 1) + fark)) }));
 
   // "Yanına iyi gider": Sade Salata'ya Hippos'ta seçilenler, yoksa içecek ve tatlılar (3'lü 2 satır)
   const iyiler = useMemo(() => {
@@ -50,7 +55,7 @@ export default function Salata({ menu, sepet, boyBaslangic, sepeteKoyKalem, sepe
     setEklendi(true);
     setTimeout(() => {
       setEklendi(false);
-      setUcretsiz([]); setUcretli([]); setSoslar([]); setNot('');
+      setUcretsiz([]); setUcretli([]); setSoslar([]); setAdetler({}); setNot('');
       kaydirRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
     }, 1300);
   }
@@ -83,7 +88,7 @@ export default function Salata({ menu, sepet, boyBaslangic, sepeteKoyKalem, sepe
   }
 
   const boyFiyat = (k) => taban.porsiyonlar.find((x) => x.key === k)?.fiyat;
-  const ozet = [...UCRETSIZ.filter((m) => ucretsiz.includes(m.key)).map((m) => m.ad), ...secim.ucretli.map((k) => ul.find((x) => x.key === k)?.ad), ...soslar.map((k) => sl.find((x) => x.key === k)?.ad)].filter(Boolean);
+  const ozet = [...UCRETSIZ.filter((m) => ucretsiz.includes(m.key)).map((m) => m.ad), ...secim.ucretli.map((k) => { const x = ul.find((y) => y.key === k); return x && (x.adetli && (adetler[k] || 1) > 1 ? `${adetler[k]} ${x.ad}` : x.ad); }), ...soslar.map((k) => sl.find((x) => x.key === k)?.ad)].filter(Boolean);
 
   return (
     <div className="yap-sayfa salata-sayfa">
@@ -140,16 +145,25 @@ export default function Salata({ menu, sepet, boyBaslangic, sepeteKoyKalem, sepe
               const on = secim.ucretli.includes(x.key);
               const pasif = x.tukendi || x.yakinda;
               return (
-                <button type="button" key={x.key} className={`salata-kart ${on ? 'secili' : ''} ${pasif ? 'pasif' : ''}`} disabled={pasif} onClick={() => cevir(setUcretli, x.key)} aria-pressed={on}>
+                <div key={x.key} className="salata-kart-sar">
+                <button type="button" className={`salata-kart ${on ? 'secili' : ''} ${pasif ? 'pasif' : ''}`} disabled={pasif} onClick={() => cevir(setUcretli, x.key)} aria-pressed={on}>
                   <span className={`salata-kart-foto ${x.menu ? 'menu' : ''}`}>
                     <Gorsel src={x.foto} ad={x.ad} dekupe={String(x.foto || '').startsWith('/salata/')} />
                     {on && <span className="salata-tik"><Ikon ad="tik" boyut={18} renk="#fff" kalinlik={3} /></span>}
                   </span>
                   <span className="salata-kart-alt">
                     <b>{x.ad}</b>
-                    <span className="salata-kart-fiyat">{x.tukendi ? 'Tükendi' : x.yakinda ? 'Yakında' : on ? <><Ikon ad="tik" boyut={16} /> Eklendi</> : <>+{TL(x.fiyat)}</>}</span>
+                    <span className="salata-kart-fiyat">{x.tukendi ? 'Tükendi' : x.yakinda ? 'Yakında' : on && x.adetli ? <>{adetler[x.key] || 1} adet · +{TL(x.fiyat * (adetler[x.key] || 1))}</> : on ? <><Ikon ad="tik" boyut={16} /> Eklendi</> : <>+{TL(x.fiyat)}{x.adetli ? ' / adet' : ''}</>}</span>
                   </span>
                 </button>
+                {on && x.adetli && (
+                  <span className="salata-kart-adet">
+                    <button type="button" onClick={() => adetDegis(x.key, -1)} aria-label={`${x.ad} azalt`}><Ikon ad="eksi" boyut={18} kalinlik={3} /></button>
+                    <b>{adetler[x.key] || 1}</b>
+                    <button type="button" onClick={() => adetDegis(x.key, 1)} aria-label={`${x.ad} artır`}><Ikon ad="arti" boyut={18} kalinlik={3} /></button>
+                  </span>
+                )}
+                </div>
               );
             })}
           </div>
@@ -208,21 +222,28 @@ function byoFoto(menu, m) {
   return x?.foto || null;
 }
 
-// Kase: boş kase üstüne seçilen malzemeler katman katman oturur
+// Kase: boş kase üstüne seçilenler sabit sırayla kat kat biner. Kat görseli olan malzeme kasenin tamamına serilir;
+// henüz kat görseli olmayan eski yığın görselle çevreye oturur; köfte (adetli) kenara, her adet ayrı.
 const CEVRE = [[0, -24], [21, -12], [21, 12], [0, 24], [-21, 12], [-21, -12], [12, -21], [-12, 21], [24, 0], [-24, 0], [-12, -21], [12, 21]];
+const KENAR = [[30, 22], [-30, 22], [30, -22], [-30, -22], [0, 34]];
 function Kase({ katmanlar, soslar }) {
-  const yesil = katmanlar.filter((k) => k.yesillik);
-  const diger = katmanlar.filter((k) => !k.yesillik);
+  let c = 0;
+  let k = 0;
+  const yiginSay = katmanlar.filter((x) => !x.tam && !x.kenar).length;
   return (
     <div className="salata-kase" aria-hidden="true">
       <img className="salata-kase-bos" src="/salata/kase.webp" alt="" />
       <div className="salata-kase-ic">
-        {yesil.map((k, i) => (
-          <img key={k.key} className="salata-katman yesil" src={k.src} alt="" style={{ '--x': `${(i - (yesil.length - 1) / 2) * 9}%`, '--y': `${i % 2 ? 5 : -3}%`, '--b': '74%', '--d': `${i * 25 - 20}deg` }} />
-        ))}
-        {diger.map((k, i) => {
-          const [x, y] = diger.length === 1 && !yesil.length ? [0, 0] : CEVRE[i % CEVRE.length];
-          return <img key={k.key} className={`salata-katman ${k.menu ? 'menu' : ''}`} src={fotoKaynak(k.src)} alt="" style={{ '--x': `${x}%`, '--y': `${y}%`, '--b': diger.length > 6 ? '36%' : '42%', '--d': `${(i * 47) % 360}deg` }} />;
+        {katmanlar.map((x, z) => {
+          if (x.tam) return <img key={x.key} className="salata-katman tam" src={x.src} alt="" style={{ zIndex: z + 1 }} />;
+          if (x.kenar) {
+            return Array.from({ length: x.adet }).map((_, i) => {
+              const [kx, ky] = KENAR[k++ % KENAR.length];
+              return <img key={`${x.key}-${i}`} className="salata-katman kenar" src={fotoKaynak(x.src)} alt="" style={{ zIndex: 50 + z, '--x': `${kx}%`, '--y': `${ky}%`, '--b': '30%', '--d': '0deg' }} />;
+            });
+          }
+          const [px, py] = yiginSay === 1 ? [0, 0] : CEVRE[c++ % CEVRE.length];
+          return <img key={x.key} className={`salata-katman ${x.menu ? 'menu' : ''}`} src={fotoKaynak(x.src)} alt="" style={{ zIndex: z + 1, '--x': `${px}%`, '--y': `${py}%`, '--b': yiginSay > 6 ? '36%' : '42%', '--d': '0deg' }} />;
         })}
         {soslar.map((s, i) => <img key={s.key} className="salata-katman sos" src={s.kase} alt="" style={{ '--x': '0%', '--y': `${(i - (soslar.length - 1) / 2) * 6}%`, '--b': '86%', '--d': `${i * 35}deg` }} />)}
       </div>
