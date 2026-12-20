@@ -6,7 +6,7 @@
 import { TL, porsiyonYok, sicakHazirMi, stokKalan, tukendiMi, yeniUid } from './mantik.js';
 
 const G = (ad) => `/salata/${ad}.webp`;
-const GK = (ad) => `/salata/${ad}.webp?v=5`; // kase katları: tam boyutlu, sürüm değişince yenisi çekilir
+const GK = (ad) => `/salata/${ad}.webp?v=6`; // kase katları: tam boyutlu, sürüm değişince yenisi çekilir
 const GS = (ad) => `/salata/${ad}.webp?v=9`; // seçim görselleri: sürüm değişince telefonlar yenisini çeker
 // Ekranda her kelime büyük harfle başlasın (menüden gelen yemek adları da)
 const baslik = (ad) => String(ad || '').toLocaleLowerCase('tr-TR').replace(/(^|[\s\-(/])(\S)/g, (_, a, h) => a + h.toLocaleUpperCase('tr-TR'));
