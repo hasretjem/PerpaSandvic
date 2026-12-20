@@ -6,6 +6,7 @@
 import { TL, porsiyonYok, sicakHazirMi, tukendiMi, yeniUid } from './mantik.js';
 
 const G = (ad) => `/salata/${ad}.webp`;
+const GS = (ad) => `/salata/${ad}.webp?v=3`; // seçim görselleri: sürüm değişince telefonlar yenisini çeker
 // Ekranda her kelime büyük harfle başlasın (menüden gelen yemek adları da)
 const baslik = (ad) => String(ad || '').toLocaleLowerCase('tr-TR').replace(/(^|[\s\-(/])(\S)/g, (_, a, h) => a + h.toLocaleUpperCase('tr-TR'));
 
@@ -22,27 +23,27 @@ export const UCRETSIZ = [
   { key: 'kivircik', kat: G('kat-kivircik'), ad: 'Kıvırcık-Göbek', kase: G('kivircik-gobek'), yesillik: true, bul: /k[ıi]v[ıi]rc[ıi]k|g[öo]bek/i },
   { key: 'roka', kat: G('kat-roka'), ad: 'Roka', kase: G('roka'), yesillik: true, bul: /roka/i },
   { key: 'maydanoz', kat: G('kat-maydanoz'), ad: 'Maydanoz', kase: G('maydanoz'), yesillik: true, bul: /maydanoz/i },
-  { key: 'misir', secim: G('secim-misir'), kat: G('kat-misir'), ad: 'Mısır', kase: G('misir'), bul: /m[ıi]s[ıi]r/i },
+  { key: 'misir', secim: GS('secim-misir'), kat: G('kat-misir'), ad: 'Mısır', kase: G('misir'), bul: /m[ıi]s[ıi]r/i },
   { key: 'havuc', kat: G('kat-havuc'), ad: 'Havuç', kase: G('havuc'), bul: /havu[çc]/i },
-  { key: 'lahana', secim: G('secim-lahana'), kat: G('kat-lahana'), ad: 'Kırmızı Lahana', kase: G('kirmizi-lahana'), bul: /lahana/i },
-  { key: 'domates', secim: G('secim-domates'), kat: G('kat-domates'), ad: 'Domates', kase: null, bul: /domates/i },
-  { key: 'salatalik', secim: G('secim-salatalik'), kat: G('kat-salatalik'), ad: 'Salatalık', kase: null, bul: /salatal[ıi]k/i },
-  { key: 'siyah-zeytin', secim: G('secim-siyah-zeytin'), kat: G('kat-siyah-zeytin'), ad: 'Kesik Siyah Zeytin', kase: G('kesik-siyah-zeytin'), bul: /siyah zeytin/i },
-  { key: 'yesil-zeytin', secim: G('secim-yesil-zeytin'), kat: G('kat-yesil-zeytin'), ad: 'Kesik Yeşil Zeytin', kase: G('kesik-yesil-zeytin'), bul: /ye[şs]il zeytin/i },
-  { key: 'kornison', secim: G('secim-kornison'), kat: G('kat-kornison'), ad: 'Kornişon Turşu', kase: G('kornison-tursu'), bul: /korni[şs]on/i },
-  { key: 'jalapeno', secim: G('secim-jalapeno'), kat: G('kat-jalapeno'), ad: 'Jalapeno Turşu', kase: G('jalapeno-tursu'), bul: /jalap/i },
+  { key: 'lahana', secim: GS('secim-lahana'), kat: G('kat-lahana'), ad: 'Kırmızı Lahana', kase: G('kirmizi-lahana'), bul: /lahana/i },
+  { key: 'domates', secim: GS('secim-domates'), kat: G('kat-domates'), ad: 'Domates', kase: null, bul: /domates/i },
+  { key: 'salatalik', secim: GS('secim-salatalik'), kat: G('kat-salatalik'), ad: 'Salatalık', kase: null, bul: /salatal[ıi]k/i },
+  { key: 'siyah-zeytin', secim: GS('secim-siyah-zeytin'), kat: G('kat-siyah-zeytin'), ad: 'Kesik Siyah Zeytin', kase: G('kesik-siyah-zeytin'), bul: /siyah zeytin/i },
+  { key: 'yesil-zeytin', secim: GS('secim-yesil-zeytin'), kat: G('kat-yesil-zeytin'), ad: 'Kesik Yeşil Zeytin', kase: G('kesik-yesil-zeytin'), bul: /ye[şs]il zeytin/i },
+  { key: 'kornison', secim: GS('secim-kornison'), kat: G('kat-kornison'), ad: 'Kornişon Turşu', kase: G('kornison-tursu'), bul: /korni[şs]on/i },
+  { key: 'jalapeno', secim: GS('secim-jalapeno'), kat: G('kat-jalapeno'), ad: 'Jalapeno Turşu', kase: G('jalapeno-tursu'), bul: /jalap/i },
 ];
 
 // Ücretli ekstralar (büyük kartlar). hippos: hangi kasa ürünüyle satılır; byo: Kendi Sandviçini Yap'taki aynı
 // malzemeye bağlı (küçük kase → küçük sandviçteki, büyük kase → büyük sandviçteki ürün ve fiyat).
 // Şinitzel ve köfte burada değil: sıcak yemeklerde menüdeyken oradan gelir (menudenUygun).
 export const UCRETLI = [
-  { key: 'peynir', secim: G('secim-peynir'), kat: G('kat-peynir'), ad: 'Beyaz Peynir', kase: G('beyaz-peynir'), bul: /beyaz peynir/i, byo: true },
-  { key: 'soya', secim: G('secim-soya-tavuk'), kat: G('kat-soya-tavuk'), ad: 'Soya Soslu Tavuk', kase: G('soya-soslu-tavuk'), bul: /soya/i, hippos: 'ekstraTavuk' },
-  { key: 'tiftik', secim: G('secim-tiftik'), kat: G('kat-tiftik'), ad: 'Tiftik Tavuk', kase: G('tiftik-tavuk'), bul: /tiftik|tavuk/i, hippos: 'ekstraTavuk' },
-  { key: 'ton', secim: G('secim-ton'), kat: G('kat-ton'), ad: 'Ton Balığı', kase: G('ton-baligi'), bul: /ton/i, hippos: 'ekstraTon' },
+  { key: 'peynir', secim: GS('secim-peynir'), kat: G('kat-peynir'), ad: 'Beyaz Peynir', kase: G('beyaz-peynir'), bul: /beyaz peynir/i, byo: true },
+  { key: 'soya', secim: GS('secim-soya-tavuk'), kat: G('kat-soya-tavuk'), ad: 'Soya Soslu Tavuk', kase: G('soya-soslu-tavuk'), bul: /soya/i, hippos: 'ekstraTavuk' },
+  { key: 'tiftik', secim: GS('secim-tiftik'), kat: G('kat-tiftik'), ad: 'Tiftik Tavuk', kase: G('tiftik-tavuk'), bul: /tiftik|tavuk/i, hippos: 'ekstraTavuk' },
+  { key: 'ton', secim: GS('secim-ton'), kat: G('kat-ton'), ad: 'Ton Balığı', kase: G('ton-baligi'), bul: /ton/i, hippos: 'ekstraTon' },
   // Kahvaltıdaki yumurta (KAHVALTI › Kahvaltı Çeşitleri): fiyatı ve tükendi durumu oradan, adetle
-  { key: 'yumurta', secim: G('secim-yumurta'), kenarGorsel: G('yumurta-4-dilim'), kat: null, ad: 'Yumurta', kase: null, bul: /yumurta/i, tabak: true, adetli: true },
+  { key: 'yumurta', secim: GS('secim-yumurta'), kenarGorsel: G('yumurta-4-dilim'), kat: null, ad: 'Yumurta', kase: null, bul: /yumurta/i, tabak: true, adetli: true },
 ];
 // Sıcak yemeklerden salataya eklenebilenler: zeytinyağlılar (az porsiyonu olanlar), şinitzel ve köfteler
 const SICAKTAN = /[şs]i?n[ıi]tzel|schn[ıi]tzel|k[öo]fte/i;
@@ -65,7 +66,7 @@ export const SOSLAR = [
   { key: 'limon', kase: G('sos-limon'), ad: 'Limon Suyu', renk: '#F4D35E' },
   { key: 'nar', kase: G('sos-nar'), ad: 'Nar Ekşisi', renk: '#7A1F2B' },
   { key: 'sirke', kase: G('sos-sirke'), ad: 'Sirke', renk: '#D9A15B' },
-  { key: 'hardal', secim: G('secim-sos-hardal'), kase: G('sos-hardal'), ad: 'Ballı Hardal', renk: '#D4A017', ucretli: true },
+  { key: 'hardal', secim: GS('secim-sos-hardal'), kase: G('sos-hardal'), ad: 'Ballı Hardal', renk: '#D4A017', ucretli: true },
   { key: 'binada', kase: G('sos-binada'), ad: 'Bin Ada', renk: '#F08A5D', ucretli: true },
   { key: 'fransiz', kase: G('sos-fransiz'), ad: 'Fransız Sos', renk: '#F3E5C3', ucretli: true },
 ];
@@ -92,7 +93,7 @@ export function ucretliListe(menu, boy = 'kucuk') {
     ? (menu?.urunler || []).filter((u) => u.kat === 'sicak' && ((u.alt === 'zeytinyagli' && u.azFiyat) || SICAKTAN.test(u.ad))).map((u) => {
       const porsiyon = u.azFiyat ? 'az' : 'tam';
       return {
-        key: `m:${u.key}`, ad: baslik(u.ad), foto: (/[şs]i?n[ıi]tzel|schn/i.test(u.ad) ? G('secim-sinitzel') : null) || u.foto || sicakKase(u.ad), kase: sicakKase(u.ad) || u.foto,
+        key: `m:${u.key}`, ad: baslik(u.ad), foto: (/[şs]i?n[ıi]tzel|schn/i.test(u.ad) ? GS('secim-sinitzel') : null) || u.foto || sicakKase(u.ad), kase: sicakKase(u.ad) || u.foto,
         kat: /[şs]i?n[ıi]tzel|schn/i.test(u.ad) ? G('kat-sinitzel') : null,
         kenarGorsel: /k[öo]fte/i.test(u.ad) ? G('kofte-6-dilim') : null,
         fiyat: Number(porsiyon === 'az' ? u.azFiyat : u.fiyat), menuKey: u.key, porsiyon, menu: true,

@@ -948,3 +948,5 @@ button.yap-kart2:active { transform: scale(.985); }
 .salata-iyi-sar.secili .salata-iyi-kart { outline: 2px solid var(--turuncu); outline-offset: -2px; }
 .salata-iyi-eksi { position: absolute; top: 10px; left: 10px; width: 36px; height: 36px; border-radius: 50%; background: var(--turuncu); display: grid; place-items: center; box-shadow: var(--golge); z-index: 2; }
 .salata-iyi-eksi:active { transform: scale(.92); }
+/* Seçim dairesi: yakın kırpılmış görsel daireyi kenardan kenara doldurur */
+.salata-yuvarlak-foto .gorsel.dekupe { padding: 0; object-fit: cover; }
