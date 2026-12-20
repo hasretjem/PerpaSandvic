@@ -81,9 +81,13 @@ export default function Sepet({ menu, menuTazele, sepet, setSepet, adetDegis, mu
       siparisBitti({ id: sonuc.id, kod: sonuc.kod, sepet, toplam, odeme: m.odeme, not: siparisNotu });
       setBasari({ kod: sonuc.kod, id: sonuc.id, wpUrl });
     } catch (e) {
-      setHata(e?.message?.includes('Failed to fetch')
-        ? 'İnternet bağlantısı yok gibi görünüyor. Bağlantınızı kontrol edip tekrar deneyin.'
-        : 'Sipariş gönderilemedi. Lütfen tekrar deneyin ya da bizi arayın.');
+      const msj = String(e?.message || '');
+      setHata(msj.startsWith('KAPALI: ')
+        ? msj.slice(8) // sunucu: sipariş alımı kapalı (Site ayarları)
+        : msj.includes('Failed to fetch')
+          ? 'İnternet bağlantısı yok gibi görünüyor. Bağlantınızı kontrol edip tekrar deneyin.'
+          : 'Sipariş gönderilemedi. Lütfen tekrar deneyin ya da bizi arayın.');
+      if (msj.startsWith('KAPALI: ')) menuTazele().catch(() => {}); // güncel ayarlar gelsin, sayfa "Kapalı" görünsün
     } finally {
       setGonderiliyor(false);
     }
