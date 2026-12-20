@@ -940,3 +940,5 @@ button.yap-kart2:active { transform: scale(.985); }
 @media (prefers-reduced-motion: reduce) {
   .salata-katman.kenar { transform: translate(-50%, -50%) translate(calc(var(--x) * 2), calc(var(--y) * 2)) rotate(var(--d)); animation: none; }
 }
+/* Seçim görselleri dairenin tam ortasında */
+.salata-yuvarlak-foto .gorsel { object-position: center; }
