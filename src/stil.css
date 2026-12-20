@@ -942,3 +942,9 @@ button.yap-kart2:active { transform: scale(.985); }
 }
 /* Seçim görselleri dairenin tam ortasında */
 .salata-yuvarlak-foto .gorsel { object-position: center; }
+/* Yanına iyi gider: eklenen içecek − ile çıkarılır */
+.salata-iyi-sar { position: relative; display: flex; min-width: 0; }
+.salata-iyi-sar .salata-iyi-kart { flex: 1; }
+.salata-iyi-sar.secili .salata-iyi-kart { outline: 2px solid var(--turuncu); outline-offset: -2px; }
+.salata-iyi-eksi { position: absolute; top: 10px; left: 10px; width: 36px; height: 36px; border-radius: 50%; background: var(--turuncu); display: grid; place-items: center; box-shadow: var(--golge); z-index: 2; }
+.salata-iyi-eksi:active { transform: scale(.92); }

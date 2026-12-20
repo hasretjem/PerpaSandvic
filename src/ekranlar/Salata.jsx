@@ -6,7 +6,7 @@ import { Gorsel, Ikon, NotPenceresi } from '../parcalar/parcalar';
 
 // Kendi salatanı yap: üstte kase (seçilenler içine oturur, kaydırınca küçülür ama kaybolmaz),
 // altta boy → ücretsiz malzemeler → not → ücretli ekstralar → soslar → yanına iyi gider.
-export default function Salata({ menu, sepet, boyBaslangic, sepeteKoyKalem, sepeteKoy, sepetAdet }) {
+export default function Salata({ menu, sepet, boyBaslangic, sepeteKoyKalem, sepeteKoy, sepetAdet, azalt }) {
   const taban = salataTabani(menu);
   const [boy, setBoy] = useState(boyBaslangic === 'buyuk' ? 'buyuk' : 'kucuk');
   const [ucretsiz, setUcretsiz] = useState([]);
@@ -199,11 +199,16 @@ export default function Salata({ menu, sepet, boyBaslangic, sepeteKoyKalem, sepe
                 const kalan = eklenebilir(sepet, u, 'tam');
                 const adet = sepet.filter((k) => k.tip === 'urun' && k.key === u.key).reduce((t, k) => t + k.adet, 0);
                 return (
-                  <button type="button" key={u.key} className="salata-iyi-kart" disabled={kalan <= 0 || porsiyonYok(u, 'tam')} onClick={() => sepeteKoy(u, 'tam', 1)}>
-                    <span className="salata-iyi-foto"><Gorsel src={u.foto} ad={u.ad} />{adet > 0 && <span className="salata-iyi-adet">{adet}</span>}</span>
-                    <b>{u.ad}</b>
-                    <small>{TL(u.fiyat)} <Ikon ad="arti" boyut={14} kalinlik={3} /></small>
-                  </button>
+                  <div key={u.key} className={`salata-iyi-sar ${adet > 0 ? 'secili' : ''}`}>
+                    <button type="button" className="salata-iyi-kart" disabled={kalan <= 0 || porsiyonYok(u, 'tam')} onClick={() => sepeteKoy(u, 'tam', 1)} aria-label={`${u.ad} ekle`}>
+                      <span className="salata-iyi-foto"><Gorsel src={u.foto} ad={u.ad} />{adet > 0 && <span className="salata-iyi-adet">{adet}</span>}</span>
+                      <b>{u.ad}</b>
+                      <small>{TL(u.fiyat)} <Ikon ad="arti" boyut={14} kalinlik={3} /></small>
+                    </button>
+                    {adet > 0 && azalt && (
+                      <button type="button" className="salata-iyi-eksi" onClick={() => azalt(u.key, 'tam')} aria-label={`${u.ad} çıkar`}><Ikon ad="eksi" boyut={18} renk="#fff" kalinlik={3} /></button>
+                    )}
+                  </div>
                 );
               })}
             </div>

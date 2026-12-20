@@ -110,7 +110,7 @@ export default function App() {
       ekran = <Tabak {...ortak} sepeteKoyByo={sepeteKoyByo} />;
       break;
     case 'salata':
-      ekran = <Salata {...ortak} boyBaslangic={rota.boy} sepeteKoyKalem={sepeteKoyByo} sepeteKoy={ekle} />;
+      ekran = <Salata {...ortak} boyBaslangic={rota.boy} sepeteKoyKalem={sepeteKoyByo} sepeteKoy={ekle} azalt={azalt} />;
       break;
     case 'sepet':
       ekran = <Sepet menu={menu} menuTazele={menuTazele} sepet={sepet} setSepet={setSepet} adetDegis={adetDegis} musteri={musteri} setMusteri={setMusteri} siparisBitti={siparisBitti} />;
