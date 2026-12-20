@@ -105,7 +105,7 @@ export default function Salata({ menu, sepet, boyBaslangic, sepeteKoyKalem, sepe
       <div className="salata-govde" ref={govdeRef}>
       <div className="salata-kase-alan">
         <Kase katmanlar={katmanlar} soslar={soslar.map((k) => sl.find((x) => x.key === k)).filter(Boolean)} />
-        <div className="gizli-yazi" aria-live="polite">{boy === 'buyuk' ? 'Büyük kase' : 'Küçük kase'}{ozet.length ? `: ${ozet.join(', ')}` : ''}</div>
+        <div className="gizli-yazi" aria-live="polite">{boy === 'buyuk' ? 'Büyük Kase' : 'Küçük Kase'}{ozet.length ? `: ${ozet.join(', ')}` : ''}</div>
       </div>
 
       <div className="salata-kaydir" ref={kaydirRef} onScroll={kaydir}>
@@ -114,7 +114,7 @@ export default function Salata({ menu, sepet, boyBaslangic, sepeteKoyKalem, sepe
           <div className="porsiyon-sec salata-boy">
             {['kucuk', 'buyuk'].filter((k) => boyFiyat(k) != null).map((k) => (
               <button type="button" key={k} className={boy === k ? 'on' : ''} onClick={() => setBoy(k)}>
-                <b>{k === 'buyuk' ? 'Büyük kase' : 'Küçük kase'}</b>
+                <b>{k === 'buyuk' ? 'Büyük Kase' : 'Küçük Kase'}</b>
                 <span>{TL(boyFiyat(k))}</span>
               </button>
             ))}

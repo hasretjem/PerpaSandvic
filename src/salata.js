@@ -165,7 +165,7 @@ export function salataKalemi(menu, secim, not) {
   soslar.filter((x) => x.ucretli).forEach((x) => ekler.push({ grupId: 'salata', grup: 'Sos', id: x.key, ad: x.ad, urunId: x.urunId, fiyat: x.fiyat, adet: 1 }));
   return {
     uid: yeniUid(), tip: 'urun', salata: true, key: taban.key, porsiyon: secim.boy,
-    ad: `Kendi salatan (${secim.boy === 'buyuk' ? 'Büyük' : 'Küçük'} kase)`,
+    ad: `Kendi Salatan (${secim.boy === 'buyuk' ? 'Büyük' : 'Küçük'} Kase)`,
     ekler,
     birim: salataFiyat(menu, secim), adet: 1, not: (not || '').trim(),
   };
