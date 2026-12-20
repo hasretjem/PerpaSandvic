@@ -166,12 +166,12 @@ function YapKarti({ tabak, menu }) {
 
 // "Kendi salatanı yap" kartı (Salatalar'ın en üstünde): kasede birkaç malzeme
 function SalataYapKarti() {
-  const katman = (ad, x, y, b) => <img key={ad} src={`/salata/${ad}.webp`} alt="" className="salata-kart-katman" style={{ left: `${x}%`, top: `${y}%`, width: `${b}%` }} />;
+  const katman = (ad, x, y, b) => <img key={ad} src={`/salata/${ad}.webp?v=2`} alt="" className="salata-kart-katman" style={{ left: `${x}%`, top: `${y}%`, width: `${b}%` }} />;
   return (
     <button type="button" className="yap-kart2" onClick={() => git('/salata/kucuk')}>
       <span className="yap-kart2-medya salata-kart-medya">
         <span className="salata-kart-kase">
-          <img src="/salata/kase.webp" alt="" className="salata-kart-bos" />
+          <img src="/salata/kase.webp?v=2" alt="" className="salata-kart-bos" />
           {['kat-kivircik', 'kat-roka', 'kat-lahana', 'kat-havuc', 'kat-misir', 'kat-ton'].map((ad) => katman(ad, 13.5, 13.5, 73))}
           {katman('sos-hardal', 20, 22, 60)}
         </span>

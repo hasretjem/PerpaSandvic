@@ -244,7 +244,7 @@ function Kase({ katmanlar, soslar }) {
   const yiginSay = katmanlar.filter((x) => !x.tam && !x.kenar).length;
   return (
     <div className="salata-kase" aria-hidden="true">
-      <img className="salata-kase-bos" src="/salata/kase.webp" alt="" />
+      <img className="salata-kase-bos" src="/salata/kase.webp?v=2" alt="" />
       <div className="salata-kase-ic">
         {katmanlar.map((x, z) => {
           if (x.tam) return <img key={x.key} className="salata-katman tam" src={x.src} alt="" style={{ zIndex: z + 1 }} />;
