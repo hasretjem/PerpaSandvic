@@ -871,5 +871,5 @@ button.yap-kart2:active { transform: scale(.985); }
 .urun-fiyat small { display: block; text-align: right; font-family: var(--govde); font-size: 14px; font-weight: 700; color: var(--kahve2) !important; }
 .adet-hesap { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 14px; background: var(--kart); box-shadow: var(--golge); font-size: 16px; color: var(--kahve) !important; }
 .adet-hesap b { font-family: var(--baslik); font-size: 20px; color: var(--kahve) !important; }
-.sayac-adet.etiketli, .sayac.buyuk .sayac-adet.etiketli { min-width: 72px; padding: 0 2px; font-size: 19px; line-height: 1; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; }
+.sayac-adet.sayac-etiketli, .sayac.buyuk .sayac-adet.sayac-etiketli { min-width: 72px; padding: 0 2px; font-size: 19px; line-height: 1; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; }
 .adet-on { font-style: normal; color: var(--yesil-k) !important; margin-right: 6px; }
