@@ -958,4 +958,4 @@ button.yap-kart2:active { transform: scale(.985); }
 /* Hippos'ta "N adet kaldı" verilen ücretlilerde kalan sayı */
 .salata-son-adet { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); padding: 3px 10px; border-radius: 999px; background: var(--turuncu); color: #fff; font-weight: 800; font-size: 13px; white-space: nowrap; box-shadow: var(--golge); }
 /* Parça gölgesi: ışık sol üstten; yaprağa değen sıkı gölge + yumuşak düşen gölge */
-.salata-katman.tam { filter: saturate(1.2) contrast(1.05) drop-shadow(0 1px 1px rgba(30, 20, 5, .38)) drop-shadow(1px 3px 4px rgba(30, 20, 5, .24)); }
+.salata-katman.tam { filter: saturate(1.2) contrast(1.05) drop-shadow(.5px 1px 1px rgba(25, 18, 5, .5)) drop-shadow(2px 4px 4px rgba(25, 18, 5, .32)); }
