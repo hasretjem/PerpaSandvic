@@ -918,3 +918,5 @@ button.yap-kart2:active { transform: scale(.985); }
   .salata-govde .salata-kase { transform: translateY(calc(var(--p) * -50%)); }
   .salata-katman, .salata-katman.tam { animation: none; }
 }
+/* Kasenin üstüne dokunmak altında kalan ürünü seçmesin; sadece kasenin sağı solu geçirgen */
+.salata-govde .salata-kase { pointer-events: auto; }
