@@ -39,7 +39,7 @@ export default function Salata({ menu, sepet, boyBaslangic, sepeteKoyKalem, sepe
     ...UCRETSIZ.filter((m) => ucretsiz.includes(m.key)).map((m) => ({ key: m.key, src: m.key === 'roka' && !ucretsiz.includes('kivircik') ? '/salata/kat-roka-taban.webp' : m.kat || m.kase || byoFoto(menu, m), tam: !!m.kat, sira: katSirasi(m.key) })),
     ...secim.ucretli.map((k) => ul.find((x) => x.key === k)).filter(Boolean).map((x) => ({
       key: x.key, src: x.kat || x.kase || x.foto, tam: !!x.kat, sira: katSirasi(x.key, x.ad),
-      menu: !String(x.kase || '').startsWith('/salata/'), kenar: x.adetli && !!x.kenarGorsel, kenarSrc: x.kenarGorsel, adet: adetler[x.key] || 1,
+      menu: !!x.menu && !String(x.kase || '').startsWith('/salata/'), kenar: x.adetli && !!x.kenarGorsel, kenarSrc: x.kenarGorsel, adet: adetler[x.key] || 1,
     })),
   ].sort((a, b) => a.sira - b.sira);
   const adetDegis = (key, fark) => setAdetler((a) => ({ ...a, [key]: Math.max(1, Math.min(5, (a[key] || 1) + fark)) }));
