@@ -31,7 +31,7 @@ export default function Salata({ menu, sepet, boyBaslangic, sepeteKoyKalem, sepe
     ...UCRETSIZ.filter((m) => ucretsiz.includes(m.key)).map((m) => ({ key: m.key, src: m.kat || m.kase, tam: !!m.kat, sira: katSirasi(m.key) })),
     ...secim.ucretli.map((k) => ul.find((x) => x.key === k)).filter(Boolean).map((x) => ({
       key: x.key, src: x.kat || x.kase || x.foto, tam: !!x.kat, sira: katSirasi(x.key, x.ad),
-      menu: !String(x.kase || '').startsWith('/salata/'), kenar: x.adetli, adet: adetler[x.key] || 1,
+      menu: !String(x.kase || '').startsWith('/salata/'), kenar: x.adetli, kenarSrc: x.kenarGorsel, adet: adetler[x.key] || 1,
     })),
   ].sort((a, b) => a.sira - b.sira);
   const adetDegis = (key, fark) => setAdetler((a) => ({ ...a, [key]: Math.max(1, Math.min(5, (a[key] || 1) + fark)) }));
@@ -225,7 +225,7 @@ function byoFoto(menu, m) {
 // Kase: boş kase üstüne seçilenler sabit sırayla kat kat biner. Kat görseli olan malzeme kasenin tamamına serilir;
 // henüz kat görseli olmayan eski yığın görselle çevreye oturur; köfte (adetli) kenara, her adet ayrı.
 const CEVRE = [[0, -24], [21, -12], [21, 12], [0, 24], [-21, 12], [-21, -12], [12, -21], [-12, 21], [24, 0], [-24, 0], [-12, -21], [12, 21]];
-const KENAR = [[30, 22], [-30, 22], [30, -22], [-30, -22], [0, 34]];
+const KENAR = [[22, 30, -12], [-22, 30, 14], [0, -40, 6], [32, -12, -30], [-32, -12, 28]];
 function Kase({ katmanlar, soslar }) {
   let c = 0;
   let k = 0;
@@ -238,8 +238,8 @@ function Kase({ katmanlar, soslar }) {
           if (x.tam) return <img key={x.key} className="salata-katman tam" src={x.src} alt="" style={{ zIndex: z + 1 }} />;
           if (x.kenar) {
             return Array.from({ length: x.adet }).map((_, i) => {
-              const [kx, ky] = KENAR[k++ % KENAR.length];
-              return <img key={`${x.key}-${i}`} className="salata-katman kenar" src={fotoKaynak(x.src)} alt="" style={{ zIndex: 50 + z, '--x': `${kx}%`, '--y': `${ky}%`, '--b': '30%', '--d': '0deg' }} />;
+              const [kx, ky, kd] = KENAR[k++ % KENAR.length];
+              return <img key={`${x.key}-${i}`} className="salata-katman kenar" src={fotoKaynak(x.kenarSrc || x.src)} alt="" style={{ zIndex: 50 + z, '--x': `${kx}%`, '--y': `${ky}%`, '--b': '40%', '--d': `${kd}deg` }} />;
             });
           }
           const [px, py] = yiginSay === 1 ? [0, 0] : CEVRE[c++ % CEVRE.length];

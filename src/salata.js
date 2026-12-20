@@ -21,21 +21,21 @@ export const UCRETSIZ = [
   { key: 'roka', kat: G('kat-roka'), ad: 'Roka', kase: G('roka'), yesillik: true, bul: /roka/i },
   { key: 'maydanoz', kat: G('kat-maydanoz'), ad: 'Maydanoz', kase: G('maydanoz'), yesillik: true, bul: /maydanoz/i },
   { key: 'misir', kat: G('kat-misir'), ad: 'Mısır', kase: G('misir'), bul: /m[ıi]s[ıi]r/i },
-  { key: 'havuc', ad: 'Havuç', kase: G('havuc'), bul: /havu[çc]/i },
-  { key: 'lahana', ad: 'Kırmızı lahana', kase: G('kirmizi-lahana'), bul: /lahana/i },
-  { key: 'zeytin', ad: 'Kesik zeytin', kase: G('kesik-zeytin'), bul: /zeytin/i },
-  { key: 'kornison', ad: 'Kornişon turşu', kase: G('kornison-tursu'), bul: /korni[şs]on/i },
-  { key: 'jalapeno', ad: 'Jalapeno turşu', kase: G('jalapeno-tursu'), bul: /jalap/i },
+  { key: 'havuc', kat: G('kat-havuc'), ad: 'Havuç', kase: G('havuc'), bul: /havu[çc]/i },
+  { key: 'lahana', kat: G('kat-lahana'), ad: 'Kırmızı lahana', kase: G('kirmizi-lahana'), bul: /lahana/i },
+  { key: 'zeytin', kat: G('kat-zeytin'), ad: 'Kesik zeytin', kase: G('kesik-zeytin'), bul: /zeytin/i },
+  { key: 'kornison', kat: G('kat-kornison'), ad: 'Kornişon turşu', kase: G('kornison-tursu'), bul: /korni[şs]on/i },
+  { key: 'jalapeno', kat: G('kat-jalapeno'), ad: 'Jalapeno turşu', kase: G('jalapeno-tursu'), bul: /jalap/i },
 ];
 
 // Ücretli ekstralar (büyük kartlar). hippos: hangi kasa ürünüyle satılır; byo: Kendi Sandviçini Yap'taki aynı
 // malzemeye bağlı (küçük kase → küçük sandviçteki, büyük kase → büyük sandviçteki ürün ve fiyat).
 // Şinitzel ve köfte burada değil: sıcak yemeklerde menüdeyken oradan gelir (menudenUygun).
 export const UCRETLI = [
-  { key: 'peynir', ad: 'Beyaz peynir', kase: G('beyaz-peynir'), bul: /beyaz peynir/i, byo: true },
-  { key: 'soya', ad: 'Soya soslu tavuk', kase: G('soya-soslu-tavuk'), bul: /soya/i, hippos: 'ekstraTavuk' },
-  { key: 'tiftik', ad: 'Tiftik tavuk', kase: G('tiftik-tavuk'), bul: /tiftik|tavuk/i, hippos: 'ekstraTavuk' },
-  { key: 'ton', ad: 'Ton balığı', kase: G('ton-baligi'), bul: /ton/i, hippos: 'ekstraTon' },
+  { key: 'peynir', kat: G('kat-peynir'), ad: 'Beyaz peynir', kase: G('beyaz-peynir'), bul: /beyaz peynir/i, byo: true },
+  { key: 'soya', kat: G('kat-soya-tavuk'), ad: 'Soya soslu tavuk', kase: G('soya-soslu-tavuk'), bul: /soya/i, hippos: 'ekstraTavuk' },
+  { key: 'tiftik', kat: G('kat-tiftik'), ad: 'Tiftik tavuk', kase: G('tiftik-tavuk'), bul: /tiftik|tavuk/i, hippos: 'ekstraTavuk' },
+  { key: 'ton', kat: G('kat-ton'), ad: 'Ton balığı', kase: G('ton-baligi'), bul: /ton/i, hippos: 'ekstraTon' },
 ];
 // Sıcak yemeklerden salataya eklenebilenler: zeytinyağlılar (az porsiyonu olanlar), şinitzel ve köfteler
 const SICAKTAN = /[şs]i?n[ıi]tzel|schn[ıi]tzel|k[öo]fte/i;
@@ -86,6 +86,8 @@ export function ucretliListe(menu, boy = 'kucuk') {
       const porsiyon = u.azFiyat ? 'az' : 'tam';
       return {
         key: `m:${u.key}`, ad: u.ad, foto: u.foto || sicakKase(u.ad), kase: sicakKase(u.ad) || u.foto,
+        kat: /[şs]i?n[ıi]tzel|schn/i.test(u.ad) ? G('kat-sinitzel') : null,
+        kenarGorsel: /k[öo]fte/i.test(u.ad) ? G('kofte-6-dilim') : null,
         fiyat: Number(porsiyon === 'az' ? u.azFiyat : u.fiyat), menuKey: u.key, porsiyon, menu: true,
         tukendi: tukendiMi(u) || porsiyonYok(u, porsiyon),
         adetli: /k[öo]fte/i.test(u.ad),
