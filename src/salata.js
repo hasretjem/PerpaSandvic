@@ -97,6 +97,18 @@ function secenekBul(taban, ad) {
   return null;
 }
 
+// Hazırlanmış görseli olan menü yemekleri (Hippos'taki Salata Ayarları'nın varsayılanıyla aynı).
+// Hippos yemek satırına görsel yüklenmişse o geçer; Hippos eski sürümle yayınlasa da bunlar görünür.
+const MENU_GORSEL = [
+  [/enginar/i, { secim: '/salata/secim-menu-enginar.webp?v=1', kenar: '/salata/menu-enginar-1.webp?v=1', kenarBoy: 29 }],
+  [/kad[ıi]nbudu/i, { secim: '/salata/secim-menu-kadinbudu.webp?v=1', kenar: '/salata/menu-kadinbudu-1.webp?v=1', kenarBoy: 33 }],
+  [/f[ıi]r[ıi]n.*tavuk|pirzola/i, { secim: '/salata/secim-menu-firin-tavuk.webp?v=1', kenar: '/salata/menu-firin-tavuk-1.webp?v=1', kenarBoy: 34 }],
+  [/[şs]i?n[ıi]t[sz]el|schn[ıi]tzel/i, { secim: '/salata/secim-menu-sinitsel.webp?v=1', kenar: '/salata/menu-sinitsel-1.webp?v=1', kenarBoy: 42 }],
+  [/ev k[öo]fte/i, { secim: '/salata/secim-menu-ev-koftesi.webp?v=1', kenar: '/salata/kofte-6-dilim.webp?v=7', kenarBoy: 38 }],
+  [/pancar/i, { secim: '/salata/secim-menu-pancar.webp?v=1', kenar: '/salata/menu-pancar.webp?v=1', kenarBoy: 46 }],
+];
+const menuGorsel = (ad) => (MENU_GORSEL.find(([r]) => r.test(ad || '')) || [null, {}])[1];
+
 // Ekranda gösterilecek ücretli kalemler: önce bugünün menüsünden olanlar, sonra ekstralar
 export function ucretliListe(menu, boy = 'kucuk') {
   const taban = salataTabani(menu);
@@ -104,7 +116,10 @@ export function ucretliListe(menu, boy = 'kucuk') {
   const ayarMenuden = Array.isArray(menu?.salata?.menuden) ? new Map(menu.salata.menuden.map((x) => [x.urunKey, x])) : null;
   const menudekiler = sicakHazirMi(menu)
     ? (menu?.urunler || []).filter((u) => u.kat === 'sicak' && (ayarMenuden ? ayarMenuden.has(u.key) : ((u.alt === 'zeytinyagli' && u.azFiyat) || SICAKTAN.test(u.ad)))).map((u) => {
-      const e = ayarMenuden?.get(u.key) || {};
+      const ay = ayarMenuden?.get(u.key) || {};
+      const mg = menuGorsel(u.ad);
+      // Hippos'un yolladığı görsel yoksa hazırlanmış görsel (yüklenen yeni görsel her zaman önce gelir)
+      const e = { ...ay, secim: ay.secim || mg.secim, kenar: ay.kenar || (ay.kat ? null : mg.kenar), kenarBoy: ay.kenar ? ay.kenarBoy : (ay.kenarBoy || mg.kenarBoy) };
       const sinitzel = /[şs]i?n[ıi]tzel|schn/i.test(u.ad);
       const kofte = /k[öo]fte/i.test(u.ad) && !/kad[ıi]nbudu/i.test(u.ad);
       const adetli = ayarMenuden ? !!e.adetli : /k[öo]fte/i.test(u.ad);
