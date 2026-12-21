@@ -13,8 +13,8 @@ const KATLAR = [
   [/[çc]ikolata|nutella|f[ıi]nd[ıi]k\s*krem/, 'cikolata', 11, 16],
   [/kaymak/, 'kaymak', 12, 22],
   [/eski\s*ka[şs]ar/, 'eski-kasar', 23, 26],
-  [/[çc]edd?ar|burger/, 'cedar', 21, 42],
-  [/ka[şs]ar/, 'kasar', 20, 44],
+  [/[çc]edd?ar|burger/, 'cedar', 21, 20],
+  [/ka[şs]ar/, 'kasar', 20, 20],
   [/beyaz\s*peynir/, 'beyaz-peynir', 22, 26],
   [/kavurma/, 'kavurma', 30, 30],
   [/salam/, 'salam', 31, 30],
@@ -63,7 +63,11 @@ const SUREN_SIRA = 20; // bundan küçük sıradakiler sürülür (ezme, krem pe
 // Alt ekmeğin iç yüzünü (binde) en çok bu kadar açık bırakan malzeme "örtücü" sayılır (domates, salam, kıvırcık, eski kaşar...)
 const ORTUCU_SINIR = 13;
 
-const gorselYolu = (ad) => `/sandvic/kat/${ad}.webp?v=3`;
+// Sarkan dilimler (kaşar, çedar): görselin üstünde ince bir dilim bandı, altında sarkan üçgen uçlar var.
+// Bandın alt kenarı (px) altındaki kata (ya da alt ekmeğin kabuğuna) oturur, uçlar alttakinin üstüne sarkar.
+const SARKAN = { kasar: 31, cedar: 31 };
+
+const gorselYolu = (ad) => `/sandvic/kat/${ad}.webp?v=4`;
 
 // Katların yerini hesaplar. secim: [{ key, ad, adet }]. Dönen: { katlar: [{ key, src, x, alt, w, h, z }], yukseklik }
 export function sandvicDiz(ekmek, secim, mod = 'acik') {
@@ -99,6 +103,17 @@ export function sandvicDiz(ekmek, secim, mod = 'acik') {
   liste.forEach((x, i) => {
     const o = KAT_OLCU[x.ad];
     let top;
+    const bant = SARKAN[x.gorsel];
+    if (bant && i > 0) {
+      // bandın altı: ilk katta kabuğun üst kenarı, sonrakilerde alttaki katın yüzeyi
+      const cizgi = i === 1
+        ? onceki.top + (KAT_OLCU[altAd].ic || onceki.h / 2) + 3
+        : onceki.top + onceki.h - Math.min(Math.floor(liste[i - 1].kalinlik * c), Math.floor(onceki.h * 0.85)) + 4;
+      top = cizgi - bant;
+      katlar.push({ key: x.key, src: gorselYolu(x.ad), x: (SAHNE_G - o.w) / 2, y: top, w: o.w, h: o.h, z: i + 1, ilk: i === 1 });
+      onceki = { top, h: bant }; // üstteki kat yalnız banda oturur
+      return;
+    }
     if (i === 0) top = taban - o.h;
     else if (i === 1) top = onceki.top + (KAT_OLCU[altAd].ic || o.h / 2) - 6 - o.h + ortu(x.gorsel)[0]; // ilk kat kabuğa otursun, iç yüzün yerini örtsün
     else {
