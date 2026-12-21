@@ -100,16 +100,23 @@ function secenekBul(taban, ad) {
 // Ekranda gösterilecek ücretli kalemler: önce bugünün menüsünden olanlar, sonra ekstralar
 export function ucretliListe(menu, boy = 'kucuk') {
   const taban = salataTabani(menu);
+  // Hippos › Salata Ayarları › Menüden eklenebilen yemekler (yoksa eski kural: zeytinyağlılar + köfte/şinitzel)
+  const ayarMenuden = Array.isArray(menu?.salata?.menuden) ? new Map(menu.salata.menuden.map((x) => [x.urunKey, x])) : null;
   const menudekiler = sicakHazirMi(menu)
-    ? (menu?.urunler || []).filter((u) => u.kat === 'sicak' && ((u.alt === 'zeytinyagli' && u.azFiyat) || SICAKTAN.test(u.ad))).map((u) => {
-      const porsiyon = u.azFiyat ? 'az' : 'tam';
+    ? (menu?.urunler || []).filter((u) => u.kat === 'sicak' && (ayarMenuden ? ayarMenuden.has(u.key) : ((u.alt === 'zeytinyagli' && u.azFiyat) || SICAKTAN.test(u.ad)))).map((u) => {
+      const e = ayarMenuden?.get(u.key) || {};
+      const sinitzel = /[şs]i?n[ıi]tzel|schn/i.test(u.ad);
+      const kofte = /k[öo]fte/i.test(u.ad) && !/kad[ıi]nbudu/i.test(u.ad);
+      const adetli = ayarMenuden ? !!e.adetli : /k[öo]fte/i.test(u.ad);
+      // Adetle satılan: tam fiyat adet başına; diğerleri az porsiyon (yoksa tam)
+      const porsiyon = !adetli && u.azFiyat ? 'az' : 'tam';
       return {
-        key: `m:${u.key}`, ad: baslik(u.ad), foto: (/[şs]i?n[ıi]tzel|schn/i.test(u.ad) ? GS('secim-sinitzel') : null) || u.foto || sicakKase(u.ad), kase: sicakKase(u.ad) || u.foto,
-        kat: /[şs]i?n[ıi]tzel|schn/i.test(u.ad) ? GK('kat-sinitzel') : null,
-        kenarGorsel: /k[öo]fte/i.test(u.ad) ? GK('kofte-6-dilim') : null,
+        key: `m:${u.key}`, ad: baslik(u.ad), foto: fy(e.secim) || (sinitzel ? GS('secim-sinitzel') : null) || u.foto || sicakKase(u.ad), kase: sicakKase(u.ad) || u.foto,
+        kat: fy(e.kat) || (sinitzel ? GK('kat-sinitzel') : null),
+        kenarGorsel: fy(e.kenar) || (kofte ? GK('kofte-6-dilim') : null),
         fiyat: Number(porsiyon === 'az' ? u.azFiyat : u.fiyat), menuKey: u.key, porsiyon, menu: true,
         tukendi: tukendiMi(u) || porsiyonYok(u, porsiyon), stok: stokKalan(u, porsiyon),
-        adetli: /k[öo]fte/i.test(u.ad),
+        adetli,
       };
     })
     : [];
