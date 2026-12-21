@@ -26,7 +26,7 @@ const KATLAR = [
   [/patates/, 'patates', 40, 28],
   [/domates/, 'domates', 50, 26],
   [/salatal[ıi]k/, 'salatalik', 51, 24],
-  [/biber/, 'tatli-biber', 52, 18],
+  [/biber/, 'tatli-biber', 52, 26], // tezgahtaki gibi 3-4 bütün sivri biber, boylamasına
   [/havu[çc]/, 'havuc', 53, 26],
   [/lahana/, 'kirmizi-lahana', 54, 26],
   [/[çc]ekirdekli/, 'cekirdekli-siyah-zeytin', 60, 30],
@@ -67,7 +67,7 @@ const ORTUCU_SINIR = 13;
 // Bandın alt kenarı (px) altındaki kata (ya da alt ekmeğin kabuğuna) oturur, uçlar alttakinin üstüne sarkar.
 const SARKAN = { kasar: 31, cedar: 31, 'eski-kasar': 32 };
 
-const gorselYolu = (ad) => `/sandvic/kat/${ad}.webp?v=7`;
+const gorselYolu = (ad) => `/sandvic/kat/${ad}.webp?v=8`;
 
 // Katların yerini hesaplar. secim: [{ key, ad, adet }]. Dönen: { katlar: [{ key, src, x, alt, w, h, z }], yukseklik }
 export function sandvicDiz(ekmek, secim, mod = 'acik') {
