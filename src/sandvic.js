@@ -12,7 +12,7 @@ const KATLAR = [
   [/(^|\s)bal(\s|$)/, 'bal', 11, 14],
   [/[çc]ikolata|nutella|f[ıi]nd[ıi]k\s*krem/, 'cikolata', 11, 16],
   [/kaymak/, 'kaymak', 12, 22],
-  [/eski\s*ka[şs]ar/, 'eski-kasar', 23, 20],
+  [/eski\s*ka[şs]ar/, 'eski-kasar', 38, 30], // Esnaf İşi'ndeki gibi kavurmanın üstünde düz dilimler
   [/[çc]edd?ar|burger/, 'cedar', 21, 20],
   [/ka[şs]ar/, 'kasar', 20, 20],
   [/beyaz\s*peynir/, 'beyaz-peynir', 22, 26],
@@ -65,9 +65,9 @@ const ORTUCU_SINIR = 13;
 
 // Sarkan dilimler (kaşar, çedar): görselin üstünde ince bir dilim bandı, altında sarkan üçgen uçlar var.
 // Bandın alt kenarı (px) altındaki kata (ya da alt ekmeğin kabuğuna) oturur, uçlar alttakinin üstüne sarkar.
-const SARKAN = { kasar: 31, cedar: 31, 'eski-kasar': 32 };
+const SARKAN = { kasar: 31, cedar: 31 };
 
-const gorselYolu = (ad) => `/sandvic/kat/${ad}.webp?v=8`;
+const gorselYolu = (ad) => `/sandvic/kat/${ad}.webp?v=9`;
 
 // Katların yerini hesaplar. secim: [{ key, ad, adet }]. Dönen: { katlar: [{ key, src, x, alt, w, h, z }], yukseklik }
 export function sandvicDiz(ekmek, secim, mod = 'acik') {
@@ -112,7 +112,7 @@ export function sandvicDiz(ekmek, secim, mod = 'acik') {
         : onceki.top + onceki.h - Math.min(Math.floor(liste[i - 1].kalinlik * c), Math.floor(onceki.h * 0.85)) + 4;
       top = cizgi - bant;
       katlar.push({ key: x.key, src: gorselYolu(x.ad), x: (SAHNE_G - o.w) / 2, y: top, w: o.w, h: o.h, z: i + 1, ilk: i === 1 });
-      onceki = { top, h: bant }; // üstteki kat yalnız banda oturur
+      onceki = { top, h: bant + 10 }; // üstteki kat banda biraz gömülerek oturur: arada zemin görünmesin
       return;
     }
     if (i === 0) top = taban - o.h;
