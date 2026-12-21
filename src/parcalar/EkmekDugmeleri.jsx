@@ -32,7 +32,7 @@ export default function EkmekDugmeleri({ kartlar, secili, sec }) {
 
   const secKalan = kart ? tukendiKalan(kart) : null;
   return (
-    <div className="ekmek-dugmeleri">
+    <div className="ekmek-secim2">
       <div className="ekmek-satir">
         <div className="segment" role="radiogroup" aria-label="Ekmek boyu">
           {BOYLAR.filter(([b]) => varMi(b)).map(([b, ad]) => {
