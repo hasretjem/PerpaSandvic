@@ -113,7 +113,7 @@ export function ucretliListe(menu, boy = 'kucuk') {
       return {
         key: `m:${u.key}`, ad: baslik(u.ad), foto: fy(e.secim) || (sinitzel ? GS('secim-sinitzel') : null) || u.foto || sicakKase(u.ad), kase: sicakKase(u.ad) || u.foto,
         kat: fy(e.kat) || (sinitzel ? GK('kat-sinitzel') : null),
-        kenarGorsel: fy(e.kenar) || (kofte ? GK('kofte-6-dilim') : null),
+        kenarGorsel: fy(e.kenar) || (kofte ? GK('kofte-6-dilim') : null), kenarBoy: Number(e.kenarBoy) || (kofte ? 38 : null),
         fiyat: Number(porsiyon === 'az' ? u.azFiyat : u.fiyat), menuKey: u.key, porsiyon, menu: true,
         tukendi: tukendiMi(u) || porsiyonYok(u, porsiyon), stok: stokKalan(u, porsiyon),
         adetli,

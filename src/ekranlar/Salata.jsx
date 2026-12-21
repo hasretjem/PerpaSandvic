@@ -259,7 +259,8 @@ function byoFoto(menu, m) {
 // henüz kat görseli olmayan eski yığın görselle çevreye oturur; köfte (adetli) kenara, her adet ayrı.
 const CEVRE = [[0, -24], [21, -12], [21, 12], [0, 24], [-21, 12], [-21, -12], [12, -21], [-12, 21], [24, 0], [-24, 0], [-12, -21], [12, 21]];
 const GK_UST = (k) => `/salata/kat-ust-${k}.webp?v=1`;
-const KENAR = [[22, 30, -12], [-22, 30, 14], [0, 38, 6], [36, 14, -30], [-36, 14, 28]];
+// Adetli parçaların yuvaları, kasenin ön yarısında (x %, y %, dönüş): yarım kasede de görünür kalırlar
+const KENAR = [[50, 74, 0], [28, 64, 20], [72, 64, -20], [37, 84, 8], [63, 84, -8]];
 function Kase({ katmanlar, soslar }) {
   let c = 0;
   let k = 0;
@@ -273,7 +274,11 @@ function Kase({ katmanlar, soslar }) {
           if (x.kenar) {
             return Array.from({ length: x.adet }).map((_, i) => {
               const [kx, ky, kd] = KENAR[k++ % KENAR.length];
-              return <img key={`${x.key}-${i}`} className="salata-katman kenar" src={fotoKaynak(x.kenarSrc || x.src)} alt="" style={{ zIndex: 50 + z, '--x': `${kx}%`, '--y': `${ky}%`, '--b': `${x.kenarBoy || 40}%`, '--d': `${kd}deg` }} />;
+              return (
+                <div key={`${x.key}-${i}`} className="salata-kenar-yer" style={{ zIndex: 50 + z + Math.round(ky / 10) }}>
+                  <img className="salata-kenar-parca" src={fotoKaynak(x.kenarSrc || x.src)} alt="" style={{ left: `${kx}%`, top: `${ky}%`, width: `${x.kenarBoy || 36}%`, '--d': `${kd}deg` }} />
+                </div>
+              );
             });
           }
           const [px, py] = yiginSay === 1 ? [0, 0] : CEVRE[c++ % CEVRE.length];
