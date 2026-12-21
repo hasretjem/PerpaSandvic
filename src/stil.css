@@ -971,3 +971,15 @@ button.yap-kart2:active { transform: scale(.985); }
 .yemek-kart .porsiyon .sayac { height: 46px; }
 .yemek-kart .porsiyon .sayac button { width: 44px; height: 46px; }
 .yemek-kart .tukendi-serit { text-align: center; }
+
+/* Kendi sandviçini yap: yandan kesit sandviç (SandvicYigin) */
+.sv-sahne { flex: none; position: relative; height: clamp(150px, 25dvh, 240px); overflow: hidden; background: radial-gradient(ellipse 70% 60% at 50% 88%, #FFFFFF 0%, #FFF8EE 70%, var(--krem) 100%); border-bottom: 1px solid var(--cizgi); }
+.sv-yigin { position: absolute; left: 50%; bottom: 10px; transform-origin: 50% 100%; transition: transform .45s cubic-bezier(.2, .8, .2, 1); pointer-events: none; }
+.sv-kat { position: absolute; max-width: none; user-select: none; filter: drop-shadow(4px 8px 6px rgba(40, 22, 10, .22)); transition: bottom .45s cubic-bezier(.3, 1.3, .5, 1); animation: svDus .5s cubic-bezier(.3, 1.25, .55, 1) both; }
+.sv-kat.ekmek { filter: drop-shadow(4px 9px 7px rgba(40, 22, 10, .24)); }
+.sv-kat.gidiyor { animation: svKalk .36s ease-in forwards; }
+.sv-sahne.kapali .sv-kat { transition: bottom .5s cubic-bezier(.55, 0, .3, 1.25); }
+.sv-zemin { position: absolute; left: 50%; bottom: 4px; height: 18px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(ellipse at center, rgba(60, 40, 25, .28), rgba(60, 40, 25, 0) 70%); transition: width .3s; }
+@keyframes svDus { from { transform: translateY(-460px); opacity: 0; } 35% { opacity: 1; } }
+@keyframes svKalk { to { transform: translateY(-360px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .sv-kat, .sv-kat.gidiyor { animation: none; transition: none; } }
