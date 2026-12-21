@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { TL, musaitMi, eklenebilir, porsiyonYok, stokKullanimi, tukendiMi } from '../mantik';
-import { UCRETSIZ, katSirasi, salataFiyat, salataKalemi, salataTabani, sosListe, ucretliListe } from '../salata';
+import { katSirasi, salataFiyat, salataKalemi, salataTabani, sosListe, ucretliListe, ucretsizListe } from '../salata';
 import { git, geri } from '../yonlendirme';
 import { Gorsel, Ikon, NotPenceresi } from '../parcalar/parcalar';
 
@@ -27,6 +27,7 @@ export default function Salata({ menu, sepet, boyBaslangic, sepeteKoyKalem, sepe
     g.style.setProperty('--p', p.toFixed(3));
   };
 
+  const us = useMemo(() => ucretsizListe(menu), [menu]);
   const ul = useMemo(() => ucretliListe(menu, boy), [menu, boy]);
   const sl = useMemo(() => sosListe(menu), [menu]);
   // Hippos'ta "N adet kaldı" verilen ücretliler: sepetteki diğer salata/tabak/ürünlerde kullanılan düşülür
@@ -40,16 +41,16 @@ export default function Salata({ menu, sepet, boyBaslangic, sepeteKoyKalem, sepe
 
   // Kaseye oturan katmanlar: her malzemenin sabit katı var (alttan üste), seçim sırası değiştirmez
   const katmanlar = [
-    ...UCRETSIZ.filter((m) => ucretsiz.includes(m.key)).map((m) => ({ key: m.key, src: m.key === 'roka' && !ucretsiz.includes('kivircik') ? '/salata/kat-roka-taban.webp' : m.kat || m.kase || byoFoto(menu, m), tam: !!m.kat, sira: katSirasi(m.key) })),
+    ...us.filter((m) => ucretsiz.includes(m.key)).map((m) => ({ key: m.key, src: m.key === 'roka' && !ucretsiz.includes('kivircik') ? '/salata/kat-roka-taban.webp' : m.kat || m.kase || byoFoto(menu, m), tam: !!m.kat, sira: m.katSira })),
     ...secim.ucretli.map((k) => ul.find((x) => x.key === k)).filter(Boolean).map((x) => ({
-      key: x.key, src: x.kat || x.kase || x.foto, tam: !!x.kat, sira: katSirasi(x.key, x.ad),
+      key: x.key, src: x.kat || x.kase || (x.salataKey ? null : x.foto), tam: !!x.kat, sira: x.katSira ?? katSirasi(x.key, x.ad),
       menu: !!x.menu && !String(x.kase || '').startsWith('/salata/'), kenar: x.adetli && !!x.kenarGorsel, kenarSrc: x.kenarGorsel, adet: adetlerEtkin[x.key] || 1,
     })),
     // Malzeme çoğalınca seçilen yeşilliğin birkaç yaprağı üstte de görünür (turşuların üstü, ücretlilerin altı)
-    ...(ucretsiz.filter((k) => !YESILLIK.includes(k)).length + secim.ucretli.length > 2
-      ? ['kivircik', 'roka'].filter((k) => ucretsiz.includes(k)).map((k) => ({ key: `ust-${k}`, src: GK_UST(k), tam: true, sira: katSirasi('jalapeno') + 0.5 }))
+    ...(ucretsiz.filter((k) => !us.find((m) => m.key === k)?.yesillik).length + secim.ucretli.length > 2
+      ? ['kivircik', 'roka'].filter((k) => ucretsiz.includes(k)).map((k) => ({ key: `ust-${k}`, src: GK_UST(k), tam: true, sira: Math.max(...us.map((m) => m.katSira)) + 0.5 }))
       : []),
-  ].sort((a, b) => a.sira - b.sira);
+  ].filter((x) => x.src || x.kenar).sort((a, b) => a.sira - b.sira);
   const adetDegis = (key, fark) => setAdetler((a) => ({ ...a, [key]: Math.max(1, Math.min(5, (a[key] || 1) + fark)) }));
   // adetli (yumurta, köfte): karta her dokunuş bir adet ekler, sol üstteki − bir adet çıkarır, 1'de kaldırır
   const adetliEkle = (key) => {
@@ -116,7 +117,7 @@ export default function Salata({ menu, sepet, boyBaslangic, sepeteKoyKalem, sepe
   }
 
   const boyFiyat = (k) => taban.porsiyonlar.find((x) => x.key === k)?.fiyat;
-  const ozet = [...UCRETSIZ.filter((m) => ucretsiz.includes(m.key)).map((m) => m.ad), ...secim.ucretli.map((k) => { const x = ul.find((y) => y.key === k); return x && (x.adetli && (adetlerEtkin[k] || 1) > 1 ? `${adetlerEtkin[k]} ${x.ad}` : x.ad); }), ...soslar.map((k) => sl.find((x) => x.key === k)?.ad)].filter(Boolean);
+  const ozet = [...us.filter((m) => ucretsiz.includes(m.key)).map((m) => m.ad), ...secim.ucretli.map((k) => { const x = ul.find((y) => y.key === k); return x && (x.adetli && (adetlerEtkin[k] || 1) > 1 ? `${adetlerEtkin[k]} ${x.ad}` : x.ad); }), ...soslar.map((k) => sl.find((x) => x.key === k)?.ad)].filter(Boolean);
 
   return (
     <div className="yap-sayfa salata-sayfa">
@@ -144,7 +145,7 @@ export default function Salata({ menu, sepet, boyBaslangic, sepeteKoyKalem, sepe
         <section className="salata-bolum" id="salata-malzemeler">
           <h2>Malzemelerini seç <small>Ücretsiz</small></h2>
           <div className="salata-izgara">
-            {UCRETSIZ.map((m) => {
+            {us.map((m) => {
               const on = ucretsiz.includes(m.key);
               const foto = m.secim || byoFoto(menu, m) || m.kase;
               return (
@@ -249,6 +250,7 @@ export default function Salata({ menu, sepet, boyBaslangic, sepeteKoyKalem, sepe
 
 // Seçme dairesi için Kendi Sandviçini Yap'taki aynı malzemenin görseli (35–40° açılı) varsa o
 function byoFoto(menu, m) {
+  if (!m.bul) return null;
   const x = (menu?.byo?.malzemeler || []).find((b) => b.foto && m.bul.test(b.ad || ''));
   return x?.foto || null;
 }
@@ -256,7 +258,6 @@ function byoFoto(menu, m) {
 // Kase: boş kase üstüne seçilenler sabit sırayla kat kat biner. Kat görseli olan malzeme kasenin tamamına serilir;
 // henüz kat görseli olmayan eski yığın görselle çevreye oturur; köfte (adetli) kenara, her adet ayrı.
 const CEVRE = [[0, -24], [21, -12], [21, 12], [0, 24], [-21, 12], [-21, -12], [12, -21], [-12, 21], [24, 0], [-24, 0], [-12, -21], [12, 21]];
-const YESILLIK = ['kivircik', 'roka', 'maydanoz'];
 const GK_UST = (k) => `/salata/kat-ust-${k}.webp?v=1`;
 const KENAR = [[22, 30, -12], [-22, 30, 14], [0, 38, 6], [36, 14, -30], [-36, 14, 28]];
 function Kase({ katmanlar, soslar }) {

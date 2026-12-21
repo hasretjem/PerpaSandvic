@@ -42,6 +42,7 @@ const HAZIR_SALATA_FOTO = [
   [/sade/i, 'sade'],
 ];
 export function hazirSalataFoto(m) {
+  if (m?.salata) return m; // yeni menüde hazır salata fotoğrafları Hippos'tan (Salata Ayarları) gelir
   (m?.urunler || []).forEach((u) => {
     if (u.kat !== 'salata' || !u.ad) return;
     const e = HAZIR_SALATA_FOTO.find(([re]) => re.test(u.ad));
