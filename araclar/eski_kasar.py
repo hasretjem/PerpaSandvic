@@ -45,7 +45,7 @@ def uret(W, uclar, tohum):
         m = uc(W, H, x, BANT, en=rs.uniform(40, 50), boy=rs.uniform(40, 50), egim=rs.choice([-0.22, -0.12, 0.12, 0.22]))
         # kenar çizgisi: maskenin biraz büyüğü koyu
         kenar = np.asarray(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3))).astype(np.float32) / 255
-        bas(kenar, rs.randint(0, 800), rs.randint(0, 200), 0.80)
+        bas(kenar, rs.randint(0, 800), rs.randint(0, 200), 0.90)
         yy = np.arange(H, dtype=np.float32)[:, None]
         g = 1 - 0.16 * np.clip((yy - BANT) / 50, 0, 1)
         bas(m, rs.randint(0, 800), rs.randint(0, 200), 1.0)
@@ -56,7 +56,7 @@ def uret(W, uclar, tohum):
         m = serit(W, H, x0, x1, y0, kal, rs.randint(4, 10), rs)
         m = np.asarray(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.8))).astype(np.float32) / 255
         kenar = np.asarray(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3))).astype(np.float32) / 255
-        bas(kenar, rs.randint(0, 800), rs.randint(0, 200), 0.82)
+        bas(kenar, rs.randint(0, 800), rs.randint(0, 200), 0.92)
         bas(m, rs.randint(0, 800), rs.randint(0, 200), 1.0 - 0.04 * j)
     return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), "RGBA")
 

@@ -67,7 +67,7 @@ const ORTUCU_SINIR = 13;
 // Bandın alt kenarı (px) altındaki kata (ya da alt ekmeğin kabuğuna) oturur, uçlar alttakinin üstüne sarkar.
 const SARKAN = { kasar: 31, cedar: 31, 'eski-kasar': 32 };
 
-const gorselYolu = (ad) => `/sandvic/kat/${ad}.webp?v=6`;
+const gorselYolu = (ad) => `/sandvic/kat/${ad}.webp?v=7`;
 
 // Katların yerini hesaplar. secim: [{ key, ad, adet }]. Dönen: { katlar: [{ key, src, x, alt, w, h, z }], yukseklik }
 export function sandvicDiz(ekmek, secim, mod = 'acik') {
