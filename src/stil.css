@@ -983,3 +983,15 @@ button.yap-kart2:active { transform: scale(.985); }
 @keyframes svDus { from { transform: translateY(-460px); opacity: 0; } 35% { opacity: 1; } }
 @keyframes svKalk { to { transform: translateY(-360px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .sv-kat, .sv-kat.gidiyor { animation: none; transition: none; } }
+/* Kaydırınca sahne üstten kısalır (sandviç küçülmez, alt kenara yaslı kalır) */
+.sv-sahne { height: calc(var(--svH, clamp(150px, 25dvh, 240px)) - var(--p, 0) * var(--gizle, 0px)); }
+
+/* Ekmek: boy + tür düğmeleri (Kendi Sandviçini Yap) */
+.yap-sayfa .yap-secim { padding: 8px 12px 6px; border-bottom: 1px solid var(--cizgi); }
+.ekmek-satir { display: grid; grid-template-columns: 1fr 1.25fr; gap: 8px; }
+.segment { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 3px; gap: 3px; border-radius: 14px; background: #EFE8DD; }
+.segment button { min-height: 40px; border-radius: 11px; font-weight: 800; font-size: 15px; color: var(--kahve2); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05; transition: background .15s, color .15s, box-shadow .15s; }
+.segment button.on { background: var(--kart); color: var(--kahve); box-shadow: 0 1px 4px rgba(60, 35, 15, .18); }
+.segment button:active { transform: scale(.96); }
+.segment button.tukendi { opacity: .5; }
+.segment button small { font-size: 11px; font-weight: 700; color: var(--turuncu-k); }
