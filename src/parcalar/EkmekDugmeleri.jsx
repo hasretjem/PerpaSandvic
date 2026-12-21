@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { ekmekEngelli, kalanYazi, tukendiKalan } from '../mantik';
+import { ekmekEngelli, kalanYazi, tukendiKalan, tukendiMi } from '../mantik';
 
-// Kendi Sandviçini Yap: ekmek kartları yerine iki küçük seçim (boy + tür). Ekmeğin kendisi zaten üstteki sandviçte görünür.
-// Tükenen ekmek seçilemez; kasada süre verildiyse "x dk sonra sıcak" uyarısı aynen çıkar (EkmekSecici ile aynı kurallar).
+// Kendi Sandviçini Yap: ekmek kartları yerine dört doğrudan ekmek düğmesi; büyükler solda, küçükler sağda birlikte.
+// Ekmeğin görüntüsü zaten üstteki sandviçte. Tükenen ekmek seçilemez; kasada süre verildiyse "x dk sonra sıcak" uyarısı çıkar.
 const turOf = (k) => k.tur || (/kepek|tah[ıi]l|domates/i.test(`${k.kod} ${k.ad} ${k.kisa}`) ? 'kepek' : 'beyaz');
-const BOYLAR = [['buyuk', 'Büyük'], ['normal', 'Küçük']];
-const TURLER = [['beyaz', 'Beyaz'], ['kepek', 'Tam tahıllı']];
+// Gramajlar (Hasret, 21 Aralık): büyük beyaz 160 g, domatesli fesleğenli 130 g, küçükler 95 g
+const gram = (k) => (k.boy === 'buyuk' ? (turOf(k) === 'kepek' ? 130 : 160) : 95);
+const tamAd = (k) => String(k.ad || k.kisa || '').replace(/\s*Ekme[ğg]i\s*$/i, '');
 
 export default function EkmekDugmeleri({ kartlar, secili, sec }) {
   const [uyari, setUyari] = useState(null);
@@ -15,56 +16,41 @@ export default function EkmekDugmeleri({ kartlar, secili, sec }) {
     return () => clearTimeout(t);
   }, [uyari]);
   const kart = kartlar.find((k) => k.kod === secili) || null;
-  const boy = kart?.boy || 'buyuk';
-  const tur = kart ? turOf(kart) : 'beyaz';
-  const bul = (b, t) => kartlar.find((k) => k.boy === b && turOf(k) === t);
-  const musait = (k) => k && !ekmekEngelli(k);
-
-  // Boy değişince aynı tür, o tükendiyse diğer tür; tür değişince aynı boy, o tükendiyse diğer boy
-  const boyHedef = (b) => [bul(b, tur), bul(b, tur === 'beyaz' ? 'kepek' : 'beyaz')].find(musait);
-  const turHedef = (t) => [bul(boy, t), bul(boy === 'buyuk' ? 'normal' : 'buyuk', t)].find(musait);
-  const varMi = (b, t) => (b ? kartlar.some((k) => k.boy === b) : kartlar.some((k) => turOf(k) === t));
-
-  function dokun(hedef, yedekKod) {
-    if (hedef) sec(hedef);
-    else setUyari(yedekKod);
-  }
-
+  const sirali = (b) => kartlar.filter((k) => k.boy === b).sort((x, y) => (turOf(x) === 'beyaz' ? -1 : 1) - (turOf(y) === 'beyaz' ? -1 : 1));
+  const gruplar = [sirali('buyuk'), sirali('normal')].filter((g) => g.length);
+  const uyariKart = kartlar.find((k) => k.kod === uyari);
   const secKalan = kart ? tukendiKalan(kart) : null;
+
   return (
     <div className="ekmek-secim2">
-      <div className="ekmek-satir">
-        <div className="segment" role="radiogroup" aria-label="Ekmek boyu">
-          {BOYLAR.filter(([b]) => varMi(b)).map(([b, ad]) => {
-            const h = boyHedef(b);
-            const on = boy === b;
-            return (
-              <button type="button" key={b} role="radio" aria-checked={on} className={`${on ? 'on' : ''} ${h ? '' : 'tukendi'}`}
-                onClick={() => (on ? null : dokun(h, `boy:${b}`))}>
-                {ad}{!h && <small>Tükendi</small>}
-              </button>
-            );
-          })}
-        </div>
-        <div className="segment" role="radiogroup" aria-label="Ekmek türü">
-          {TURLER.filter(([t]) => varMi(null, t)).map(([t, ad]) => {
-            const h = turHedef(t);
-            const on = tur === t;
-            return (
-              <button type="button" key={t} role="radio" aria-checked={on} className={`${on ? 'on' : ''} ${h ? '' : 'tukendi'}`}
-                onClick={() => (on ? null : dokun(h, `tur:${t}`))}>
-                {ad}{!h && <small>Tükendi</small>}
-              </button>
-            );
-          })}
-        </div>
+      <div className="ekmek-4" role="radiogroup" aria-label="Ekmek">
+        {gruplar.map((g) => (
+          <div className="ekmek-4-grup" key={g[0].boy}>
+            {g.map((k) => {
+              const engel = ekmekEngelli(k);
+              const on = !engel && secili === k.kod;
+              const kalan = tukendiKalan(k);
+              return (
+                <button
+                  type="button" key={k.kod} role="radio" aria-checked={on} aria-disabled={engel}
+                  className={`${on ? 'on' : ''} ${engel ? 'tukendi' : ''}`}
+                  onClick={() => (engel ? setUyari(k.kod) : on ? null : sec(k))}
+                >
+                  <span className="ekmek-4-ad">{tamAd(k)}</span>
+                  <small>({gram(k)} g)</small>
+                  {tukendiMi(k) && <b className={kalan != null ? 'sure' : ''}>{kalan != null ? `${kalanYazi(kalan)} dk` : 'Tükendi'}</b>}
+                </button>
+              );
+            })}
+          </div>
+        ))}
       </div>
       {secKalan != null ? (
         <p className="ekmek-uyari" role="status">
           {kart.kisa} <b>{kalanYazi(secKalan)}</b> dk sonra sıcak sıcak çıkıyor 🙂 Siparişin ekmek fırından çıkınca hazırlanıp gönderilir.
         </p>
-      ) : uyari && (
-        <p className="ekmek-uyari tk" role="status">Bu ekmek şu an tükendi, diğer ekmeklerden seçebilirsin.</p>
+      ) : uyariKart && (
+        <p className="ekmek-uyari tk" role="status">{uyariKart.kisa} şu an tükendi, diğer ekmeklerden seçebilirsin.</p>
       )}
     </div>
   );
