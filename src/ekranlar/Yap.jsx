@@ -1,10 +1,15 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { TL, byoFiyat, byoKalemi, ekmekKartlari, ekmekEngelli, tukendiMi } from '../mantik';
-import EkmekSecici, { useEkmekSayaci } from '../parcalar/EkmekSecici';
+import { useEkmekSayaci } from '../parcalar/EkmekSecici';
+import EkmekDugmeleri from '../parcalar/EkmekDugmeleri';
 import { git, geri } from '../yonlendirme';
 import { Gorsel, Ikon, NotPenceresi } from '../parcalar/parcalar';
+import SandvicYigin from '../parcalar/SandvicYigin';
+import { ekmekKati, malzemeGorseli } from '../sandvic';
 
-// Kendi sandviçini yap: Kahvaltı ve Sandviç'te aynı ekran. Animasyon yok.
+// Kendi sandviçini yap: Kahvaltı ve Sandviç'te aynı ekran. Üstte seçilen ekmekle yandan kesit sandviç:
+// dokunulan malzeme düşüp yerine oturur, sepete eklenince sandviç sıkıca kapanır. Malzemeler aşağı kaydırılınca sandviç
+// küçülmeden yukarı kayar (üst ekmek başlığın altına girer), yukarı dönünce tam görünür. Ekmek: boy + tür düğmeleri.
 export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepetAdet }) {
   const byo = menu?.byo;
   const [ekmekKod, setEkmekKod] = useState(null);
@@ -12,6 +17,13 @@ export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepetAdet }) {
   const [not, setNot] = useState('');
   const [notAcik, setNotAcik] = useState(false);
   const [eklendi, setEklendi] = useState(false);
+  const [kapali, setKapali] = useState(false);
+  const sayfaRef = useRef(null);
+  // Malzeme listesi kaydırıldıkça 0 → 1: sandviç alanı üstten kısalır
+  const kaydir = (e) => {
+    const p = Math.max(0, Math.min(1, e.currentTarget.scrollTop / 90));
+    sayfaRef.current?.style.setProperty('--p', p.toFixed(3));
+  };
 
   // Sandviç sayfasındaki ekmek kartlarının aynısı (boy + ekmek tek seçimde), tek satırda
   const ekmekFiyat = (k) => byo?.ekmekler?.find((e) => e.key === k.ekmekKey)?.fiyat?.[k.boy];
@@ -31,8 +43,18 @@ export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepetAdet }) {
   }, [tukenenSecili.join(',')]); // eslint-disable-line react-hooks/exhaustive-deps
   const fiyat = byo ? byoFiyat(byo, boy, seciliEkmek, secim) : 0;
   const secilenler = Object.entries(secim).filter(([, a]) => a > 0);
+  const ekmek = useMemo(() => ekmekKati(kart), [kart?.boy, kart?.tur, kart?.kod]); // eslint-disable-line react-hooks/exhaustive-deps
+  const yiginSecim = useMemo(() => secilenler.map(([key, adet]) => ({ key, adet, ad: byo?.malzemeler?.find((m) => m.key === key)?.ad })),
+    [JSON.stringify(secim), byo]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Bu ekmeğin malzeme katlarını boşta önceden yükle: dokununca görsel hazır olsun
+  useEffect(() => {
+    if (!ekmek) return undefined;
+    const t = setTimeout(() => malzemeler.forEach((m) => { const src = malzemeGorseli(m.ad, ekmek); if (src) new Image().src = src; }), 600);
+    return () => clearTimeout(t);
+  }, [ekmek, malzemeler]);
 
   function degistir(key, fark) {
+    if (eklendi) return;
     setSecim((s) => {
       const yeni = Math.max(0, Math.min(5, (s[key] || 0) + fark));
       const kopya = { ...s, [key]: yeni };
@@ -44,11 +66,13 @@ export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepetAdet }) {
   function ekle() {
     sepeteKoyByo(byoKalemi(byo, boy, seciliEkmek, secim, not));
     setEklendi(true);
+    setKapali(true);
     setTimeout(() => {
       setEklendi(false);
+      setKapali(false);
       setSecim({});
       setNot('');
-    }, 1200);
+    }, 1700);
   }
 
   if (!byo) {
@@ -61,27 +85,21 @@ export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepetAdet }) {
   }
 
   return (
-    <div className="yap-sayfa">
+    <div className="yap-sayfa" ref={sayfaRef}>
       <UstSatir sepetAdet={sepetAdet} />
 
+      <SandvicYigin ekmek={ekmek} secim={yiginSecim} kapali={kapali} />
+
       <div className="yap-secim">
-        <EkmekSecici kartlar={kartlar} secili={kart?.kod} sec={(k) => setEkmekKod(k.kod)} sik />
+        <EkmekDugmeleri kartlar={kartlar} secili={kart?.kod} sec={(k) => setEkmekKod(k.kod)} />
       </div>
 
-      <div className="yap-secilen" aria-live="polite">
-        {secilenler.length === 0
-          ? <span className="yap-secilen-bos">Malzemelere dokunarak ekle</span>
-          : secilenler.map(([key, a]) => {
-            const m = malzemeler.find((x) => x.key === key);
-            return (
-              <button type="button" key={key} className="secilen-hap" onClick={() => degistir(key, -a)} aria-label={`${m?.ad} çıkar`}>
-                {m?.ad}{a > 1 ? ` ×${a}` : ''} <Ikon ad="kapat" boyut={14} />
-              </button>
-            );
-          })}
+      {/* Seçilenler artık sandviçte görünüyor; ekran okuyucu için yazılı özet */}
+      <div className="gizli-yazi" aria-live="polite">
+        {kart?.ad}{secilenler.length ? `: ${secilenler.map(([key, a]) => `${malzemeler.find((x) => x.key === key)?.ad || ''}${a > 1 ? ` ×${a}` : ''}`).join(', ')}` : ''}
       </div>
 
-      <div className="malzeme-izgara">
+      <div className="malzeme-izgara" onScroll={kaydir}>
         {malzemeler.map((m, i) => {
           const a = secim[m.key] || 0;
           // Tükenen malzeme yerinde kalır; gri, "Tükendi" yazar, eklenemez
