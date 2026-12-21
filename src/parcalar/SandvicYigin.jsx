@@ -28,10 +28,10 @@ export default function SandvicYigin({ ekmek, secim, kapali }) {
   // Ölçek açık dizime göre: kapanırken sandviç büyümez, yerinde sıkışır
   const yuk = Math.max(acik.yukseklik, 420);
   const olcek = kutu.w && kutu.h ? Math.min((kutu.w * 0.94) / SAHNE_G, (kutu.h - 14) / yuk, 0.62) : 0;
-  // Kaydırınca gizlenecek kısım: sandviçin üstündeki boşluk + üst ekmeğin ~%72'si; en az 70 px görünür kalır
+  // Kaydırınca gizlenecek kısım: sandviçin üstündeki boşluk + üst ekmeğin ~%55'i; en az 70 px görünür kalır
   const ust = dizim.katlar.find((k) => k.key === 'ekmek-ust');
   const ustBos = kutu.h - 10 - dizim.yukseklik * olcek;
-  const gizle = ust && olcek ? Math.max(0, Math.min(kutu.h - 70, ustBos + ust.h * 0.72 * olcek)) : 0;
+  const gizle = ust && olcek ? Math.max(0, Math.min(kutu.h - 70, ustBos + ust.h * 0.55 * olcek)) : 0;
 
   return (
     <div className={`sv-sahne ${kapali ? 'kapali' : ''}`} ref={kutuRef} aria-hidden="true"
