@@ -112,6 +112,11 @@ export default function Menu({ menu, katKey, sepet, ekle, azalt, sepetAdet, sepe
               <div className="urun-izgara">
                 {g.urunler.map((u) => <SandvicKarti key={u.key} u={u} sepet={sepet} menu={menu} />)}
               </div>
+            ) : g.urunler[0]?.tip === 'yemek' && kat?.key === 'salata' ? (
+              // Salatalar: sandviçteki gibi 2 sütun, büyük fotoğraf, altında küçük/büyük düğmeleri
+              <div className="urun-izgara">
+                {g.urunler.map((u) => <YemekSatiri key={u.key} u={u} sepet={sepet} ekle={ekle} azalt={azalt} kart />)}
+              </div>
             ) : g.urunler[0]?.tip === 'yemek' ? (
               <div className="yemek-liste">
                 {g.urunler.map((u) => <YemekSatiri key={u.key} u={u} sepet={sepet} ekle={ekle} azalt={azalt} />)}
@@ -317,7 +322,7 @@ function UrunKarti({ u, sepet, ekle: ekleDogrudan, azalt }) {
   );
 }
 
-function YemekSatiri({ u, sepet, ekle, azalt }) {
+function YemekSatiri({ u, sepet, ekle, azalt, kart = false }) {
   const sandvic = u.tip === 'sandvic';
   const porsiyonlar = sandvic
     ? [['normal', 'Küçük ekmek'], ['buyuk', 'Büyük ekmek']].filter(([b]) => u.boylar?.[b]).map(([b, ad]) => [b, ad, u.boylar[b].fiyat])
@@ -328,7 +333,7 @@ function YemekSatiri({ u, sepet, ekle, azalt }) {
   const ekleVeyaSor = (p) => (u.secenekler?.length ? git(`/urun/${encodeURIComponent(u.key)}/${p}`) : ekle(u, p));
   const tk = hepsiYok(u);
   return (
-    <div className={`yemek-satiri ${tk ? 'tukendi' : ''}`}>
+    <div className={`yemek-satiri ${kart ? 'yemek-kart' : ''} ${tk ? 'tukendi' : ''}`}>
       <button type="button" className="yemek-foto" onClick={() => git(`/urun/${encodeURIComponent(u.key)}`)} aria-label={`${u.ad} ayrıntısı`}>
         <Gorsel src={u.foto} ad={u.ad} />
         {adetli && <span className="adet-rozet">1 adet</span>}
@@ -360,7 +365,7 @@ function YemekSatiri({ u, sepet, ekle, azalt }) {
                   <Sayac adet={adet} artiPasif={!sandvic && eklenebilir(sepet, u, p) <= 0} onArti={() => ekleVeyaSor(p)} onEksi={() => azalt(u.key, p)} />
                 ) : (
                   <button type="button" className="porsiyon-hap" onClick={() => ekleVeyaSor(p)}>
-                    <span>{ad}{kalan != null && <i className="son-adet">Son {kalan}</i>}</span>
+                    <span>{kart ? String(ad).replace(/ boy$/i, '') : ad}{kalan != null && <i className="son-adet">Son {kalan}</i>}</span>
                     <b>{TL(fiyat)}</b>
                   </button>
                 )}

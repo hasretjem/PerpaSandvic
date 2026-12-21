@@ -959,3 +959,15 @@ button.yap-kart2:active { transform: scale(.985); }
 .salata-son-adet { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); padding: 3px 10px; border-radius: 999px; background: var(--turuncu); color: #fff; font-weight: 800; font-size: 13px; white-space: nowrap; box-shadow: var(--golge); }
 /* Gölge artık kat görsellerinin içinde (her telefonda aynı görünür, kaydırmayı yormaz) */
 .salata-katman.tam { filter: saturate(1.2) contrast(1.05); }
+/* Salatalar: 2 sütunlu kart (sandviç gibi) — büyük kare fotoğraf, altında ad ve alt alta küçük/büyük düğmeleri */
+.yemek-satiri.yemek-kart { grid-template-columns: 1fr; padding: 0; gap: 0; overflow: hidden; align-content: start; }
+.yemek-kart .yemek-foto { width: 100%; height: auto; aspect-ratio: 1 / 1; border-radius: 0; }
+.yemek-kart .yemek-sag { padding: 10px 10px 12px; gap: 8px; }
+.yemek-kart .yemek-isim { font-size: 17px; min-height: 2.4em; }
+.yemek-kart .porsiyonlar, .yemek-kart .porsiyonlar:has(> .porsiyon:only-child) { grid-template-columns: 1fr; gap: 6px; }
+.yemek-kart .porsiyon-hap { flex-direction: row; justify-content: space-between; align-items: center; min-height: 46px; padding: 6px 12px; }
+.yemek-kart .porsiyon-hap span { font-size: 15px; }
+.yemek-kart .porsiyon-hap b { font-size: 17px; }
+.yemek-kart .porsiyon .sayac { height: 46px; }
+.yemek-kart .porsiyon .sayac button { width: 44px; height: 46px; }
+.yemek-kart .tukendi-serit { text-align: center; }
