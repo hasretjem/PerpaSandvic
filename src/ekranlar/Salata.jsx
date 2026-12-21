@@ -44,7 +44,7 @@ export default function Salata({ menu, sepet, boyBaslangic, sepeteKoyKalem, sepe
     ...us.filter((m) => ucretsiz.includes(m.key)).map((m) => ({ key: m.key, src: m.key === 'roka' && !ucretsiz.includes('kivircik') ? '/salata/kat-roka-taban.webp' : m.kat || m.kase || byoFoto(menu, m), tam: !!m.kat, sira: m.katSira })),
     ...secim.ucretli.map((k) => ul.find((x) => x.key === k)).filter(Boolean).map((x) => ({
       key: x.key, src: x.kat || x.kase || (x.salataKey ? null : x.foto), tam: !!x.kat, sira: x.katSira ?? katSirasi(x.key, x.ad),
-      menu: !!x.menu && !String(x.kase || '').startsWith('/salata/'), kenar: x.adetli && !!x.kenarGorsel, kenarSrc: x.kenarGorsel, adet: adetlerEtkin[x.key] || 1,
+      menu: !!x.menu && !String(x.kase || '').startsWith('/salata/'), kenar: x.adetli && !!x.kenarGorsel, kenarSrc: x.kenarGorsel, kenarBoy: x.kenarBoy, adet: adetlerEtkin[x.key] || 1,
     })),
     // Malzeme çoğalınca seçilen yeşilliğin birkaç yaprağı üstte de görünür (turşuların üstü, ücretlilerin altı)
     ...(ucretsiz.filter((k) => !us.find((m) => m.key === k)?.yesillik).length + secim.ucretli.length > 2
@@ -273,7 +273,7 @@ function Kase({ katmanlar, soslar }) {
           if (x.kenar) {
             return Array.from({ length: x.adet }).map((_, i) => {
               const [kx, ky, kd] = KENAR[k++ % KENAR.length];
-              return <img key={`${x.key}-${i}`} className="salata-katman kenar" src={fotoKaynak(x.kenarSrc || x.src)} alt="" style={{ zIndex: 50 + z, '--x': `${kx}%`, '--y': `${ky}%`, '--b': '40%', '--d': `${kd}deg` }} />;
+              return <img key={`${x.key}-${i}`} className="salata-katman kenar" src={fotoKaynak(x.kenarSrc || x.src)} alt="" style={{ zIndex: 50 + z, '--x': `${kx}%`, '--y': `${ky}%`, '--b': `${x.kenarBoy || 40}%`, '--d': `${kd}deg` }} />;
             });
           }
           const [px, py] = yiginSay === 1 ? [0, 0] : CEVRE[c++ % CEVRE.length];

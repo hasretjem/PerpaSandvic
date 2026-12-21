@@ -121,13 +121,16 @@ export function ucretliListe(menu, boy = 'kucuk') {
     })
     : [];
   const ayarli = menu?.salata?.ucretli;
-  const ekstralar = Array.isArray(ayarli) ? ayarli.map((x) => {
+  // Hippos eski sürümle yayınladıysa görseli eksik kalan malzemeye sitedeki görsel
+  const VARS = { 'yaprak-sarma': { secim: '/salata/secim-yaprak-sarma.webp?v=1', kenar: '/salata/yaprak-sarma-1.webp?v=1', kenarBoy: 36 } };
+  const ekstralar = Array.isArray(ayarli) ? ayarli.map((h) => {
+    const x = { ...(VARS[h.key] || {}), ...Object.fromEntries(Object.entries(h).filter(([, v]) => v != null && v !== '')) };
     const b = boy === 'buyuk' && x.urunIdBuyuk != null;
     const urunId = b ? x.urunIdBuyuk : x.urunId;
     const fiyat = b ? x.fiyatBuyuk : x.fiyat;
     const stok = b ? x.stokBuyuk : x.stok;
     return {
-      key: x.key, ad: x.ad, foto: fy(x.secim) || fy(x.urunFoto), kat: fy(x.kat), kase: null, kenarGorsel: fy(x.kenar),
+      key: x.key, ad: x.ad, foto: fy(x.secim) || fy(x.urunFoto), kat: fy(x.kat), kase: null, kenarGorsel: fy(x.kenar), kenarBoy: Number(x.kenarBoy) || null,
       adetli: !!x.adetli, fiyat: fiyat ?? null, urunId: urunId ?? null, salataKey: x.key,
       stok: Number.isFinite(stok) ? stok : null, tukendi: tukendiMi(x) || stok === 0, yakinda: fiyat == null || urunId == null,
       katSira: Number.isFinite(Number(x.katSira)) ? Number(x.katSira) : KAT_SIRASI.length - 1,
