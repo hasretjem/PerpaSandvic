@@ -43,7 +43,7 @@ export default function SandvicYigin({ ekmek, secim, kapali }) {
               <img
                 key={k.key} src={k.src} alt="" draggable="false"
                 className={`sv-kat ${k.key.startsWith('ekmek') ? 'ekmek' : ''} ${k.gidiyor ? 'gidiyor' : ''}`}
-                style={{ left: k.x, bottom: k.alt, width: k.w, height: k.h, zIndex: k.z }}
+                style={{ left: k.x, bottom: k.alt, width: k.w, height: k.h, zIndex: k.z, scale: k.ayna ? '-1 1' : undefined }}
               />
             ))}
           </div>

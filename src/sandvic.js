@@ -12,7 +12,7 @@ const KATLAR = [
   [/(^|\s)bal(\s|$)/, 'bal', 11, 14],
   [/[çc]ikolata|nutella|f[ıi]nd[ıi]k\s*krem/, 'cikolata', 11, 16],
   [/kaymak/, 'kaymak', 12, 22],
-  [/eski\s*ka[şs]ar/, 'eski-kasar', 23, 26],
+  [/eski\s*ka[şs]ar/, 'eski-kasar', 23, 20],
   [/[çc]edd?ar|burger/, 'cedar', 21, 20],
   [/ka[şs]ar/, 'kasar', 20, 20],
   [/beyaz\s*peynir/, 'beyaz-peynir', 22, 26],
@@ -65,16 +65,17 @@ const ORTUCU_SINIR = 13;
 
 // Sarkan dilimler (kaşar, çedar): görselin üstünde ince bir dilim bandı, altında sarkan üçgen uçlar var.
 // Bandın alt kenarı (px) altındaki kata (ya da alt ekmeğin kabuğuna) oturur, uçlar alttakinin üstüne sarkar.
-const SARKAN = { kasar: 31, cedar: 31 };
+const SARKAN = { kasar: 31, cedar: 31, 'eski-kasar': 32 };
 
-const gorselYolu = (ad) => `/sandvic/kat/${ad}.webp?v=4`;
+const gorselYolu = (ad) => `/sandvic/kat/${ad}.webp?v=6`;
 
 // Katların yerini hesaplar. secim: [{ key, ad, adet }]. Dönen: { katlar: [{ key, src, x, alt, w, h, z }], yukseklik }
 export function sandvicDiz(ekmek, secim, mod = 'acik') {
   if (!ekmek) return { katlar: [], yukseklik: 0 };
   const on = ekmek.kucuk ? 'k' : 'b';
   const altAd = `ekmek-${ekmek.ad}-alt`;
-  const ortu = (gorsel) => ORTU[`${ekmek.ad}|${gorsel}`] || [0, 999];
+  // Sarkan dilimler (kaşar, çedar) kabuğa oturur, alttan iç yüz zaten çizilmez: örtücü sayılır, yerinde kalır
+  const ortu = (gorsel) => (SARKAN[gorsel] ? [0, 0] : ORTU[`${ekmek.ad}|${gorsel}`] || [0, 999]);
   const ustAd = `ekmek-${ekmek.ad}-ust`;
   const malz = [];
   secim.forEach((s) => {
@@ -117,19 +118,28 @@ export function sandvicDiz(ekmek, secim, mod = 'acik') {
     if (i === 0) top = taban - o.h;
     else if (i === 1) top = onceki.top + (KAT_OLCU[altAd].ic || o.h / 2) - 6 - o.h + ortu(x.gorsel)[0]; // ilk kat kabuğa otursun, iç yüzün yerini örtsün
     else {
+      // gövde: görselin alttaki akmalar hariç kısmı (sürülenlerde akma alttakinin üstüne sarkar)
+      const gv = o.g || o.h;
       const g = Math.min(Math.floor(liste[i - 1].kalinlik * c), Math.floor(onceki.h * 0.85));
-      top = onceki.top + onceki.h - g - o.h + Math.floor(o.h * 0.12);
+      top = onceki.top + onceki.h - g - gv + Math.floor(gv * 0.12);
     }
     katlar.push({ key: x.key, src: gorselYolu(x.ad), x: (SAHNE_G - o.w) / 2, y: top, w: o.w, h: o.h, z: i + 1, ilk: i === 1 });
-    onceki = { top, h: o.h };
+    onceki = { top, h: o.g || o.h };
   });
+  // En alttaki kat hâlâ ekmeği tam örtmüyorsa (yalnız zeytin, yumurta, salatalık seçilmişse) arada zemin görünmesin:
+  // aynı katın bir kopyası biraz kaydırılmış olarak arkasına çizilir, boşlukları doldurur
+  const ilkKat = katlar.find((k) => k.ilk);
+  if (ilkKat && malz.length && ortu(malz[0].gorsel)[1] > ORTUCU_SINIR) {
+    const kopya = { ...ilkKat, key: `${ilkKat.key}~arka`, ayna: true, y: ilkKat.y + 3, z: ilkKat.z - 0.5, ilk: false }; // aynalı: ekmeğin dışına taşmaz
+    katlar.push(kopya);
+  }
   const uo = KAT_OLCU[ustAd];
   const g = Math.min(Math.floor(liste[liste.length - 1].kalinlik * c), Math.floor(onceki.h * 0.85));
   const ustTop = onceki.top + onceki.h - g - uo.h + Math.floor(uo.h * 0.10);
   katlar.push({ key: 'ekmek-ust', src: gorselYolu(ustAd), x: (SAHNE_G - uo.w) / 2, y: ustTop, w: uo.w, h: uo.h, z: liste.length + 1 });
   // alt: katın alt kenarının sahne tabanına uzaklığı (alt ekmek hep 0'da durur, yeni kat gelince alttakiler kıpırdamaz)
   const enUst = Math.min(...katlar.map((k) => k.y));
-  return { katlar: katlar.map((k) => ({ ...k, alt: -(k.y + k.h) })), yukseklik: -enUst };
+  return { katlar: katlar.map((k) => ({ ...k, z: Math.round(k.z * 2), alt: -(k.y + k.h) })), yukseklik: -enUst };
 }
 
 // Sitede kat görseli olan bütün dosyalar (önceden yüklemek için)
