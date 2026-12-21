@@ -4,7 +4,7 @@ import { SAHNE_G, sandvicDiz } from '../sandvic';
 // Yandan kesit sandviç: seçilen malzeme yukarıdan düşüp kendi sırasındaki yerine oturur, çıkarılınca kalkar.
 // Seçerken katlar açık durur; kapali (sepete eklenirken) olunca sıkıca kapanır. Sahneye sığacak kadar küçülür.
 // Sayfadaki --p (0 → 1, malzeme listesi kaydırıldıkça) arttıkça sahne üstten kısalır: sandviç aynı boyda kalır,
-// üst ekmeğin büyük kısmı başlığın altına girer (salatadaki yarım kase gibi).
+// sandviçin üstündeki boşluk kapanır, sandviç bütün görünür kalır.
 export default function SandvicYigin({ ekmek, secim, kapali }) {
   const kutuRef = useRef(null);
   const [kutu, setKutu] = useState({ w: 0, h: 0 });
@@ -28,10 +28,9 @@ export default function SandvicYigin({ ekmek, secim, kapali }) {
   // Ölçek açık dizime göre: kapanırken sandviç büyümez, yerinde sıkışır
   const yuk = Math.max(acik.yukseklik, 420);
   const olcek = kutu.w && kutu.h ? Math.min((kutu.w * 0.94) / SAHNE_G, (kutu.h - 14) / yuk, 0.62) : 0;
-  // Kaydırınca gizlenecek kısım: sandviçin üstündeki boşluk + üst ekmeğin ~%55'i; en az 70 px görünür kalır
-  const ust = dizim.katlar.find((k) => k.key === 'ekmek-ust');
+  // Kaydırınca yalnız sandviçin üstündeki boşluk gizlenir; üst ekmek hep tam görünür (Hasret, 21 Aralık: "daha az kaysın")
   const ustBos = kutu.h - 10 - dizim.yukseklik * olcek;
-  const gizle = ust && olcek ? Math.max(0, Math.min(kutu.h - 70, ustBos + ust.h * 0.55 * olcek)) : 0;
+  const gizle = olcek ? Math.max(0, Math.min(kutu.h - 70, ustBos - 6)) : 0;
 
   return (
     <div className={`sv-sahne ${kapali ? 'kapali' : ''}`} ref={kutuRef} aria-hidden="true"
