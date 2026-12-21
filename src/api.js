@@ -32,7 +32,8 @@ export function malzemeFotoPaylas(m) {
 }
 // Hazır salataların yeni fotoğrafları (Hasret 21 Aralık'ta onayladı); siteyle birlikte gelir, Hippos'taki eski fotoğrafın yerine geçer
 const HAZIR_SALATA_FOTO = [
-  [/ka[şs]ar|kar[ıi][şs][ıi]k/i, null],
+  [/kar[ıi][şs][ıi]k/i, null],
+  [/ka[şs]ar/i, 'kasar-peynirli'],
   [/[şs]i?n[ıi]tzel/i, 'sinitzelli'],
   [/soya/i, 'soya-tavuklu'],
   [/tiftik/i, 'tiftik-tavuklu'],
@@ -45,7 +46,7 @@ export function hazirSalataFoto(m) {
     if (u.kat !== 'salata' || !u.ad) return;
     const e = HAZIR_SALATA_FOTO.find(([re]) => re.test(u.ad));
     if (!e || !e[1]) return;
-    u.foto = `/salata/hazir/${e[1]}.webp?v=1`;
+    u.foto = `/salata/hazir/${e[1]}.webp?v=2`;
     u.dekupe = false;
   });
   return m;
