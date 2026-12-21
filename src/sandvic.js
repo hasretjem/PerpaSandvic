@@ -63,7 +63,7 @@ const SUREN_SIRA = 20; // bundan küçük sıradakiler sürülür (ezme, krem pe
 // Alt ekmeğin iç yüzünü (binde) en çok bu kadar açık bırakan malzeme "örtücü" sayılır (domates, salam, kıvırcık, eski kaşar...)
 const ORTUCU_SINIR = 13;
 
-const gorselYolu = (ad) => `/sandvic/kat/${ad}.webp?v=2`;
+const gorselYolu = (ad) => `/sandvic/kat/${ad}.webp?v=3`;
 
 // Katların yerini hesaplar. secim: [{ key, ad, adet }]. Dönen: { katlar: [{ key, src, x, alt, w, h, z }], yukseklik }
 export function sandvicDiz(ekmek, secim, mod = 'acik') {
