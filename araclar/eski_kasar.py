@@ -7,6 +7,11 @@ from PIL import Image, ImageFilter, ImageEnhance
 K = sys.argv[1]; os.chdir(K)
 y = "yedek-dolgu/kesik/eski-kasar.png"
 blok = Image.open(y).convert("RGBA")            # 900x148, ortasında çatlak (x≈447)
+# Kalıbın saydam köşeleri RGB'ye çevrilince siyah çıkıyordu (sol uçtaki koyu leke): saydam yerler kaşar rengiyle dolsun
+_b = np.asarray(blok).astype(np.float32); _op = _b[..., 3] > 200
+_renk = np.median(_b[_op][:, :3], axis=0)
+_b[~_op, :3] = _renk; _b[..., 3] = 255
+blok = Image.fromarray(_b.astype(np.uint8), "RGBA")
 KAL = 38
 
 def dilim(x0, x1, en, seed):
@@ -38,13 +43,18 @@ def diz(W, parcalar):
         d = dilim(x0, x1, en, seed).rotate(aci, resample=Image.BICUBIC, expand=True)
         g = Image.new("RGBA", d.size, (40, 25, 0, 0)); ga = d.getchannel("A").filter(ImageFilter.GaussianBlur(2)).point(lambda v: int(v * 0.35))
         g.putalpha(ga)
-        c.alpha_composite(g, (x + 2, yy + 3))          # alttakine düşen hafif gölge
+        golge = Image.new("RGBA", (W, H), (0, 0, 0, 0)); golge.alpha_composite(g, (x + 2, yy + 3))
+        # gölge yalnız alttaki dilimin üstüne düşsün: dilimlerin dışında (sol uçta) koyu leke kalmasın (Hasret, 21 Aralık)
+        ga2 = np.minimum(np.asarray(golge.getchannel("A")), np.asarray(c.getchannel("A")))
+        golge.putalpha(Image.fromarray(ga2.astype(np.uint8)))
+        c.alpha_composite(golge)
         c.alpha_composite(d, (x, yy))
     c = c.filter(ImageFilter.SMOOTH) if False else c
     return c.crop(c.getbbox())
 
 os.makedirs("yedek-dolgu/kesik-kucuk", exist_ok=True)
-b = diz(900, [(0, 12, 330, 1.2, 20, 420, 3), (300, 6, 330, 0.0, 470, 880, 5), (575, 12, 325, -1.0, 30, 400, 7)])
-k = diz(600, [(0, 10, 320, 1.0, 20, 420, 3), (280, 6, 320, -0.8, 470, 880, 5)])
+# Dilimler aynı hizada ve düz: altları bir çizgide, alttaki kata boşluksuz otursun (Hasret, 21 Aralık)
+b = diz(900, [(0, 6, 330, 0.0, 20, 420, 3), (300, 6, 330, 0.0, 470, 880, 5), (575, 6, 325, 0.0, 30, 400, 7)])
+k = diz(600, [(0, 6, 320, 0.0, 20, 420, 3), (280, 6, 320, 0.0, 470, 880, 5)])
 b.save("kesik/eski-kasar.png"); k.save("kesik-kucuk/eski-kasar.png")
 print("büyük", b.size, "küçük", k.size)
