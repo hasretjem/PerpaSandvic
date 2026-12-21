@@ -7,7 +7,7 @@ d = json.load(open(J))["out"]
 def yol(src, e):
     ad = re.search(r"/kat/(.+)\.webp", src).group(1)
     kucuk = e.startswith("kucuk")
-    if ad.endswith("-kabuk"): return f"/tmp/kabuk/{ad}.png"
+    if ad.endswith("-kabuk"): return f"{K}/kabuk/{ad}.png"
     if ad.startswith("ekmek-"): return f"{K}/{'kesik-kucuk' if kucuk else 'kesik'}/{ad}.png"
     return f"{K}/{'kesik-kucuk' if ad.startswith('k-') else 'kesik'}/{ad[2:]}.png"
 hucre = []

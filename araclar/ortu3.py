@@ -2,7 +2,7 @@
 import sys, os, json
 import numpy as np
 from PIL import Image
-K = sys.argv[1]; OLCU = json.loads(open(sys.argv[2]).read().split("=", 1)[1].strip().rstrip(";")); OUT = sys.argv[3]
+K = sys.argv[1]; OLCU = json.loads([l for l in open(sys.argv[2]).read().splitlines() if l.startswith("export const KAT_OLCU")][0].split("=", 1)[1].strip().rstrip(";")); OUT = sys.argv[3]
 EK = {"buyuk-beyaz": "kesik", "domatesli": "kesik", "kucuk-beyaz": "kesik-kucuk", "kucuk-kepek": "kesik-kucuk"}
 malz = sorted(f[:-4] for f in os.listdir(K + "/kesik") if not f.startswith("ekmek"))
 res = {}
