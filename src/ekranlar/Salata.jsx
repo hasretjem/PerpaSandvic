@@ -45,6 +45,10 @@ export default function Salata({ menu, sepet, boyBaslangic, sepeteKoyKalem, sepe
       key: x.key, src: x.kat || x.kase || x.foto, tam: !!x.kat, sira: katSirasi(x.key, x.ad),
       menu: !!x.menu && !String(x.kase || '').startsWith('/salata/'), kenar: x.adetli && !!x.kenarGorsel, kenarSrc: x.kenarGorsel, adet: adetlerEtkin[x.key] || 1,
     })),
+    // Malzeme çoğalınca seçilen yeşilliğin birkaç yaprağı üstte de görünür (turşuların üstü, ücretlilerin altı)
+    ...(ucretsiz.filter((k) => !YESILLIK.includes(k)).length + secim.ucretli.length > 2
+      ? ['kivircik', 'roka'].filter((k) => ucretsiz.includes(k)).map((k) => ({ key: `ust-${k}`, src: GK_UST(k), tam: true, sira: katSirasi('jalapeno') + 0.5 }))
+      : []),
   ].sort((a, b) => a.sira - b.sira);
   const adetDegis = (key, fark) => setAdetler((a) => ({ ...a, [key]: Math.max(1, Math.min(5, (a[key] || 1) + fark)) }));
   // adetli (yumurta, köfte): karta her dokunuş bir adet ekler, sol üstteki − bir adet çıkarır, 1'de kaldırır
@@ -252,6 +256,8 @@ function byoFoto(menu, m) {
 // Kase: boş kase üstüne seçilenler sabit sırayla kat kat biner. Kat görseli olan malzeme kasenin tamamına serilir;
 // henüz kat görseli olmayan eski yığın görselle çevreye oturur; köfte (adetli) kenara, her adet ayrı.
 const CEVRE = [[0, -24], [21, -12], [21, 12], [0, 24], [-21, 12], [-21, -12], [12, -21], [-12, 21], [24, 0], [-24, 0], [-12, -21], [12, 21]];
+const YESILLIK = ['kivircik', 'roka', 'maydanoz'];
+const GK_UST = (k) => `/salata/kat-ust-${k}.webp?v=1`;
 const KENAR = [[22, 30, -12], [-22, 30, 14], [0, 38, 6], [36, 14, -30], [-36, 14, 28]];
 function Kase({ katmanlar, soslar }) {
   let c = 0;
