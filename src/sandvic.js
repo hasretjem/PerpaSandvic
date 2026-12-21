@@ -65,9 +65,9 @@ const ORTUCU_SINIR = 13;
 
 // Sarkan dilimler (kaşar, çedar): görselin üstünde ince bir dilim bandı, altında sarkan üçgen uçlar var.
 // Bandın alt kenarı (px) altındaki kata (ya da alt ekmeğin kabuğuna) oturur, uçlar alttakinin üstüne sarkar.
-const SARKAN = { kasar: 31, cedar: 31 };
+const SARKAN = { kasar: 13, cedar: 13 }; // bant ince: ekmeğin içinde kalan düz gövde az görünsün (Hasret, 21 Aralık)
 
-const gorselYolu = (ad) => `/sandvic/kat/${ad}.webp?v=9`;
+const gorselYolu = (ad) => `/sandvic/kat/${ad}.webp?v=10`;
 
 // Katların yerini hesaplar. secim: [{ key, ad, adet }]. Dönen: { katlar: [{ key, src, x, alt, w, h, z }], yukseklik }
 export function sandvicDiz(ekmek, secim, mod = 'acik') {
@@ -87,7 +87,9 @@ export function sandvicDiz(ekmek, secim, mod = 'acik') {
   malz.sort((a, b) => a.sira - b.sira);
   // Alt ekmeğin kesik iç yüzü görünmesin: en alttaki malzeme ekmeği tam örtmüyorsa (kaşar üçgenleri, beyaz peynir kalıpları,
   // zeytin halkaları...) seçilenlerden tam örten ilki en alta iner (adet 2 ise iki katı birlikte)
-  if (malz.length && ortu(malz[0].gorsel)[1] > ORTUCU_SINIR) {
+  // Sürülenler (krem peynir, ezme, bal...) hep ekmeğin üstüne sürülür: en altta kalır, yerinden oynamaz
+  const altSuren = malz.length && malz[0].sira < SUREN_SIRA;
+  if (malz.length && !altSuren && ortu(malz[0].gorsel)[1] > ORTUCU_SINIR) {
     const ilk = malz.find((m) => ortu(m.gorsel)[1] <= ORTUCU_SINIR);
     if (ilk) {
       const inen = malz.filter((m) => m.gorsel === ilk.gorsel);
@@ -112,7 +114,7 @@ export function sandvicDiz(ekmek, secim, mod = 'acik') {
         : onceki.top + onceki.h - Math.min(Math.floor(liste[i - 1].kalinlik * c), Math.floor(onceki.h * 0.85)) + 4;
       top = cizgi - bant;
       katlar.push({ key: x.key, src: gorselYolu(x.ad), x: (SAHNE_G - o.w) / 2, y: top, w: o.w, h: o.h, z: i + 1, ilk: i === 1 });
-      onceki = { top, h: bant + 10 }; // üstteki kat banda biraz gömülerek oturur: arada zemin görünmesin
+      onceki = { top, h: bant + 6 }; // üstteki kat banda gömülerek oturur: bant ince bir çizgi kalır, arada zemin görünmez
       return;
     }
     if (i === 0) top = taban - o.h;
@@ -129,7 +131,7 @@ export function sandvicDiz(ekmek, secim, mod = 'acik') {
   // En alttaki kat hâlâ ekmeği tam örtmüyorsa (yalnız zeytin, yumurta, salatalık seçilmişse) arada zemin görünmesin:
   // aynı katın bir kopyası biraz kaydırılmış olarak arkasına çizilir, boşlukları doldurur
   const ilkKat = katlar.find((k) => k.ilk);
-  if (ilkKat && malz.length && ortu(malz[0].gorsel)[1] > ORTUCU_SINIR) {
+  if (ilkKat && malz.length && !altSuren && ortu(malz[0].gorsel)[1] > ORTUCU_SINIR) {
     const kopya = { ...ilkKat, key: `${ilkKat.key}~arka`, ayna: true, y: ilkKat.y + 3, z: ilkKat.z - 0.5, ilk: false }; // aynalı: ekmeğin dışına taşmaz
     katlar.push(kopya);
   }
