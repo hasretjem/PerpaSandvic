@@ -30,18 +30,38 @@ export function malzemeFotoPaylas(m) {
   });
   return m;
 }
+// Hazır salataların yeni fotoğrafları (Hasret 21 Aralık'ta onayladı); siteyle birlikte gelir, Hippos'taki eski fotoğrafın yerine geçer
+const HAZIR_SALATA_FOTO = [
+  [/ka[şs]ar|kar[ıi][şs][ıi]k/i, null],
+  [/[şs]i?n[ıi]tzel/i, 'sinitzelli'],
+  [/soya/i, 'soya-tavuklu'],
+  [/tiftik/i, 'tiftik-tavuklu'],
+  [/ton/i, 'ton-balikli'],
+  [/beyaz peynir/i, 'beyaz-peynirli'],
+  [/sade/i, 'sade'],
+];
+export function hazirSalataFoto(m) {
+  (m?.urunler || []).forEach((u) => {
+    if (u.kat !== 'salata' || !u.ad) return;
+    const e = HAZIR_SALATA_FOTO.find(([re]) => re.test(u.ad));
+    if (!e || !e[1]) return;
+    u.foto = `/salata/hazir/${e[1]}.webp?v=1`;
+    u.dekupe = false;
+  });
+  return m;
+}
 export async function menuGetir() {
   try {
     const m = await rpc('web_menu_oku');
     if (m && m.kategoriler) {
       try { localStorage.setItem(MENU_KOPYA, JSON.stringify(m)); } catch { /* yer yok */ }
-      return malzemeFotoPaylas(m);
+      return hazirSalataFoto(malzemeFotoPaylas(m));
     }
     throw new Error('Menü henüz yayınlanmadı');
   } catch (e) {
     try {
       const k = JSON.parse(localStorage.getItem(MENU_KOPYA) || 'null');
-      if (k) return malzemeFotoPaylas({ ...k, eski: true });
+      if (k) return hazirSalataFoto(malzemeFotoPaylas({ ...k, eski: true }));
     } catch { /* bozuk kopya */ }
     throw e;
   }
