@@ -44,7 +44,7 @@ export default function Salata({ menu, sepet, boyBaslangic, sepeteKoyKalem, sepe
     ...us.filter((m) => ucretsiz.includes(m.key)).map((m) => ({ key: m.key, src: m.key === 'roka' && !ucretsiz.includes('kivircik') ? '/salata/kat-roka-taban.webp' : m.kat || m.kase || byoFoto(menu, m), tam: !!m.kat, sira: m.katSira })),
     ...secim.ucretli.map((k) => ul.find((x) => x.key === k)).filter(Boolean).map((x) => ({
       key: x.key, src: x.kat || x.kase || (x.salataKey ? null : x.foto), tam: !!x.kat, sira: x.katSira ?? katSirasi(x.key, x.ad),
-      menu: !!x.menu && !String(x.kase || '').startsWith('/salata/'), kenar: x.adetli && !!x.kenarGorsel, kenarSrc: x.kenarGorsel, kenarBoy: x.kenarBoy, adet: adetlerEtkin[x.key] || 1,
+      menu: !!x.menu && !String(x.kase || '').startsWith('/salata/'), kenar: !!x.kenarGorsel && (x.adetli || (x.menu && !x.kat)), yigin: !x.adetli, kenarSrc: x.kenarGorsel, kenarBoy: x.kenarBoy, adet: x.adetli ? adetlerEtkin[x.key] || 1 : 1,
     })),
     // Malzeme çoğalınca seçilen yeşilliğin birkaç yaprağı üstte de görünür (turşuların üstü, ücretlilerin altı)
     ...(ucretsiz.filter((k) => !us.find((m) => m.key === k)?.yesillik).length + secim.ucretli.length > 2
@@ -261,21 +261,36 @@ const CEVRE = [[0, -24], [21, -12], [21, 12], [0, 24], [-21, 12], [-21, -12], [1
 const GK_UST = (k) => `/salata/kat-ust-${k}.webp?v=1`;
 // Adetli parçaların yuvaları, kasenin ön yarısında (x %, y %, dönüş): yarım kasede de görünür kalırlar
 const KENAR = [[50, 74, 0], [28, 64, 20], [72, 64, -20], [37, 84, 8], [63, 84, -8]];
+// Az porsiyonlu menü yemeği (pancar gibi) kasenin köşesine dökülmüş tek yığın olur, adetlilerin altında kalır;
+// yığın varken adetliler sağa kayar.
+const YIGIN = [[30, 70, -12], [70, 72, 12]];
+const KENAR_YIGINLI = [[64, 74, -8], [74, 58, -22], [52, 86, 6]];
 function Kase({ katmanlar, soslar }) {
   let c = 0;
   let k = 0;
+  let y = 0;
   const yiginSay = katmanlar.filter((x) => !x.tam && !x.kenar).length;
+  const yiginli = katmanlar.filter((x) => x.kenar && x.yigin).length;
+  const yuvalar = yiginli === 1 ? KENAR_YIGINLI : KENAR;
   return (
     <div className="salata-kase" aria-hidden="true">
       <img className="salata-kase-bos" src="/salata/kase.webp?v=2" alt="" />
       <div className="salata-kase-ic">
         {katmanlar.map((x, z) => {
           if (x.tam) return <img key={x.key} className="salata-katman tam" src={x.src} alt="" style={{ zIndex: z + 1 }} />;
+          if (x.kenar && x.yigin) {
+            const [kx, ky, kd] = YIGIN[y++ % YIGIN.length];
+            return (
+              <div key={x.key} className="salata-kenar-yer" style={{ zIndex: 50 + z }}>
+                <img className="salata-kenar-parca" src={fotoKaynak(x.kenarSrc || x.src)} alt="" style={{ left: `${kx}%`, top: `${ky}%`, width: `${x.kenarBoy || 46}%`, '--d': `${kd}deg` }} />
+              </div>
+            );
+          }
           if (x.kenar) {
             return Array.from({ length: x.adet }).map((_, i) => {
-              const [kx, ky, kd] = KENAR[k++ % KENAR.length];
+              const [kx, ky, kd] = yuvalar[k++ % yuvalar.length];
               return (
-                <div key={`${x.key}-${i}`} className="salata-kenar-yer" style={{ zIndex: 50 + z + Math.round(ky / 10) }}>
+                <div key={`${x.key}-${i}`} className="salata-kenar-yer" style={{ zIndex: 70 + z + Math.round(ky / 10) }}>
                   <img className="salata-kenar-parca" src={fotoKaynak(x.kenarSrc || x.src)} alt="" style={{ left: `${kx}%`, top: `${ky}%`, width: `${x.kenarBoy || 36}%`, '--d': `${kd}deg` }} />
                 </div>
               );
