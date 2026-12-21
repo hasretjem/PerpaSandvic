@@ -1,6 +1,6 @@
 // Kendi Sandviçini Yap: seçilen ekmeğin altı + malzemeler + üstü, yandan kesit katlar halinde.
 // Görseller: public/sandvic/kat (Gemini, 21 Aralık; araç kat_aktar.py). Dizim kuralları tum-katlar/diz.py ile aynı.
-import { KAT_OLCU } from './katOlcu';
+import { KAT_OLCU, ORTU } from './katOlcu';
 
 // Malzeme adı → kat görseli, dizim sırası (alttan üste) ve sıkı dizimde görünen kalınlık.
 // Sıra önemli: ilk eşleşen kazanır (eski kaşar kaşardan, zeytin ezmesi zeytinden, sosis/patates sosisten önce).
@@ -60,6 +60,8 @@ export const SAHNE_G = 1000; // sahne genişliği (görsel pikseli); görseller 
 const ALT_GORUNEN = 112;
 const CARPAN = { acik: 2.1, siki: 1.3 };
 const SUREN_SIRA = 20; // bundan küçük sıradakiler sürülür (ezme, krem peynir, bal...): ikinci kat çizilmez
+// Alt ekmeğin iç yüzünü (binde) en çok bu kadar açık bırakan malzeme "örtücü" sayılır (domates, salam, kıvırcık, eski kaşar...)
+const ORTUCU_SINIR = 13;
 
 const gorselYolu = (ad) => `/sandvic/kat/${ad}.webp?v=1`;
 
@@ -68,16 +70,28 @@ export function sandvicDiz(ekmek, secim, mod = 'acik') {
   if (!ekmek) return { katlar: [], yukseklik: 0 };
   const on = ekmek.kucuk ? 'k' : 'b';
   const altAd = `ekmek-${ekmek.ad}-alt`;
+  const ortu = (gorsel) => ORTU[`${ekmek.ad}|${gorsel}`] || [0, 999];
   const ustAd = `ekmek-${ekmek.ad}-ust`;
   const malz = [];
   secim.forEach((s) => {
     const k = malzemeKati(s.ad);
     if (!k || !KAT_OLCU[`${on}-${k.gorsel}`]) return;
     const tekrar = k.sira < SUREN_SIRA ? 1 : Math.min(2, s.adet || 1);
-    for (let i = 0; i < tekrar; i += 1) malz.push({ key: i ? `${s.key}#${i}` : s.key, ad: `${on}-${k.gorsel}`, sira: k.sira + i * 0.01, kalinlik: k.kalinlik });
+    for (let i = 0; i < tekrar; i += 1) malz.push({ key: i ? `${s.key}#${i}` : s.key, ad: `${on}-${k.gorsel}`, gorsel: k.gorsel, sira: k.sira + i * 0.01, kalinlik: k.kalinlik });
   });
   malz.sort((a, b) => a.sira - b.sira);
-  const liste = [{ key: 'ekmek-alt', ad: altAd, kalinlik: ALT_GORUNEN }, ...malz];
+  // Alt ekmeğin kesik iç yüzü görünmesin: en alttaki malzeme ekmeği tam örtmüyorsa (kaşar üçgenleri, beyaz peynir kalıpları,
+  // zeytin halkaları...) seçilenlerden tam örten ilki en alta iner (adet 2 ise iki katı birlikte)
+  if (malz.length && ortu(malz[0].gorsel)[1] > ORTUCU_SINIR) {
+    const ilk = malz.find((m) => ortu(m.gorsel)[1] <= ORTUCU_SINIR);
+    if (ilk) {
+      const inen = malz.filter((m) => m.gorsel === ilk.gorsel);
+      malz.splice(0, malz.length, ...inen, ...malz.filter((m) => m.gorsel !== ilk.gorsel));
+    }
+  }
+  // Malzeme varsa alt ekmeğin iç yüzü silinmiş (yalnız kabuk) hali çizilir: arada boşluk kalsa da iç yüz görünmez
+  const altCizim = malz.length && KAT_OLCU[`${altAd}-kabuk`] ? `${altAd}-kabuk` : altAd;
+  const liste = [{ key: 'ekmek-alt', ad: altCizim, kalinlik: ALT_GORUNEN }, ...malz];
   const c = CARPAN[mod] || CARPAN.acik;
   const taban = 0; // y değerleri negatif (yukarı doğru); sonda kaydırılır
   const katlar = [];
@@ -86,7 +100,7 @@ export function sandvicDiz(ekmek, secim, mod = 'acik') {
     const o = KAT_OLCU[x.ad];
     let top;
     if (i === 0) top = taban - o.h;
-    else if (i === 1) top = onceki.top + (KAT_OLCU[altAd].ic || o.h / 2) - 6 - o.h; // ilk kat alt ekmeğin iç yüzünü örtsün
+    else if (i === 1) top = onceki.top + (KAT_OLCU[altAd].ic || o.h / 2) - 6 - o.h + ortu(x.gorsel)[0]; // ilk kat kabuğa otursun, iç yüzün yerini örtsün
     else {
       const g = Math.min(Math.floor(liste[i - 1].kalinlik * c), Math.floor(onceki.h * 0.85));
       top = onceki.top + onceki.h - g - o.h + Math.floor(o.h * 0.12);
