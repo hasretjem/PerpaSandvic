@@ -100,7 +100,7 @@ export default function Menu({ menu, katKey, sepet, ekle, azalt, sepetAdet, sepe
       <main className="menu-icerik" onTouchStart={dokunBasla} onTouchEnd={dokunBitir}>
         {!menu && <Yukleniyor satir={6} />}
         {kat?.key === 'salata' && salataTabani(menu) && !tukendiMi(salataTabani(menu)) && (
-          <section className="menu-bolum"><SalataYapKarti /></section>
+          <section className="menu-bolum"><SalataYapKarti menu={menu} /></section>
         )}
         {gruplar.map((g) => (
           <section key={g.key} className="menu-bolum" data-alt={g.key} ref={(el) => { bolumler.current[g.key] = el; }}>
@@ -164,11 +164,16 @@ function YapKarti({ tabak, menu }) {
   );
 }
 
-// "Kendi salatanı yap" kartı (Salatalar'ın en üstünde): kasede birkaç malzeme
-function SalataYapKarti() {
+// "Kendi salatanı yap" kartı (Salatalar'ın en üstünde): Hippos › Kendi Yap Kartları'ndan video yüklenmişse
+// Sandviç/Kahvaltı'daki gibi bir kez oynar; yoksa kasede birkaç malzeme
+function SalataYapKarti({ menu }) {
+  const ayar = menu?.yapKartlari?.salata;
   const katman = (ad, x, y, b) => <img key={ad} src={`/salata/${ad}.webp?v=2`} alt="" className="salata-kart-katman" style={{ left: `${x}%`, top: `${y}%`, width: `${b}%` }} />;
   return (
     <button type="button" className="yap-kart2" onClick={() => git('/salata/kucuk')}>
+      {ayar?.video ? (
+        <span className="yap-kart2-medya"><YapVideo key={`salata:${ayar.video}`} ayar={ayar} /></span>
+      ) : (
       <span className="yap-kart2-medya salata-kart-medya">
         <span className="salata-kart-kase">
           <img src="/salata/kase.webp?v=2" alt="" className="salata-kart-bos" />
@@ -176,6 +181,7 @@ function SalataYapKarti() {
           {katman('sos-hardal', 20, 22, 60)}
         </span>
       </span>
+      )}
       <span className="yap-kart2-alt">
         <b>Kendi salatanı yap</b>
         <small>Kaseni seç, sevdiklerine dokun</small>
