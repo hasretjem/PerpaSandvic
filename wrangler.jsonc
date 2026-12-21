@@ -5,5 +5,9 @@
   "compatibility_date": "2026-11-01",
   "build": { "command": "npm run build" },
   "assets": { "directory": "./dist", "binding": "ASSETS" },
-  "r2_buckets": [{ "binding": "FOTO", "bucket_name": "perpa-foto" }]
+  "r2_buckets": [{ "binding": "FOTO", "bucket_name": "perpa-foto" }],
+  // Deneme (önizleme) adresleri: canlıdaki fotoğrafları okuyabilsin diye aynı kova
+  "previews": {
+    "r2_buckets": [{ "binding": "FOTO", "bucket_name": "perpa-foto" }]
+  }
 }
