@@ -1083,3 +1083,17 @@ button.yap-kart2:active { transform: scale(.985); }
 .tercih-gecen { flex: 1 1 100%; display: flex; align-items: center; gap: 7px; margin: 0; font-size: 14.5px; font-weight: 600; color: #6B4A12; }
 .tercih-gecen i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #E6B84C; }
 @keyframes tercihNabiz { 0% { box-shadow: 0 0 0 0 rgba(230, 184, 76, .6); } 100% { box-shadow: 0 0 0 9px rgba(230, 184, 76, 0); } }
+
+/* Grup siparişi tanıtımı: ana sayfa banner'ı + anlatım penceresi */
+.kampanya-alan .kampanya-grup { background: linear-gradient(135deg, #F6CF7A, #E9B04A); color: #3A2414; }
+.kampanya-grup .kampanya-etiket { color: #7F1D1D; }
+.kampanya-alan .kampanya-grup::after { display: none; }
+.gt p { margin: 0 0 12px; font-size: 17px; line-height: 1.45; color: var(--kahve); }
+.gt ol { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.gt li { display: flex; gap: 12px; align-items: flex-start; font-size: 17px; line-height: 1.4; }
+.gt-ikon { flex: none; width: 44px; height: 44px; border-radius: 50%; background: #8A5A12; display: grid; place-items: center; }
+.gt li:last-child .gt-ikon { background: var(--yesil); }
+.gt .gt-son { padding: 12px 14px; border-radius: 14px; background: #FFF4DC; color: #3A2414; font-weight: 600; }
+.gt .gt-son { margin-bottom: 0; }
+.gt-dugme { width: 100%; }
+.kampanya-alan .kampanya-grup .kampanya-alt { white-space: pre-line; max-width: 100%; font-size: clamp(17px, 2.6dvh, 21px); }

@@ -1,5 +1,5 @@
 // Telefonda saklanan bilgiler: sepet, müşteri bilgisi, geçmiş siparişler (üyelik yok).
-const ANAHTAR = { sepet: 'perpa_sepet', musteri: 'perpa_musteri', gecmis: 'perpa_gecmis', grup: 'perpa_grup', tercih: 'perpa_son_tercih' };
+const ANAHTAR = { sepet: 'perpa_sepet', musteri: 'perpa_musteri', gecmis: 'perpa_gecmis', grup: 'perpa_grup', tercih: 'perpa_son_tercih', grupTanitim: 'perpa_grup_tanitim' };
 
 function oku(k, varsayilan) {
   try {
@@ -23,6 +23,9 @@ export const grupYaz = (g) => yaz(ANAHTAR.grup, g);
 // Son siparişte seçilen haplar: yeni siparişte seçili gelmez, sadece renkle hatırlatılır
 export const sonTercihOku = () => { const l = oku(ANAHTAR.tercih, []); return Array.isArray(l) ? l : []; };
 export const sonTercihYaz = (l) => yaz(ANAHTAR.tercih, l);
+// Grup siparişi tanıtımı okundu mu (okununca ana sayfadaki banner en sona geçer)
+export const grupTanitimOkundu = () => oku(ANAHTAR.grupTanitim, false) === true;
+export const grupTanitimYaz = () => yaz(ANAHTAR.grupTanitim, true);
 export const gecmisOku = () => oku(ANAHTAR.gecmis, []);
 export const gecmisYaz = (g) => yaz(ANAHTAR.gecmis, g);
 export function gecmiseEkle(kayit) {

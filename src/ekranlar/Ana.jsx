@@ -3,6 +3,8 @@ import { ACILIS, ISLETME, KAPANIS, SITE } from '../ayarlar';
 import { TL, siparisDurumu, sicakHazirMi } from '../mantik';
 import { git } from '../yonlendirme';
 import { Ikon, Pencere, SepetDugmesi, fotoYolu } from '../parcalar/parcalar';
+import { grupTanitimOkundu, grupTanitimYaz } from '../depo';
+import { GrupTanitim } from '../parcalar/GrupTanitim';
 import { salataOzet } from '../salata';
 
 // Saate göre ana sayfada büyük kartta öne çıkan kategori (Web Menü › Site ayarları)
@@ -18,6 +20,8 @@ function oneCikanKey(menu) {
 export default function Ana({ menu, menuHata, sepetAdet, sepetTutar, musteri, gecmis, tekrarla }) {
   const [acikSiparis, setAcikSiparis] = useState(null);
   const [kampanya, setKampanya] = useState(0);
+  const [grupAcik, setGrupAcik] = useState(false);
+  const [grupOkundu, setGrupOkundu] = useState(grupTanitimOkundu);
   const [yon, setYon] = useState('ileri');
   // Açık/Kapalı: elle kapatma + İstanbul saatiyle açılış/kapanış (yarım dakikada bir yeniden bakılır)
   const [, setSaatTik] = useState(0);
@@ -26,18 +30,28 @@ export default function Ana({ menu, menuHata, sepetAdet, sepetTutar, musteri, ge
   const acik = durum.acik;
 
   const gunun = sicakHazirMi(menu) ? (menu?.urunler || []).filter((u) => u.kat === 'sicak' && (u.alt === 'corba' || u.alt === 'sicak')).slice(0, 4) : [];
+  const grupBanner = SITE.bannerGrup === false ? [] : [{ tip: 'grup', etiket: 'Yeni', baslik: 'Grup siparişi artık çok kolay', alt: 'Ofisçe mi yiyorsunuz?\nKim ne yiyecek, bize söyleyin', kisa: 'Ödeme aşamasında kullanabilirsiniz · Dokunun,\u00a0anlatalım' }];
   const kampanyalar = [
+    ...(grupOkundu ? [] : grupBanner),
     ...(SITE.bannerMetin ? [{ tip: 'duyuru', etiket: 'Duyuru', baslik: 'Perpa Sandviç', alt: SITE.bannerMetin, kisa: 'Afiyet olsun', git: '/menu' }] : []),
     ...(SITE.bannerGunun === false ? [] : [{ tip: 'gunun', etiket: 'Bugün mutfakta', baslik: 'Günün Menüsü', alt: gunun.length ? gunun.map((u) => u.ad).join(', ') : menu && !sicakHazirMi(menu) ? 'Bugünün yemekleri hazırlanıyor' : 'Bugün mutfakta ne var?', kisa: menu && !sicakHazirMi(menu) ? `Saat ${SITE.yemekSaati || '10:00'} gibi hazır` : 'Ev yemekleri, çorba, zeytinyağlılar', git: '/menu/sicak' }]),
     ...(SITE.bannerYap === false ? [] : [{ tip: 'yap', etiket: 'Sandviç', baslik: 'Kendi sandviçini yap', alt: 'Ekmeğini seç, malzemeni ekle', kisa: 'Küçük ya da büyük ekmek', git: '/yap/buyuk' }]),
     ...(menu?.tabak?.malzemeler?.length && SITE.bannerTabak !== false ? [{ tip: 'tabak', etiket: 'Kahvaltı', baslik: 'Kendi tabağını yap', alt: 'Kahvaltını dilediğin gibi kur', kisa: 'Sevdiklerini seç, tabağın hazır', git: '/tabak' }] : []),
+    ...(grupOkundu ? grupBanner : []),
   ];
   if (!kampanyalar.length) kampanyalar.push({ tip: 'yap', etiket: '', baslik: 'Menümüze göz atın', alt: 'Perpa Sandviç', kisa: '', git: '/menu' });
   // 5 sn'de bir kendiliğinden kayar; parmakla sağa/sola sürüklenince de değişir (süre baştan başlar)
   useEffect(() => {
+    if (grupAcik) return undefined;
     const id = setTimeout(() => { setYon('ileri'); setKampanya((k) => (k + 1) % kampanyalar.length); }, 5000);
     return () => clearTimeout(id);
-  }, [kampanya, kampanyalar.length]);
+  }, [kampanya, kampanyalar.length, grupAcik]);
+  const kampanyaAc = (x) => (x.git ? git(x.git) : setGrupAcik(true));
+  function grupKapat() {
+    setGrupAcik(false);
+    grupTanitimYaz();
+    if (!grupOkundu) { setGrupOkundu(true); setKampanya(0); }
+  }
   const k = kampanyalar[kampanya % kampanyalar.length];
   const dokun = useRef(null);
   const kaydi = useRef(false);
@@ -104,13 +118,13 @@ export default function Ana({ menu, menuHata, sepetAdet, sepetTutar, musteri, ge
       <section className="kampanya-alan" onTouchStart={kDokunBasla} onTouchEnd={kDokunBitir}>
         <button
           type="button" key={kampanya} className={`kampanya kampanya-${k.tip} giris-${yon}`}
-          onClick={() => { if (kaydi.current) { kaydi.current = false; return; } git(k.git); }}
+          onClick={() => { if (kaydi.current) { kaydi.current = false; return; } kampanyaAc(k); }}
         >
           {k.etiket && <span className="kampanya-etiket">{k.etiket}</span>}
           <span className="kampanya-alt">{k.alt}</span>
           <svg className="kampanya-kavis" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60 L0 50 C 130 40, 260 18, 400 0 L400 60 Z" /></svg>
         </button>
-        <button type="button" className="kampanya-baslik-alan" onClick={() => git(k.git)}>
+        <button type="button" className="kampanya-baslik-alan" onClick={() => kampanyaAc(k)}>
           <span className="kampanya-baslik">{k.baslik}</span>
           {k.kisa && <span className="kampanya-kisa">{k.kisa}</span>}
         </button>
@@ -118,6 +132,8 @@ export default function Ana({ menu, menuHata, sepetAdet, sepetTutar, musteri, ge
           {kampanyalar.map((_, i) => <i key={i} className={i === kampanya % kampanyalar.length ? 'on' : ''} />)}
         </span>
       </section>
+
+      <GrupTanitim acik={grupAcik} kapat={grupKapat} sepetDolu={sepetAdet > 0} />
 
       {!durum.acik && <p className="uyari">{durum.mesaj}</p>}
       {menuHata && !menu && <p className="uyari">Menü yüklenemedi. İnternet bağlantınızı kontrol edip sayfayı yenileyin.</p>}
