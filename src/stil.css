@@ -11,8 +11,8 @@
   --hardal: #F2B23A;
   --yesil: #15803D;
   --kirmizi: #B42318;
-  --baslik: 'Bricolage Grotesque', system-ui, sans-serif;
-  --govde: 'Figtree', system-ui, sans-serif;
+  --baslik: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', system-ui, sans-serif;
+  --govde: 'Figtree Variable', 'Figtree', system-ui, sans-serif;
   --r: 18px;
   --golge: 0 1px 2px rgba(43, 29, 20, .06), 0 4px 14px rgba(43, 29, 20, .06);
 }

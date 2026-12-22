@@ -3,6 +3,13 @@
   "name": "perpasandvic",
   "main": "worker/index.js",
   "compatibility_date": "2026-11-01",
+  // Asıl adres perpasandvic.com. workers_dev açık kalmalı: eski link müşterilerde duruyor, yeni adrese o yönlendiriyor
+  "routes": [
+    { "pattern": "perpasandvic.com", "custom_domain": true },
+    { "pattern": "www.perpasandvic.com", "custom_domain": true }
+  ],
+  "workers_dev": true,
+  "preview_urls": true,
   "build": { "command": "npm run build" },
   "assets": { "directory": "./dist", "binding": "ASSETS" },
   "r2_buckets": [{ "binding": "FOTO", "bucket_name": "perpa-foto" }],

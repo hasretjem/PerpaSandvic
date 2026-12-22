@@ -44,6 +44,9 @@ export default {
       return json({ yol: `/f/${ad}` });
     }
 
+    // Eski adres, müşteriyi göndermeden önce yeni adresin o telefondan açıldığını buradan yoklar
+    if (url.pathname === '/api/saglik') return json({ perpa: true });
+
     if (url.pathname.startsWith('/f/')) {
       const ad = decodeURIComponent(url.pathname.slice(3));
       if (!/^[a-z0-9-]+\.(webp|jpg|png|mp4|webm)$/.test(ad)) return new Response('Bulunamadı', { status: 404 });
