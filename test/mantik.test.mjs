@@ -209,3 +209,33 @@ console.log('hızlı stok testleri tamam');
   assert.equal(M.kalemSatirlari(a[1])[0], '1× Tas Kebabı — 305 ₺');
   console.log('Adet ürün testleri geçti ✓');
 }
+
+// Siparişini grupla
+{
+  const G = await import('../src/grup.js');
+  const mn = { urunler: [{ key: 'p:1', kat: 'yemek' }, { key: 'p:2', kat: 'yemek' }, { key: 'p:9', kat: 'icecek' }] };
+  const kl = (uid, key, ad, adet, ek = {}) => ({ uid, tip: 'urun', key, ad, porsiyon: 'tam', adet, birim: 100, not: '', ...ek });
+  const sp = [kl('a', 'p:1', 'Tavuk Sote', 1), kl('b', 'p:2', 'Pilav', 3), kl('c', 'p:9', 'Ayran', 2)];
+  assert.equal(G.grupDurumu(G.BOS_GRUP, [sp[0], sp[2]], mn).gerekli, false, 'tek yemek + içecek sorulmaz');
+  assert.deepEqual(G.grupDurumu(G.BOS_GRUP, sp, mn), { gerekli: true, kalan: 0, tamam: false });
+  let g = { ...G.BOS_GRUP, mod: 'toplu', adlar: ['Ayşe *'] };
+  assert.equal(G.grupDurumu(g, sp, mn).kalan, 4);
+  g = G.ata(g, sp[0], 0, 1); g = G.ata(g, sp[1], 0, 1); g = G.ata(g, sp[1], 1, 2); g = G.ata(g, sp[1], 2, 0);
+  assert.equal(G.grupDurumu(g, sp, mn).tamam, true, 'içecek seçmek zorunlu değil');
+  const ge = G.kimeEkle(g, sp, mn);
+  assert.deepEqual(ge[1].kime, ['1. Kişi (Ayşe)', '2. Kişi', 'Ortaya']);
+  assert.deepEqual(ge[2].kime, ['Ortaya', 'Ortaya']);
+  const mus = { ad: 'A', blok: 'A', kat: '5', daire: '497', telefon: '05320000000' };
+  const gv = M.siparisGovdesi(ge, mus, 'nakit', '');
+  assert.deepEqual(gv.kalemler[0].kime, ['1. Kişi (Ayşe)']);
+  assert.equal(gv.toplam, M.sepetToplam(sp), 'toplam değişmez');
+  assert.ok(!('kime' in M.siparisGovdesi(sp, mus, 'nakit', '').kalemler[0]));
+  const ms = M.whatsappMesaji({ kod: 1, sepet: ge, musteri: mus, odemeAd: 'Nakit', not: '' });
+  assert.ok(ms.indexOf('*1. Kişi (Ayşe)*') < ms.indexOf('*2. Kişi*') && ms.indexOf('*2. Kişi*') < ms.indexOf('*Ortaya*'));
+  assert.ok(ms.includes('600 ₺'));
+  assert.equal(G.grupDurumu({ ...g, kisi: 1 }, sp, mn).kalan, 1, 'kişi azalınca boşa düşen yeniden sorulur');
+  assert.ok(M.whatsappMesaji({ kod: 1, sepet: G.kimeEkle({ ...g, mod: 'tek' }, sp, mn), musteri: mus, odemeAd: 'Nakit', not: '' }).includes('*Tek kişilik sipariş*'));
+  const kf = kl('k', 'p:1', 'Köfte', 4, { adetli: true });
+  assert.deepEqual(G.birimler(G.ata(g, kf, 0, 2), kf), [2, 2, 2, 2]);
+  console.log(ms); console.log('gruplama testleri geçti ✓');
+}

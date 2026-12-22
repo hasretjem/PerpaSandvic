@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { menuGetir } from './api';
 import { siteAyarUygula } from './ayarlar';
-import { gecmiseEkle, gecmisOku, musteriOku, musteriYaz, sepetOku, sepetYaz } from './depo';
+import { gecmiseEkle, gecmisOku, grupOku, grupYaz, musteriOku, musteriYaz, sepetOku, sepetYaz } from './depo';
 import { adetDegistir, eklenebilir, menudenAzalt, sepetAdet, sepetToplam, sepeteEkle, sepeteSandvicKoy, sepetiTazele, yeniUid } from './mantik';
+import { BOS_GRUP } from './grup';
 import { git, useRota } from './yonlendirme';
 import Ana from './ekranlar/Ana';
 import Menu from './ekranlar/Menu';
@@ -27,6 +28,7 @@ export default function App() {
   const [sepet, setSepetHam] = useState(sepetOku);
   const [musteri, setMusteriHam] = useState(musteriOku);
   const [gecmis, setGecmis] = useState(gecmisOku);
+  const [grup, setGrup] = useState(() => ({ ...BOS_GRUP, ...grupOku() }));
   const [bildirim, setBildirim] = useState('');
 
   const setSepet = useCallback((f) => {
@@ -37,6 +39,9 @@ export default function App() {
     });
   }, []);
   const setMusteri = useCallback((m) => { setMusteriHam(m); musteriYaz(m); }, []);
+
+  useEffect(() => { grupYaz(grup); }, [grup]);
+  useEffect(() => { if (!sepet.length) setGrup(BOS_GRUP); }, [sepet.length]);
 
   // Menü: açılışta, sayfaya geri dönülünce (tükendi / günün yemekleri değişmiş olabilir) ve sipariş göndermeden hemen önce
   const menuTazele = useCallback(async () => {
@@ -113,7 +118,7 @@ export default function App() {
       ekran = <Salata {...ortak} boyBaslangic={rota.boy} sepeteKoyKalem={sepeteKoyByo} sepeteKoy={ekle} azalt={azalt} />;
       break;
     case 'sepet':
-      ekran = <Sepet menu={menu} menuTazele={menuTazele} sepet={sepet} setSepet={setSepet} adetDegis={adetDegis} musteri={musteri} setMusteri={setMusteri} siparisBitti={siparisBitti} />;
+      ekran = <Sepet menu={menu} menuTazele={menuTazele} sepet={sepet} setSepet={setSepet} adetDegis={adetDegis} grup={grup} setGrup={setGrup} musteri={musteri} setMusteri={setMusteri} siparisBitti={siparisBitti} />;
       break;
     case 'tamam':
       ekran = <Tamam key={rota.id} id={rota.id} gecmis={gecmis} durumGuncelle={durumGuncelle} />;

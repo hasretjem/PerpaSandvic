@@ -1,4 +1,5 @@
 // Ekrandan bağımsız, test edilebilir hesaplar: fiyat, sepet, doğrulama, WhatsApp mesajı.
+import { TEK_ETIKET, kimeGruplari } from './grup.js';
 import { salataOzet, salataTazele } from './salata.js';
 
 export const TL = (n) => `${(Math.round((Number(n) || 0) * 100) / 100).toLocaleString('tr-TR', { maximumFractionDigits: 2 })} ₺`;
@@ -287,13 +288,13 @@ export function siparisGovdesi(sepet, musteri, odeme, not) {
     odeme,
     not: (not || '').trim(),
     toplam: sepetToplam(sepet),
-    kalemler: sepet.map((k) => (k.tip === 'sandvic'
+    kalemler: sepet.map((k) => ({ ...(k.tip === 'sandvic'
       ? { tip: 'sandvic', key: k.key, ad: k.ad, boy: k.boy, ekmek: k.ekmek || null, secimler: k.secimler || [], ekstralar: k.ekstralar || [], adet: k.adet, birim: k.birim, not: k.not }
       : k.tip === 'tabak'
       ? { tip: 'tabak', ad: k.ad, malzemeler: k.malzemeler, adet: k.adet, birim: k.birim, not: k.not }
       : k.tip === 'byo'
       ? { tip: 'byo', ad: k.ad, boy: k.boy, ekmek: k.ekmek, malzemeler: k.malzemeler, adet: k.adet, birim: k.birim, not: k.not }
-      : { tip: 'urun', key: k.key, ad: k.ad, porsiyon: k.porsiyon, ekler: (k.ekler || []).map(({ grup, id, ad, urunId, adet, porsiyon }) => ({ grup, id, ad, urunId, adet, ...(porsiyon ? { porsiyon } : {}) })), ...(k.salata ? { salata: true } : {}), adet: k.adet, birim: k.birim, not: k.not })),
+      : { tip: 'urun', key: k.key, ad: k.ad, porsiyon: k.porsiyon, ekler: (k.ekler || []).map(({ grup, id, ad, urunId, adet, porsiyon }) => ({ grup, id, ad, urunId, adet, ...(porsiyon ? { porsiyon } : {}) })), ...(k.salata ? { salata: true } : {}), adet: k.adet, birim: k.birim, not: k.not }), ...(k.kime?.length ? { kime: k.kime } : {}) })),
   };
 }
 
@@ -320,14 +321,18 @@ export function kalemSatirlari(k) {
 // Bu yüzden: emoji yok; ürünler • ile (▪ de emoji sayılıp bozuluyor), başlıklar *kalın* ile ayrılır — satırlar birleşse bile okunur.
 const kalin = (s) => `*${String(s).replace(/\*/g, '').trim()}*`;
 export function whatsappMesaji({ kod, sepet, musteri, odemeAd, not }) {
+  const satirlar = (liste) => liste.flatMap((k) => {
+    const [baslik, ...detay] = kalemSatirlari(k);
+    return [`• ${kalin(baslik)}`, ...detay.map((d) => d.trim()), ''];
+  });
+  const gruplar = kimeGruplari(sepet); // boşsa gruplama sorulmamıştır
+  const tek = gruplar.length === 1 && gruplar[0].ad === TEK_ETIKET;
   return [
     'Merhaba Perpa Sandviç, sitenizden sipariş verdim.',
     ...(kod ? [kalin(`Sipariş No: ${kod}`)] : []),
     '',
-    ...sepet.flatMap((k) => {
-      const [baslik, ...detay] = kalemSatirlari(k);
-      return [`• ${kalin(baslik)}`, ...detay.map((d) => d.trim()), ''];
-    }),
+    ...(tek ? [kalin('Tek kişilik sipariş'), ''] : []),
+    ...(gruplar.length && !tek ? gruplar.flatMap((g) => [`— ${kalin(g.ad)} —`, ...satirlar(g.kalemler)]) : satirlar(sepet)),
     `${kalin('Toplam:')} ${TL(sepetToplam(sepet))}`,
     `${kalin('Ödeme:')} ${odemeAd}`,
     `${kalin('Adres:')} ${musteri.blok}${musteri.kat} ${musteri.daire}`,

@@ -1,12 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { ACILIS, KAPANIS, KATLAR, ODEMELER, SITE, WHATSAPP_NO } from '../ayarlar';
 import { siparisVer } from '../api';
 import { TL, formHatalari, kalanYazi, kalemSatirlari, sepetBekleyenEkmekler, sepetSorunlari, sepetToplam, siparisDurumu, siparisGovdesi, telefonBicim, whatsappLinki, whatsappMesaji } from '../mantik';
+import { grupDurumu, kimeEkle } from '../grup';
+import { GrupBanner, KisiSec } from '../parcalar/Grupla';
 import { git, geri } from '../yonlendirme';
 import { Ikon, NotPenceresi, Pencere, Sayac } from '../parcalar/parcalar';
 
 // Sepet + teslimat formu + ödeme. Aşağı kaydırılır.
-export default function Sepet({ menu, menuTazele, sepet, setSepet, adetDegis, musteri, setMusteri, siparisBitti }) {
+export default function Sepet({ menu, menuTazele, sepet, setSepet, adetDegis, grup, setGrup, musteri, setMusteri, siparisBitti }) {
   const [m, setM] = useState(musteri);
   const [siparisNotu, setSiparisNotu] = useState('');
   const [dokunuldu, setDokunuldu] = useState({});
@@ -18,6 +20,8 @@ export default function Sepet({ menu, menuTazele, sepet, setSepet, adetDegis, mu
   const formRef = useRef(null);
   const teslimatRef = useRef(null);
   const [adresUyari, setAdresUyari] = useState(false);
+  const grupRef = useRef(null);
+  const [grupUyari, setGrupUyari] = useState(false);
 
   useEffect(() => { setMusteri({ ...m }); }, [m]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -37,8 +41,10 @@ export default function Sepet({ menu, menuTazele, sepet, setSepet, adetDegis, mu
   const [, setSaatTik] = useState(0);
   useEffect(() => { const t = setInterval(() => setSaatTik((x) => x + 1), 30000); return () => clearInterval(t); }, []);
   const durum = siparisDurumu(SITE, ACILIS, KAPANIS);
-  const hazir = durum.acik && sepet.length > 0 && Object.keys(hatalar).length === 0 && odemeSecili && !sorunlar.length;
+  const grupD = grupDurumu(grup, sepet, menu);
+  const hazir = durum.acik && grupD.tamam && sepet.length > 0 && Object.keys(hatalar).length === 0 && odemeSecili && !sorunlar.length;
   const toplam = sepetToplam(sepet);
+  const gruplaniyor = grupD.gerekli && grup.mod === 'toplu';
   const goster = (alan) => dokunuldu[alan] || dokunuldu._hepsi;
 
   const alan = (ad) => (e) => setM((x) => ({ ...x, [ad]: e.target.value }));
@@ -51,6 +57,13 @@ export default function Sepet({ menu, menuTazele, sepet, setSepet, adetDegis, mu
   async function gonder() {
     setDokunuldu({ _hepsi: true });
     if (!hazir) {
+      // Kime ait olduğu seçilmediyse önce o: seçim hiç yoksa üstteki kutuya, eksik ürün varsa o ürüne kay
+      if (!sorunlar.length && !grupD.tamam) {
+        setGrupUyari(true);
+        const hedef = grup.mod === 'toplu' ? formRef.current?.querySelector('.kisi-satir.bos') : null;
+        (hedef || grupRef.current)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
       // Adres/teslimat bilgisi eksikse: o bölüme kay, samimi bir uyarı göster, ilk boş kutuya imleç koy
       if (!sorunlar.length && Object.keys(hatalar).length) {
         setAdresUyari(true);
@@ -74,9 +87,10 @@ export default function Sepet({ menu, menuTazele, sepet, setSepet, adetDegis, mu
         setTimeout(() => formRef.current?.querySelector('.sepet-satir.sorunlu')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
         return;
       }
-      const sonuc = await siparisVer(siparisGovdesi(sepet, m, m.odeme, siparisNotu));
+      const gruplu = kimeEkle(grup, sepet, menu);
+      const sonuc = await siparisVer(siparisGovdesi(gruplu, m, m.odeme, siparisNotu));
       const odemeAd = ODEMELER.find((o) => o.id === m.odeme)?.ad || '';
-      const mesaj = whatsappMesaji({ kod: sonuc.kod, sepet, musteri: m, odemeAd, not: siparisNotu });
+      const mesaj = whatsappMesaji({ kod: sonuc.kod, sepet: gruplu, musteri: m, odemeAd, not: siparisNotu });
       const wpUrl = whatsappLinki(WHATSAPP_NO, mesaj);
       siparisBitti({ id: sonuc.id, kod: sonuc.kod, sepet, toplam, odeme: m.odeme, not: siparisNotu });
       setBasari({ kod: sonuc.kod, id: sonuc.id, wpUrl });
@@ -140,6 +154,7 @@ export default function Sepet({ menu, menuTazele, sepet, setSepet, adetDegis, mu
         </div>
       </header>
 
+      <GrupBanner grup={grup} setGrup={setGrup} durum={grupD} uyari={grupUyari} kutuRef={grupRef} />
       {bekleyen.length > 0 && (
         <div className="ekmek-uyari sepet-ekmek">
           {bekleyen.map((e) => <span key={e.kisa}>{e.kisa} <b>{kalanYazi(e.kalan)}</b> dk sonra sıcak sıcak çıkıyor 🙂 </span>)}
@@ -154,7 +169,8 @@ export default function Sepet({ menu, menuTazele, sepet, setSepet, adetDegis, mu
           const [, ...alt] = kalemSatirlari(k);
           const sorun = sorunHarita.get(k.uid);
           return (
-            <div key={k.uid} className={`sepet-satir ${sorun ? 'sorunlu' : ''}`}>
+            <Fragment key={k.uid}>
+            <div className={`sepet-satir ${sorun ? 'sorunlu' : ''} ${gruplaniyor ? 'gruplu' : ''}`}>
               <div className="sepet-satir-yazi">
                 <b>{k.adetli && <em className="adet-on">{k.adet} adet</em>}{k.ad}</b>
                 {alt.map((s) => <small key={s}>{s.trim()}</small>)}
@@ -171,6 +187,8 @@ export default function Sepet({ menu, menuTazele, sepet, setSepet, adetDegis, mu
                 <Sayac adet={k.adet} onArti={() => adetDegis(k.uid, 1)} onEksi={() => adetDegis(k.uid, -1)} />
               </div>
             </div>
+            {gruplaniyor && <KisiSec k={k} grup={grup} setGrup={setGrup} menu={menu} uyari={grupUyari} />}
+            </Fragment>
           );
         })}
         <button type="button" className="bag ekle-bag" onClick={() => git('/menu')}><Ikon ad="arti" boyut={18} /> Başka ürün ekle</button>
