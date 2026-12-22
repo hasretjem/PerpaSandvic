@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { ACILIS, KAPANIS, KATLAR, ODEMELER, SITE, WHATSAPP_NO } from '../ayarlar';
-import { siparisVer } from '../api';
+import { perpaDisiAcikMi, siparisVer } from '../api';
 import { TL, formHatalari, kalanYazi, kalemSatirlari, sepetBekleyenEkmekler, sepetSorunlari, sepetToplam, siparisDurumu, siparisGovdesi, telefonBicim, whatsappLinki, whatsappMesaji } from '../mantik';
 import { grupDurumu, kimeEkle } from '../grup';
 import { GrupBanner, KisiSec } from '../parcalar/Grupla';
@@ -19,6 +19,12 @@ export default function Sepet({ menu, menuTazele, sepet, setSepet, adetDegis, gr
   const [basari, setBasari] = useState(null); // { kod, wpUrl }
   const formRef = useRef(null);
   const teslimatRef = useRef(null);
+  const [disAcik, setDisAcik] = useState(false);
+  useEffect(() => {
+    let iptal = false;
+    perpaDisiAcikMi().then((a) => { if (!iptal) setDisAcik(a); });
+    return () => { iptal = true; };
+  }, []);
   const [adresUyari, setAdresUyari] = useState(false);
   const grupRef = useRef(null);
   const [grupUyari, setGrupUyari] = useState(false);
@@ -68,7 +74,7 @@ export default function Sepet({ menu, menuTazele, sepet, setSepet, adetDegis, gr
       if (!sorunlar.length && Object.keys(hatalar).length) {
         setAdresUyari(true);
         teslimatRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        setTimeout(() => teslimatRef.current?.querySelector('.hatali input, .hatali button')?.focus({ preventScroll: true }), 600);
+        setTimeout(() => teslimatRef.current?.querySelector('.hatali input, .hatali textarea, .hatali button')?.focus({ preventScroll: true }), 600);
         return;
       }
       formRef.current?.querySelector('.hatali, .sepet-satir.sorunlu')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -206,15 +212,31 @@ export default function Sepet({ menu, menuTazele, sepet, setSepet, adetDegis, gr
         </label>
 
         <div className={`etiketli ${goster('blok') && hatalar.blok ? 'hatali' : ''}`}>
-          <span>Blok</span>
-          <div className="iki-secim">
+          <span>{disAcik ? 'Neredesiniz?' : 'Blok'}</span>
+          <div className={`iki-secim ${disAcik ? 'uclu' : ''}`}>
             {['A', 'B'].map((b) => (
-              <button type="button" key={b} className={m.blok === b ? 'on' : ''} onClick={() => setM((x) => ({ ...x, blok: b }))}>{b} Blok</button>
+              <button type="button" key={b} className={!m.dis && m.blok === b ? 'on' : ''} onClick={() => setM((x) => ({ ...x, dis: false, blok: b }))}>{b} Blok</button>
             ))}
+            {disAcik && <button type="button" className={m.dis ? 'on' : ''} onClick={() => setM((x) => ({ ...x, dis: true }))}>Perpa dışı</button>}
           </div>
           {goster('blok') && hatalar.blok && <em>{hatalar.blok}</em>}
         </div>
 
+        {m.dis ? (
+          <>
+            <label className={`etiketli ${goster('tabela') && hatalar.tabela ? 'hatali' : ''}`}>
+              <span>Tabela adı</span>
+              <input className="alan" value={m.tabela || ''} onChange={alan('tabela')} onBlur={() => setDokunuldu((d) => ({ ...d, tabela: true }))} autoComplete="organization" maxLength={60} placeholder="Kapıdaki tabelada yazan isim" />
+              {goster('tabela') && hatalar.tabela && <em>{hatalar.tabela}</em>}
+            </label>
+            <label className={`etiketli ${goster('acikAdres') && hatalar.acikAdres ? 'hatali' : ''}`}>
+              <span>Adres</span>
+              <textarea className="alan" rows={2} value={m.acikAdres || ''} onChange={alan('acikAdres')} onBlur={() => setDokunuldu((d) => ({ ...d, acikAdres: true }))} autoComplete="street-address" maxLength={160} placeholder="Sokak, bina no, kat, kapı no" />
+              {goster('acikAdres') && hatalar.acikAdres && <em>{hatalar.acikAdres}</em>}
+              <small className="dis-bilgi">Sadece Perpa çevresine teslimat yapıyoruz.</small>
+            </label>
+          </>
+        ) : (
         <div className="yan-yana">
           <label className={`etiketli ${goster('kat') && hatalar.kat ? 'hatali' : ''}`}>
             <span>Kat</span>
@@ -230,6 +252,7 @@ export default function Sepet({ menu, menuTazele, sepet, setSepet, adetDegis, gr
             {goster('daire') && hatalar.daire && <em>{hatalar.daire}</em>}
           </label>
         </div>
+        )}
 
         <label className={`etiketli ${goster('telefon') && hatalar.telefon ? 'hatali' : ''}`}>
           <span>Telefon</span>
@@ -257,7 +280,9 @@ export default function Sepet({ menu, menuTazele, sepet, setSepet, adetDegis, gr
         <div className="odeme-izgara">
           {ODEMELER.map((o) => (
             <button type="button" key={o.id} className={`odeme ${m.odeme === o.id ? 'on' : ''}`} onClick={() => setM((x) => ({ ...x, odeme: o.id }))}>
-              <span className="odeme-logo" style={{ background: o.bg, color: o.fg }}>{o.kisa}</span>
+              {o.logo
+                ? <img className="odeme-logo" src={o.logo} alt="" width="44" height="44" />
+                : <span className="odeme-logo" style={{ background: o.bg, color: o.fg }}><Ikon ad={o.ikon} boyut={28} /></span>}
               <span>{o.ad}</span>
             </button>
           ))}

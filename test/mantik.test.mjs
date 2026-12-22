@@ -239,3 +239,15 @@ console.log('hızlı stok testleri tamam');
   assert.deepEqual(G.birimler(G.ata(g, kf, 0, 2), kf), [2, 2, 2, 2]);
   console.log(ms); console.log('gruplama testleri geçti ✓');
 }
+
+// Perpa dışı adres
+{
+  const d = { ad: 'Ali', telefon: '05320000000', dis: true, tabela: 'Yıldız · Elektrik', acikAdres: 'Darülaceze Cd.\nNo 12 Kat 3', blok: 'A', kat: '5', daire: '1' };
+  assert.deepEqual(M.formHatalari(d), {});
+  assert.deepEqual(Object.keys(M.formHatalari({ ...d, tabela: '', acikAdres: 'x' })), ['tabela', 'acikAdres']);
+  const kk = [{ tip: 'urun', key: 'p:1', ad: 'X', adet: 1, birim: 5, not: '' }];
+  assert.deepEqual(M.siparisGovdesi(kk, d, 'nakit', '').musteri, { ad: 'Ali', telefon: '0532 000 00 00', dis: true, tabela: 'Yıldız Elektrik', adres: 'Darülaceze Cd. No 12 Kat 3' });
+  assert.ok(M.whatsappMesaji({ kod: 1, sepet: kk, musteri: d, odemeAd: 'Nakit', not: '' }).includes('*Adres (Perpa dışı):* Yıldız Elektrik, Darülaceze Cd. No 12 Kat 3'));
+  assert.equal(M.siparisGovdesi(kk, { ...d, dis: false }, 'nakit', '').musteri.blok, 'A');
+  console.log('Perpa dışı adres testleri geçti ✓');
+}

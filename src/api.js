@@ -70,4 +70,10 @@ export async function menuGetir() {
 }
 
 export const siparisVer = (p) => rpc('siparis_ver', { p });
+// Sunucu Perpa dışı adres kabul ediyor mu? (supabase/perpa-disi.sql çalıştırılınca açılır; yoksa düğme görünmez)
+let disSoz = null;
+export const perpaDisiAcikMi = () => {
+  disSoz ||= rpc('site_ozellik').then((o) => o?.perpaDisi === true).catch(() => { disSoz = null; return false; });
+  return disSoz;
+};
 export const siparisDurum = (id) => rpc('siparis_durum', { p_id: id });

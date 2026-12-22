@@ -262,12 +262,20 @@ export function katGecerli(k) {
   const s = String(k ?? '').trim();
   return /^\d{1,2}$/.test(s) && Number(s) >= 1 && Number(s) <= 13;
 }
+// Perpa dışı adres parçaları: Hippos'taki ayırıcılar (· |) ve satır sonları temizlenir
+export const adresParca = (s, n) => String(s || '').replace(/[·|*\n\r]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+export const adresYazi = (m) => (m.dis ? `${adresParca(m.tabela, 60)}, ${adresParca(m.acikAdres, 160)}` : `${m.blok}${m.kat} ${m.daire}`);
 export function formHatalari(m) {
   const h = {};
   if (!(m.ad || '').trim()) h.ad = 'Adınızı yazın';
-  if (m.blok !== 'A' && m.blok !== 'B') h.blok = 'Blok seçin';
-  if (!katGecerli(m.kat)) h.kat = 'Kat 1 ile 13 arası olmalı';
-  if (!(m.daire || '').trim()) h.daire = 'Daire no yazın';
+  if (m.dis) {
+    if (adresParca(m.tabela, 60).length < 2) h.tabela = 'Tabela adını yazın';
+    if (adresParca(m.acikAdres, 160).length < 8) h.acikAdres = 'Sokak ve kapı numarasıyla adresi yazın';
+  } else {
+    if (m.blok !== 'A' && m.blok !== 'B') h.blok = 'Blok seçin';
+    if (!katGecerli(m.kat)) h.kat = 'Kat 1 ile 13 arası olmalı';
+    if (!(m.daire || '').trim()) h.daire = 'Daire no yazın';
+  }
   if (!telefonGecerli(m.telefon)) {
     const n = telefonCekirdek(m.telefon).length;
     h.telefon = n > 0 && n < 10 ? `Numarada ${10 - n} rakam eksik görünüyor (05xx xxx xx xx)` : 'Telefon 05xx xxx xx xx şeklinde olmalı';
@@ -281,9 +289,9 @@ export function siparisGovdesi(sepet, musteri, odeme, not) {
     musteri: {
       ad: musteri.ad.trim(),
       telefon: telefonBicim(musteri.telefon),
-      blok: musteri.blok,
-      kat: Number(musteri.kat),
-      daire: String(musteri.daire).trim(),
+      ...(musteri.dis
+        ? { dis: true, tabela: adresParca(musteri.tabela, 60), adres: adresParca(musteri.acikAdres, 160) }
+        : { blok: musteri.blok, kat: Number(musteri.kat), daire: String(musteri.daire).trim() }),
     },
     odeme,
     not: (not || '').trim(),
@@ -335,7 +343,7 @@ export function whatsappMesaji({ kod, sepet, musteri, odemeAd, not }) {
     ...(gruplar.length && !tek ? gruplar.flatMap((g) => [`— ${kalin(g.ad)} —`, ...satirlar(g.kalemler)]) : satirlar(sepet)),
     `${kalin('Toplam:')} ${TL(sepetToplam(sepet))}`,
     `${kalin('Ödeme:')} ${odemeAd}`,
-    `${kalin('Adres:')} ${musteri.blok}${musteri.kat} ${musteri.daire}`,
+    `${kalin(musteri.dis ? 'Adres (Perpa dışı):' : 'Adres:')} ${adresYazi(musteri)}`,
     `${kalin('İsim:')} ${musteri.ad.trim()}`,
     `${kalin('Telefon:')} ${telefonBicim(musteri.telefon)}`,
     ...(not ? [`${kalin('Sipariş notu:')} ${not}`] : []),

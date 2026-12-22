@@ -53,7 +53,7 @@ export default function Ana({ menu, menuHata, sepetAdet, sepetTutar, musteri, ge
     setKampanya((i) => (dx < 0 ? (i + 1) % n : (i - 1 + n) % n));
   }
 
-  const adresVar = musteri.blok && musteri.kat && musteri.daire;
+  const adresVar = musteri.dis ? musteri.tabela && musteri.acikAdres : musteri.blok && musteri.kat && musteri.daire;
   const sonlar = gecmis.slice(0, 3);
 
   // ---- Kategori kartları: saate göre bir büyük kart, ortada 2'şerli, en altta ince şerit ----
@@ -95,7 +95,7 @@ export default function Ana({ menu, menuHata, sepetAdet, sepetTutar, musteri, ge
           <span className="adres-ikon"><Ikon ad="bina" renk="#9E2A2B" boyut={20} /></span>
           <span className="adres-yazi">
             <small>{musteri.ad ? `${musteri.ad} için teslimat` : `${ISLETME} · teslimat adresi`}</small>
-            <b>{adresVar ? `${musteri.blok} Blok · ${musteri.kat}. Kat · No ${musteri.daire}` : 'Perpa içine teslimat'}</b>
+            <b>{adresVar ? musteri.dis ? `${musteri.tabela}, ${musteri.acikAdres}` : `${musteri.blok} Blok · ${musteri.kat}. Kat · No ${musteri.daire}` : 'Perpa içine teslimat'}</b>
           </span>
           <span className={`adres-durum ${acik ? '' : 'kapali'}`} title={durum.saat ? `${durum.saat.acilis}–${durum.saat.kapanis}` : 'Bugün kapalı'}>{acik ? 'Açık' : 'Kapalı'}</span>
         </button>

@@ -12,14 +12,14 @@ export let KAPANIS = '17:00';
 export const KATLAR = Array.from({ length: 13 }, (_, i) => i + 1);
 
 const TUM_ODEMELER = [
-  { id: 'nakit', ad: 'Nakit', kisa: '₺', bg: '#E9F7EE', fg: '#146C3A' },
-  { id: 'kart', ad: 'Kredi kartı', kisa: 'KART', bg: '#E8EEF9', fg: '#1E3A8A' },
-  { id: 'pluxee', ad: 'Pluxee (Sodexo)', kisa: 'PLX', bg: '#EEF0FF', fg: '#2E2A8C' },
-  { id: 'multinet', ad: 'Multinet', kisa: 'MN', bg: '#FFF1E6', fg: '#9A3412' },
-  { id: 'edenred', ad: 'Edenred (Ticket)', kisa: 'ED', bg: '#FDECEC', fg: '#B42318' },
-  { id: 'setcard', ad: 'Setcard', kisa: 'SET', bg: '#ECF6FA', fg: '#0B5A73' },
-  { id: 'metropol', ad: 'Metropol', kisa: 'MTR', bg: '#F3EDF9', fg: '#5B2A86' },
-  { id: 'tokenflex', ad: 'Tokenflex', kisa: 'TF', bg: '#EEF6EC', fg: '#2F5D1F' },
+  { id: 'nakit', ad: 'Nakit', ikon: 'nakit', bg: '#E9F7EE', fg: '#146C3A' },
+  { id: 'kart', ad: 'Kredi kartı', ikon: 'kart', bg: '#E8EEF9', fg: '#1E3A8A' },
+  { id: 'pluxee', ad: 'Pluxee (Sodexo)', logo: '/odeme/pluxee.webp' },
+  { id: 'multinet', ad: 'Multinet', logo: '/odeme/multinet.webp' },
+  { id: 'edenred', ad: 'Edenred (Ticket)', logo: '/odeme/edenred.webp' },
+  { id: 'setcard', ad: 'Setcard', logo: '/odeme/setcard.webp' },
+  { id: 'metropol', ad: 'Metropol', logo: '/odeme/metropol.webp' },
+  { id: 'tokenflex', ad: 'Tokenflex', logo: '/odeme/tokenflex.webp' },
 ];
 export let ODEMELER = TUM_ODEMELER;
 
