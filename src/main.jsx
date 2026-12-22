@@ -2,6 +2,10 @@ import { createRoot } from 'react-dom/client';
 import '@fontsource-variable/bricolage-grotesque/opsz.css';
 import '@fontsource-variable/figtree';
 import App from './App';
+import { tasinaniAl, yeniAdreseGec } from './tasima';
 import './stil.css';
 
-createRoot(document.getElementById('kok')).render(<App />);
+tasinaniAl();
+yeniAdreseGec().then((gecti) => {
+  if (!gecti) createRoot(document.getElementById('kok')).render(<App />);
+});

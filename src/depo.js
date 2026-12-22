@@ -18,6 +18,7 @@ export const sepetYaz = (s) => yaz(ANAHTAR.sepet, s);
 export const musteriOku = () => oku(ANAHTAR.musteri, { ad: '', blok: '', kat: '', daire: '', telefon: '', odeme: '' });
 export const musteriYaz = (m) => yaz(ANAHTAR.musteri, m);
 export const gecmisOku = () => oku(ANAHTAR.gecmis, []);
+export const gecmisYaz = (g) => yaz(ANAHTAR.gecmis, g);
 export function gecmiseEkle(kayit) {
   const g = [kayit, ...gecmisOku().filter((x) => x.id !== kayit.id)].slice(0, 30);
   yaz(ANAHTAR.gecmis, g);
