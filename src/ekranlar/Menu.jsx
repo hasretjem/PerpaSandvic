@@ -119,7 +119,7 @@ export default function Menu({ menu, katKey, sepet, ekle, azalt, sepetAdet, sepe
               </div>
             ) : g.urunler[0]?.tip === 'yemek' ? (
               <div className="yemek-liste">
-                {g.urunler.map((u) => <YemekSatiri key={u.key} u={u} sepet={sepet} ekle={ekle} azalt={azalt} />)}
+                {g.urunler.map((u) => <YemekSatiri key={u.key} u={u} sepet={sepet} ekle={ekle} azalt={azalt} tasan={kat?.key === 'sicak'} />)}
               </div>
             ) : (
               <div className="urun-izgara">
@@ -322,7 +322,28 @@ function UrunKarti({ u, sepet, ekle: ekleDogrudan, azalt }) {
   );
 }
 
-function YemekSatiri({ u, sepet, ekle, azalt, kart = false }) {
+// Hafif gri zeminli tabak fotoğrafı beyaz kartta kutu gibi durmasın: köşelerdeki en koyu tona göre aydınlatılır.
+// Zemini zaten beyaz olan fotoğrafa dokunulmaz; ölçülemezse fotoğraf olduğu gibi kalır.
+function zeminiBeyazlat(e) {
+  const img = e.target;
+  if (img?.tagName !== 'IMG' || !img.naturalWidth) return;
+  try {
+    const n = 24;
+    const c = document.createElement('canvas');
+    c.width = n; c.height = n;
+    const g = c.getContext('2d', { willReadFrequently: true });
+    g.drawImage(img, 0, 0, n, n);
+    const d = g.getImageData(0, 0, n, n).data;
+    const koyu = Math.min(...[[1, 1], [n - 2, 1], [1, n - 2], [n - 2, n - 2]].map(([x, y]) => {
+      const i = (y * n + x) * 4;
+      return d[i + 3] < 250 ? 255 : Math.min(d[i], d[i + 1], d[i + 2]);
+    }));
+    if (koyu >= 215 && koyu < 250) img.style.filter = `brightness(${(255 / koyu).toFixed(3)})`;
+  } catch { /* başka adresten gelen fotoğraf okunamaz */ }
+}
+
+// tasan: Sıcak Yemekler sayfası. Tabak büyük, kartın solundan taşar (Hasret 22 Aralık'ta B'yi seçti)
+function YemekSatiri({ u, sepet, ekle, azalt, kart = false, tasan = false }) {
   const sandvic = u.tip === 'sandvic';
   const porsiyonlar = sandvic
     ? [['normal', 'Küçük ekmek'], ['buyuk', 'Büyük ekmek']].filter(([b]) => u.boylar?.[b]).map(([b, ad]) => [b, ad, u.boylar[b].fiyat])
@@ -333,8 +354,8 @@ function YemekSatiri({ u, sepet, ekle, azalt, kart = false }) {
   const ekleVeyaSor = (p) => (u.secenekler?.length ? git(`/urun/${encodeURIComponent(u.key)}/${p}`) : ekle(u, p));
   const tk = hepsiYok(u);
   return (
-    <div className={`yemek-satiri ${kart ? 'yemek-kart' : ''} ${tk ? 'tukendi' : ''}`}>
-      <button type="button" className="yemek-foto" onClick={() => git(`/urun/${encodeURIComponent(u.key)}`)} aria-label={`${u.ad} ayrıntısı`}>
+    <div className={`yemek-satiri ${kart ? 'yemek-kart' : ''} ${tasan ? 'yemek-tasan' : ''} ${tk ? 'tukendi' : ''}`}>
+      <button type="button" className="yemek-foto" onLoadCapture={tasan ? zeminiBeyazlat : undefined} onClick={() => git(`/urun/${encodeURIComponent(u.key)}`)} aria-label={`${u.ad} ayrıntısı`}>
         <Gorsel src={u.foto} ad={u.ad} />
         {adetli && <span className="adet-rozet">1 adet</span>}
       </button>
