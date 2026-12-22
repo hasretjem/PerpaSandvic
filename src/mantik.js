@@ -316,21 +316,30 @@ export function kalemSatirlari(k) {
   return satirlar;
 }
 
+// Bazı bilgisayarlarda WhatsApp satır sonlarını yutup her şeyi tek paragraf yapıyor, emojileri de � gösteriyor.
+// Bu yüzden: emoji yok; ürünler • ile (▪ de emoji sayılıp bozuluyor), başlıklar *kalın* ile ayrılır — satırlar birleşse bile okunur.
+const kalin = (s) => `*${String(s).replace(/\*/g, '').trim()}*`;
 export function whatsappMesaji({ kod, sepet, musteri, odemeAd, not }) {
   return [
-    `Merhaba ${'Perpa Sandviç'} 👋 Az önce sitenizden sipariş verdim${kod ? ` (No: ${kod})` : ''}:`,
+    'Merhaba Perpa Sandviç, sitenizden sipariş verdim.',
+    ...(kod ? [kalin(`Sipariş No: ${kod}`)] : []),
     '',
-    ...sepet.flatMap(kalemSatirlari),
+    ...sepet.flatMap((k) => {
+      const [baslik, ...detay] = kalemSatirlari(k);
+      return [`• ${kalin(baslik)}`, ...detay.map((d) => d.trim()), ''];
+    }),
+    `${kalin('Toplam:')} ${TL(sepetToplam(sepet))}`,
+    `${kalin('Ödeme:')} ${odemeAd}`,
+    `${kalin('Adres:')} ${musteri.blok}${musteri.kat} ${musteri.daire}`,
+    `${kalin('İsim:')} ${musteri.ad.trim()}`,
+    `${kalin('Telefon:')} ${telefonBicim(musteri.telefon)}`,
+    ...(not ? [`${kalin('Sipariş notu:')} ${not}`] : []),
     '',
-    `Toplam: ${TL(sepetToplam(sepet))}`,
-    `Ödeme: ${odemeAd}`,
-    `Adres: ${musteri.blok}${musteri.kat} ${musteri.daire}`,
-    `${musteri.ad} · ${telefonBicim(musteri.telefon)}`,
-    ...(not ? [`Not: ${not}`] : []),
-    '',
-    'Teşekkürler 😊',
+    'Teşekkürler',
   ].join('\n');
 }
+// wa.me kısa linki yönlendirirken emojileri bozuyor (müşteri notundakiler dahil); doğrudan asıl adres kullanılır
+export const whatsappLinki = (no, mesaj) => `https://api.whatsapp.com/send?phone=${no}&text=${encodeURIComponent(mesaj)}`;
 
 // ---- Çalışma saati (her zaman İstanbul saatiyle; müşterinin telefon saati / saat dilimi önemli değil) ----
 // "15:30", "15.30", "15,30", "1530", "15" gibi yazımları dakikaya çevirir; okunamazsa null

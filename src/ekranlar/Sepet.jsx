@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ACILIS, KAPANIS, KATLAR, ODEMELER, SITE, WHATSAPP_NO } from '../ayarlar';
 import { siparisVer } from '../api';
-import { TL, formHatalari, kalanYazi, kalemSatirlari, sepetBekleyenEkmekler, sepetSorunlari, sepetToplam, siparisDurumu, siparisGovdesi, telefonBicim, whatsappMesaji } from '../mantik';
+import { TL, formHatalari, kalanYazi, kalemSatirlari, sepetBekleyenEkmekler, sepetSorunlari, sepetToplam, siparisDurumu, siparisGovdesi, telefonBicim, whatsappLinki, whatsappMesaji } from '../mantik';
 import { git, geri } from '../yonlendirme';
 import { Ikon, NotPenceresi, Pencere, Sayac } from '../parcalar/parcalar';
 
@@ -77,7 +77,7 @@ export default function Sepet({ menu, menuTazele, sepet, setSepet, adetDegis, mu
       const sonuc = await siparisVer(siparisGovdesi(sepet, m, m.odeme, siparisNotu));
       const odemeAd = ODEMELER.find((o) => o.id === m.odeme)?.ad || '';
       const mesaj = whatsappMesaji({ kod: sonuc.kod, sepet, musteri: m, odemeAd, not: siparisNotu });
-      const wpUrl = `https://wa.me/${WHATSAPP_NO}?text=${encodeURIComponent(mesaj)}`;
+      const wpUrl = whatsappLinki(WHATSAPP_NO, mesaj);
       siparisBitti({ id: sonuc.id, kod: sonuc.kod, sepet, toplam, odeme: m.odeme, not: siparisNotu });
       setBasari({ kod: sonuc.kod, id: sonuc.id, wpUrl });
     } catch (e) {
