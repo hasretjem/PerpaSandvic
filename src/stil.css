@@ -1068,9 +1068,19 @@ button.yap-kart2:active { transform: scale(.985); }
 
 /* Sipariş tercihleri: ödemenin altındaki haplar + not hapı */
 .tercih-ist { font-family: var(--govde); font-size: 15px; font-weight: 500; color: var(--kahve2); }
-.tercih-haplar { display: flex; flex-wrap: wrap; gap: 8px; }
-.tercih-hap { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 11px; border-radius: 999px; border: 2px solid var(--cizgi); background: var(--kart); color: var(--kahve); font-weight: 700; font-size: 15.5px; text-align: left; }
+.tercih-haplar { display: flex; flex-wrap: wrap; gap: 8px 6px; }
+.tercih-satir { display: flex; flex-wrap: wrap; flex: 1 1 100%; gap: 8px 6px; }
+.tercih-hap { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 44px; padding: 0 clamp(5px, 1.7vw, 12px); border-radius: 999px; border: 2px solid var(--cizgi); background: var(--kart); color: var(--kahve); font-weight: 700; font-size: clamp(11px, 3.28vw, 16px); line-height: 1.15; letter-spacing: -.01em; white-space: nowrap; }
+.tercih-emoji.esmer { filter: brightness(.6) saturate(1.25); } /* kepek: ekmek emojisi koyulaştırılır */
+.tercih-hap.on .tercih-emoji.esmer { filter: brightness(.78) saturate(1.2); }
+.tercih-hap.bos { padding: 0 16px; font-size: 16px; }
 .tercih-hap.on { background: var(--yesil-k); border-color: var(--yesil-k); color: #fff; }
 .tercih-hap.bos { border-style: dashed; border-color: #C9C3BA; color: var(--kahve2); }
-.tercih-not { flex: 1 1 100%; min-width: 0; min-height: 48px; padding: 10px 18px; border-radius: 24px; border: 2px solid var(--yesil-k); background: var(--kart); color: var(--kahve); font: inherit; font-size: 17px; line-height: 1.4; resize: none; overflow: hidden; outline: none; }
+.tercih-not { width: 100%; min-width: 0; min-height: 48px; padding: 10px 18px; border-radius: 24px; border: 2px solid var(--yesil-k); background: var(--kart); color: var(--kahve); font: inherit; font-size: 17px; line-height: 1.4; resize: none; overflow: hidden; outline: none; }
 .tercih-not::placeholder { color: #767069; }
+
+/* Geçen siparişte seçilen hap: bal rengi zemin + iki kez yumuşak nabız */
+.tercih-hap.gecen { background: #FFF4DC; border-color: #E6B84C; color: #3A2414; animation: tercihNabiz 1.5s ease-out .5s 2; }
+.tercih-gecen { flex: 1 1 100%; display: flex; align-items: center; gap: 7px; margin: 0; font-size: 14.5px; font-weight: 600; color: #6B4A12; }
+.tercih-gecen i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #E6B84C; }
+@keyframes tercihNabiz { 0% { box-shadow: 0 0 0 0 rgba(230, 184, 76, .6); } 100% { box-shadow: 0 0 0 9px rgba(230, 184, 76, 0); } }

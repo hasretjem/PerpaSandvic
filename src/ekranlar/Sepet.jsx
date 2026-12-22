@@ -5,6 +5,7 @@ import { TL, formHatalari, kalanYazi, kalemSatirlari, sepetBekleyenEkmekler, sep
 import { grupDurumu, kimeEkle } from '../grup';
 import { GrupBanner, KisiSec } from '../parcalar/Grupla';
 import { NOT_UZUN, gorunenTercihler, tercihDegis, tercihNotu } from '../tercih';
+import { sonTercihOku, sonTercihYaz } from '../depo';
 import { git, geri } from '../yonlendirme';
 import { Ikon, NotPenceresi, Pencere, Sayac } from '../parcalar/parcalar';
 
@@ -52,6 +53,8 @@ export default function Sepet({ menu, menuTazele, sepet, setSepet, adetDegis, gr
   const toplam = sepetToplam(sepet);
   const gruplaniyor = grupD.gerekli && grup.mod === 'toplu';
   const siparisNotu = tercihNotu(tercih, sepet, menu);
+  const [sonTercih] = useState(sonTercihOku);
+  const hatirlat = (t) => sonTercih.includes(t.id) && !tercih.secili.includes(t.id) && !tercih.secili.includes(t.karsi);
   const notRef = useRef(null);
   const [notAcik, setNotAcik] = useState(!!tercih.not);
   // Not yazıldıkça kutu satır satır uzar
@@ -103,6 +106,7 @@ export default function Sepet({ menu, menuTazele, sepet, setSepet, adetDegis, gr
       const odemeAd = ODEMELER.find((o) => o.id === m.odeme)?.ad || '';
       const mesaj = whatsappMesaji({ kod: sonuc.kod, sepet: gruplu, musteri: m, odemeAd, not: siparisNotu });
       const wpUrl = whatsappLinki(WHATSAPP_NO, mesaj);
+      sonTercihYaz(tercih.secili);
       siparisBitti({ id: sonuc.id, kod: sonuc.kod, sepet, toplam, odeme: m.odeme, not: siparisNotu });
       setBasari({ kod: sonuc.kod, id: sonuc.id, wpUrl });
     } catch (e) {
@@ -274,6 +278,38 @@ export default function Sepet({ menu, menuTazele, sepet, setSepet, adetDegis, gr
         </label>
       </section>
 
+      <section className="kart-bolum">
+        <h2>Tercihleriniz <small className="tercih-ist">(isteğe bağlı)</small></h2>
+        <div className="tercih-haplar">
+          {gorunenTercihler(sepet, menu).some(hatirlat) && <p className="tercih-gecen"><i /> Geçen siparişinde seçmiştin, yine ister misin?</p>}
+          {[1, 2].map((satir) => {
+            const liste = gorunenTercihler(sepet, menu).filter((t) => t.satir === satir);
+            return liste.length > 0 && (
+              <div className="tercih-satir" key={satir}>
+                {liste.map((t) => {
+                  const on = tercih.secili.includes(t.id);
+                  return (
+                    <button type="button" key={t.id} className={`tercih-hap ${on ? 'on' : hatirlat(t) ? 'gecen' : ''}`} aria-pressed={on} onClick={() => setTercih((x) => tercihDegis(x, t.id))}>
+                      <span className={`tercih-emoji ${t.esmer ? 'esmer' : ''}`} aria-hidden="true">{t.emoji}</span>{t.ad}{t.son && <span aria-hidden="true">{t.son}</span>}
+                    </button>
+                  );
+                })}
+              </div>
+            );
+          })}
+          {notAcik ? (
+            <textarea
+              ref={notRef} className="tercih-not" rows={1} maxLength={NOT_UZUN} value={tercih.not} autoFocus={!tercih.not}
+              aria-label="Sipariş notunuz" placeholder="Notunuzu yazın…"
+              onChange={(e) => { const v = e.target.value; setTercih((x) => ({ ...x, not: v })); }}
+              onBlur={() => { if (!tercih.not.trim()) setNotAcik(false); }}
+            />
+          ) : (
+            <button type="button" className="tercih-hap bos" onClick={() => setNotAcik(true)}><span aria-hidden="true">✏️</span>Not yaz…</button>
+          )}
+        </div>
+      </section>
+
       <section className={`kart-bolum ${dokunuldu._hepsi && !odemeSecili ? 'hatali' : ''}`}>
         <h2>Ödeme</h2>
         <p className="aciklama">Ödemeyi teslimatta yaparsınız.</p>
@@ -288,30 +324,6 @@ export default function Sepet({ menu, menuTazele, sepet, setSepet, adetDegis, gr
           ))}
         </div>
         {dokunuldu._hepsi && !odemeSecili && <em className="hata-yazi">Ödeme yöntemi seçin</em>}
-      </section>
-
-      <section className="kart-bolum">
-        <h2>Tercihleriniz <small className="tercih-ist">(isteğe bağlı)</small></h2>
-        <div className="tercih-haplar">
-          {gorunenTercihler(sepet, menu).map((t) => {
-            const on = tercih.secili.includes(t.id);
-            return (
-              <button type="button" key={t.id} className={`tercih-hap ${on ? 'on' : ''}`} aria-pressed={on} onClick={() => setTercih((x) => tercihDegis(x, t.id))}>
-                <span aria-hidden="true">{t.emoji}</span>{t.ad}{t.son && <span aria-hidden="true">{t.son}</span>}
-              </button>
-            );
-          })}
-          {notAcik ? (
-            <textarea
-              ref={notRef} className="tercih-not" rows={1} maxLength={NOT_UZUN} value={tercih.not} autoFocus={!tercih.not}
-              aria-label="Sipariş notunuz" placeholder="Notunuzu yazın…"
-              onChange={(e) => { const v = e.target.value; setTercih((x) => ({ ...x, not: v })); }}
-              onBlur={() => { if (!tercih.not.trim()) setNotAcik(false); }}
-            />
-          ) : (
-            <button type="button" className="tercih-hap bos" onClick={() => setNotAcik(true)}><span aria-hidden="true">✏️</span>Not yaz…</button>
-          )}
-        </div>
       </section>
 
       {!durum.acik && <p className="uyari">{durum.mesaj}</p>}

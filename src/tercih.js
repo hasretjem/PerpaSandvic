@@ -1,12 +1,12 @@
-// Sipariş tercihleri (ödemenin altındaki haplar) + müşterinin kendi notu → tek sipariş notu.
+// Sipariş tercihleri (ödemenin üstündeki haplar) + müşterinin kendi notu → tek sipariş notu.
 // Emojiler sadece ekranda; mesajda / fişte bozulmasın diye nota yalnız yazı gider.
 export const BOS_TERCIH = { secili: [], not: '' };
 export const NOT_UZUN = 180; // sunucu notun tamamını 300 karakterde keser
 export const TERCIHLER = [
-  { id: 'catal', emoji: '🍴', ad: 'Çatal bıçak istemiyorum', son: '♻️' },
-  { id: 'ekmeksiz', emoji: '🚫🥖', ad: 'Ekmek istemiyorum', sicak: true, karsi: 'kepek' },
-  { id: 'kepek', emoji: '🌾', ad: 'Varsa kepek ekmek', sicak: true, karsi: 'ekmeksiz' },
-  { id: 'pecete', emoji: '🧻', ad: 'Bol peçete' },
+  { id: 'catal', satir: 1, emoji: '🍴', ad: 'Çatal bıçak istemiyorum', son: '♻️' },
+  { id: 'pecete', satir: 1, emoji: '🧻', ad: 'Bol peçete' },
+  { id: 'ekmeksiz', satir: 2, emoji: '🚫🥖', ad: 'Ekmek istemiyorum', sicak: true, karsi: 'kepek' },
+  { id: 'kepek', satir: 2, emoji: '🍞', esmer: true, ad: 'Varsa kepek ekmek', sicak: true, karsi: 'ekmeksiz' },
 ];
 // Ekmek hapları sıcak yemeğin yanındaki somun ekmek içindir; sandviç / tatlı / içecek siparişinde çıkmaz
 const sicakVar = (sepet, menu) => sepet.some((k) => {
