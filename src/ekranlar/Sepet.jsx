@@ -4,13 +4,13 @@ import { perpaDisiAcikMi, siparisVer } from '../api';
 import { TL, formHatalari, kalanYazi, kalemSatirlari, sepetBekleyenEkmekler, sepetSorunlari, sepetToplam, siparisDurumu, siparisGovdesi, telefonBicim, whatsappLinki, whatsappMesaji } from '../mantik';
 import { grupDurumu, kimeEkle } from '../grup';
 import { GrupBanner, KisiSec } from '../parcalar/Grupla';
+import { NOT_UZUN, gorunenTercihler, tercihDegis, tercihNotu } from '../tercih';
 import { git, geri } from '../yonlendirme';
 import { Ikon, NotPenceresi, Pencere, Sayac } from '../parcalar/parcalar';
 
 // Sepet + teslimat formu + ödeme. Aşağı kaydırılır.
-export default function Sepet({ menu, menuTazele, sepet, setSepet, adetDegis, grup, setGrup, musteri, setMusteri, siparisBitti }) {
+export default function Sepet({ menu, menuTazele, sepet, setSepet, adetDegis, grup, setGrup, tercih, setTercih, musteri, setMusteri, siparisBitti }) {
   const [m, setM] = useState(musteri);
-  const [siparisNotu, setSiparisNotu] = useState('');
   const [dokunuldu, setDokunuldu] = useState({});
   const [katListe, setKatListe] = useState(false);
   const [notDuzen, setNotDuzen] = useState(null);
@@ -51,6 +51,11 @@ export default function Sepet({ menu, menuTazele, sepet, setSepet, adetDegis, gr
   const hazir = durum.acik && grupD.tamam && sepet.length > 0 && Object.keys(hatalar).length === 0 && odemeSecili && !sorunlar.length;
   const toplam = sepetToplam(sepet);
   const gruplaniyor = grupD.gerekli && grup.mod === 'toplu';
+  const siparisNotu = tercihNotu(tercih, sepet, menu);
+  const notRef = useRef(null);
+  const [notAcik, setNotAcik] = useState(!!tercih.not);
+  // Not yazıldıkça kutu satır satır uzar
+  useEffect(() => { const e = notRef.current; if (e) { e.style.height = 'auto'; e.style.height = `${e.scrollHeight + 4}px`; } }, [tercih.not, notAcik]);
   const goster = (alan) => dokunuldu[alan] || dokunuldu._hepsi;
 
   const alan = (ad) => (e) => setM((x) => ({ ...x, [ad]: e.target.value }));
@@ -267,11 +272,6 @@ export default function Sepet({ menu, menuTazele, sepet, setSepet, adetDegis, gr
           />
           {goster('telefon') && hatalar.telefon && <em>{hatalar.telefon}</em>}
         </label>
-
-        <label className="etiketli">
-          <span>Sipariş notu <small>(isteğe bağlı)</small></span>
-          <textarea className="alan" rows={2} maxLength={300} value={siparisNotu} onChange={(e) => setSiparisNotu(e.target.value)} placeholder="Örn. zile basmayın, kapıya bırakın" />
-        </label>
       </section>
 
       <section className={`kart-bolum ${dokunuldu._hepsi && !odemeSecili ? 'hatali' : ''}`}>
@@ -288,6 +288,30 @@ export default function Sepet({ menu, menuTazele, sepet, setSepet, adetDegis, gr
           ))}
         </div>
         {dokunuldu._hepsi && !odemeSecili && <em className="hata-yazi">Ödeme yöntemi seçin</em>}
+      </section>
+
+      <section className="kart-bolum">
+        <h2>Tercihleriniz <small className="tercih-ist">(isteğe bağlı)</small></h2>
+        <div className="tercih-haplar">
+          {gorunenTercihler(sepet, menu).map((t) => {
+            const on = tercih.secili.includes(t.id);
+            return (
+              <button type="button" key={t.id} className={`tercih-hap ${on ? 'on' : ''}`} aria-pressed={on} onClick={() => setTercih((x) => tercihDegis(x, t.id))}>
+                <span aria-hidden="true">{t.emoji}</span>{t.ad}{t.son && <span aria-hidden="true">{t.son}</span>}
+              </button>
+            );
+          })}
+          {notAcik ? (
+            <textarea
+              ref={notRef} className="tercih-not" rows={1} maxLength={NOT_UZUN} value={tercih.not} autoFocus={!tercih.not}
+              aria-label="Sipariş notunuz" placeholder="Notunuzu yazın…"
+              onChange={(e) => { const v = e.target.value; setTercih((x) => ({ ...x, not: v })); }}
+              onBlur={() => { if (!tercih.not.trim()) setNotAcik(false); }}
+            />
+          ) : (
+            <button type="button" className="tercih-hap bos" onClick={() => setNotAcik(true)}><span aria-hidden="true">✏️</span>Not yaz…</button>
+          )}
+        </div>
       </section>
 
       {!durum.acik && <p className="uyari">{durum.mesaj}</p>}

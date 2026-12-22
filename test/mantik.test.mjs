@@ -251,3 +251,19 @@ console.log('hızlı stok testleri tamam');
   assert.equal(M.siparisGovdesi(kk, { ...d, dis: false }, 'nakit', '').musteri.blok, 'A');
   console.log('Perpa dışı adres testleri geçti ✓');
 }
+
+// Sipariş tercihleri
+{
+  const T = await import('../src/tercih.js');
+  const mn = { urunler: [{ key: 'p:1', kat: 'sicak', alt: 'sicak' }, { key: 'p:2', kat: 'sandvic' }] };
+  const sicak = [{ tip: 'urun', key: 'p:1' }]; const soguk = [{ tip: 'urun', key: 'p:2' }];
+  assert.equal(T.gorunenTercihler(sicak, mn)[0].id, 'catal');
+  assert.deepEqual(T.gorunenTercihler(soguk, mn).map((x) => x.id), ['catal', 'pecete']);
+  let t = T.tercihDegis(T.BOS_TERCIH, 'ekmeksiz'); t = T.tercihDegis(t, 'kepek'); t = T.tercihDegis(t, 'catal');
+  assert.deepEqual(t.secili, ['kepek', 'catal'], 'ekmek seçenekleri birbirini kapatır');
+  assert.equal(T.tercihNotu({ ...t, not: ' az · tuzlu ' }, sicak, mn), 'Çatal bıçak istemiyorum, Varsa kepek ekmek — az tuzlu');
+  assert.equal(T.tercihNotu(t, soguk, mn), 'Çatal bıçak istemiyorum', 'sıcak yemek çıkınca ekmek tercihi düşer');
+  assert.ok(T.tercihNotu({ secili: T.TERCIHLER.map((x) => x.id), not: 'x'.repeat(500) }, sicak, mn).length <= 300);
+  assert.equal(T.tercihNotu(T.BOS_TERCIH, sicak, mn), '');
+  console.log('tercih testleri geçti ✓');
+}

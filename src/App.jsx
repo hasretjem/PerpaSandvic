@@ -4,6 +4,7 @@ import { siteAyarUygula } from './ayarlar';
 import { gecmiseEkle, gecmisOku, grupOku, grupYaz, musteriOku, musteriYaz, sepetOku, sepetYaz } from './depo';
 import { adetDegistir, eklenebilir, menudenAzalt, sepetAdet, sepetToplam, sepeteEkle, sepeteSandvicKoy, sepetiTazele, yeniUid } from './mantik';
 import { BOS_GRUP } from './grup';
+import { BOS_TERCIH } from './tercih';
 import { git, useRota } from './yonlendirme';
 import Ana from './ekranlar/Ana';
 import Menu from './ekranlar/Menu';
@@ -29,6 +30,7 @@ export default function App() {
   const [musteri, setMusteriHam] = useState(musteriOku);
   const [gecmis, setGecmis] = useState(gecmisOku);
   const [grup, setGrup] = useState(() => ({ ...BOS_GRUP, ...grupOku() }));
+  const [tercih, setTercih] = useState(BOS_TERCIH); // çatal/ekmek hapları + not; her siparişte boş başlar
   const [bildirim, setBildirim] = useState('');
 
   const setSepet = useCallback((f) => {
@@ -41,7 +43,7 @@ export default function App() {
   const setMusteri = useCallback((m) => { setMusteriHam(m); musteriYaz(m); }, []);
 
   useEffect(() => { grupYaz(grup); }, [grup]);
-  useEffect(() => { if (!sepet.length) setGrup(BOS_GRUP); }, [sepet.length]);
+  useEffect(() => { if (!sepet.length) { setGrup(BOS_GRUP); setTercih(BOS_TERCIH); } }, [sepet.length]);
 
   // Menü: açılışta, sayfaya geri dönülünce (tükendi / günün yemekleri değişmiş olabilir) ve sipariş göndermeden hemen önce
   const menuTazele = useCallback(async () => {
@@ -118,7 +120,7 @@ export default function App() {
       ekran = <Salata {...ortak} boyBaslangic={rota.boy} sepeteKoyKalem={sepeteKoyByo} sepeteKoy={ekle} azalt={azalt} />;
       break;
     case 'sepet':
-      ekran = <Sepet menu={menu} menuTazele={menuTazele} sepet={sepet} setSepet={setSepet} adetDegis={adetDegis} grup={grup} setGrup={setGrup} musteri={musteri} setMusteri={setMusteri} siparisBitti={siparisBitti} />;
+      ekran = <Sepet menu={menu} menuTazele={menuTazele} sepet={sepet} setSepet={setSepet} adetDegis={adetDegis} grup={grup} setGrup={setGrup} tercih={tercih} setTercih={setTercih} musteri={musteri} setMusteri={setMusteri} siparisBitti={siparisBitti} />;
       break;
     case 'tamam':
       ekran = <Tamam key={rota.id} id={rota.id} gecmis={gecmis} durumGuncelle={durumGuncelle} />;
