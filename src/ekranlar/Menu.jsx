@@ -323,7 +323,7 @@ function UrunKarti({ u, sepet, ekle: ekleDogrudan, azalt }) {
 
 // Hafif gri zeminli tabak fotoğrafı beyaz kartta kutu gibi durmasın: köşelerdeki en koyu tona göre aydınlatılır.
 // Zemini zaten beyaz olan fotoğrafa dokunulmaz; ölçülemezse fotoğraf olduğu gibi kalır.
-function zeminiBeyazlat(e) {
+export function zeminiBeyazlat(e) {
   const img = e.target;
   if (img?.tagName !== 'IMG' || !img.naturalWidth) return;
   try {
