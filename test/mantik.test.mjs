@@ -267,3 +267,12 @@ console.log('hızlı stok testleri tamam');
   assert.equal(T.tercihNotu(T.BOS_TERCIH, sicak, mn), '');
   console.log('tercih testleri geçti ✓');
 }
+
+// Fotoğraftaki kalan hapı (hızlı stok)
+assert.equal(M.kalanRozeti({ tip: 'yemek', adet: true }), null, 'sayı verilmemişse hap yok');
+assert.equal(M.kalanRozeti({ tip: 'yemek', adet: true, stok: { tam: 1 } }), 'Son 1 adet');
+assert.equal(M.kalanRozeti({ tip: 'yemek', stok: { tam: 3 } }), 'Son 3 porsiyon');
+assert.equal(M.kalanRozeti({ tip: 'urun', stok: { tam: 2 } }), 'Son 2 adet');
+assert.equal(M.kalanRozeti({ tip: 'yemek', azFiyat: 65, stok: { tam: 3, az: 2 } }), null, 'az/tam: sayı düğmede');
+assert.equal(M.kalanRozeti({ tip: 'yemek', adet: true, stok: { tam: 0 } }), null, 'bitince Tükendi');
+console.log('kalan hapı testleri geçti ✓');

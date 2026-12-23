@@ -862,10 +862,12 @@ button.yap-kart2:active { transform: scale(.985); }
 .salata-iyi-kart:disabled { opacity: .5; }
 @media (max-width: 360px) { .salata-izgara { grid-template-columns: repeat(3, 1fr); } }
 
-/* ---------- Adet satılan ürünler (Hippos'ta birimi adet): fiyat 1 adet içindir ---------- */
+/* ---------- Adet satılan ürünler: fiyat 1 adet içindir. adet-rozet: fotoğrafta "Son 3 adet" (hızlı stok) ---------- */
 .yemek-foto { position: relative; }
 .adet-rozet { position: absolute; left: 5px; top: 5px; z-index: 2; padding: 4px 8px; border-radius: 999px; background: #F2B23A; color: #1C1917 !important; border: 2px solid #fff; font-family: var(--baslik); font-weight: 800; font-size: 12.5px; line-height: 1; white-space: nowrap; box-shadow: 0 2px 8px rgba(0, 0, 0, .18); pointer-events: none; }
 .adet-rozet.buyuk { left: 12px; top: auto; bottom: 12px; padding: 8px 14px; font-size: 18px; }
+/* Ürün adı fotoğrafın sol altındaysa hap Geri düğmesinin altına geçer */
+.adet-rozet.buyuk.ust { top: calc(72px + env(safe-area-inset-top)); bottom: auto; }
 .adet-not { display: block; margin-top: 2px; font-size: 13.5px; font-weight: 600; color: var(--kahve2) !important; }
 .adet-gorsel-not { flex: none; margin: 0; padding: 8px 16px; background: #FFF6E0; color: #6B4A06 !important; font-size: 14.5px; font-weight: 600; border-bottom: 1px solid #F3E2B8; }
 .urun-fiyat small { display: block; text-align: right; font-family: var(--govde); font-size: 14px; font-weight: 700; color: var(--kahve2) !important; }

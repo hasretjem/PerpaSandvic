@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { TL, adetliMi, eklenebilir, musaitMi, porsiyonYok, stokKalan, tukendiMi, grupSayisi, kuralYazisi, porsiyonBul, secimHatalari, seciliEkler, urunBirim, urunKalemi } from '../mantik';
+import { TL, adetliMi, eklenebilir, kalanRozeti, musaitMi, porsiyonYok, stokKalan, tukendiMi, grupSayisi, kuralYazisi, porsiyonBul, secimHatalari, seciliEkler, urunBirim, urunKalemi } from '../mantik';
 import { git, geri } from '../yonlendirme';
 import { FotoAd, FotoBuyuk, Gorsel, Ikon, NotPenceresi, Sayac, adGorseldeMi } from '../parcalar/parcalar';
 
@@ -39,6 +39,7 @@ export default function Urun({ menu, sepet, urunKey, porsiyonBaslangic, sepeteKo
   const musait = musaitMi(menu, u) && !porsiyonBitti;
   const adetli = adetliMi(u);
   const kalanAdet = stokKalan(u, porsiyon);
+  const rozet = kalanRozeti(u);
   const ekToplam = seciliEkler(u, secim).reduce((t, e) => t + e.fiyat * e.adet, 0);
   const birim = urunBirim(u, porsiyon) + ekToplam;
 
@@ -80,7 +81,7 @@ export default function Urun({ menu, sepet, urunKey, porsiyonBaslangic, sepeteKo
         <button type="button" className="urun-foto" onClick={() => setFotoAcik(true)} aria-label="Fotoğrafı büyüt">
           <Gorsel src={u.foto} ad={u.ad} />
           <FotoAd u={u} sayfa />
-          {adetli && <span className="adet-rozet buyuk">1 adet</span>}
+          {rozet && <span className={`adet-rozet buyuk ${adGorseldeMi(u) ? 'ust' : ''}`}>{rozet}</span>}
           <span className="buyut-ipucu"><Ikon ad="buyut" boyut={16} /> Büyüt</span>
         </button>
         <button type="button" className="yuzen-geri" onClick={geri}><Ikon ad="geri" /> Geri</button>
@@ -160,7 +161,7 @@ export default function Urun({ menu, sepet, urunKey, porsiyonBaslangic, sepeteKo
       <footer className="urun-alt">
         <div className="urun-alt-ust">
           <button type="button" className="ikinci-dugme" onClick={() => setNotAcik(true)}><Ikon ad="not" boyut={20} /> {not ? 'Notu düzenle' : 'Not ekle'}</button>
-          {kalanAdet != null && !porsiyonBitti && <span className="son-adet">Son {kalanAdet}</span>}
+          {!rozet && kalanAdet != null && !porsiyonBitti && <span className="son-adet">Son {kalanAdet}</span>}
           <Sayac adet={adet} etiket={adetli ? 'adet' : ''} buyuk artiPasif={adet >= enCok} onArti={() => setAdet((a) => Math.max(1, Math.min(enCok, a + 1)))} onEksi={() => setAdet((a) => Math.max(1, a - 1))} />
         </div>
         <button type="button" className={`ana-dugme ${eklendi ? 'tamam' : ''} ${musait ? '' : 'pasif'}`} onClick={ekle} disabled={eklendi || !musait}>

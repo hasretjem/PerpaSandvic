@@ -457,6 +457,13 @@ export function stokKalan(u, porsiyon = 'tam') {
   const v = u?.stok?.[porsiyon || 'tam'];
   return Number.isFinite(v) ? v : null;
 }
+// Fotoğraftaki sarı hap: Hippos'ta hızlı stok verilmişse "Son 3 adet" / "Son 3 porsiyon", yoksa null.
+// Birden çok porsiyonu olanlarda (az/tam, boylar) sayılar ayrı olduğundan porsiyon düğmesinde yazar, hap çıkmaz.
+export function kalanRozeti(u) {
+  if (!u || u.tip === 'sandvic' || u.azFiyat || u.porsiyonlar?.length || porsiyonYok(u, 'tam')) return null;
+  const n = stokKalan(u, 'tam');
+  return n > 0 ? `Son ${n} ${u.tip === 'yemek' && !u.adet ? 'porsiyon' : 'adet'}` : null;
+}
 export const porsiyonAnahtarlari = (u) => (u?.porsiyonlar?.length ? u.porsiyonlar.map((x) => x.key) : u?.azFiyat ? ['az', 'tam'] : ['tam']);
 // Bu porsiyon şu an verilemez mi? (ürün tükendi, tam porsiyon tükendi ya da stok 0)
 export function porsiyonYok(u, porsiyon = 'tam') {

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { TL, adetliMi, eklenebilir, ekmekYokMu, porsiyonAnahtarlari, porsiyonYok, sepettekiAdet, sicakHazirMi, stokKalan, tukendiMi, urunSepetAdedi } from '../mantik';
+import { TL, adetliMi, eklenebilir, ekmekYokMu, kalanRozeti, porsiyonAnahtarlari, porsiyonYok, sepettekiAdet, sicakHazirMi, stokKalan, tukendiMi, urunSepetAdedi } from '../mantik';
 import { SITE } from '../ayarlar';
 import { salataTabani } from '../salata';
 import { git, geri } from '../yonlendirme';
@@ -292,20 +292,19 @@ function SandvicKarti({ u, sepet, menu }) {
 
 // Ürün tamamen verilemez mi (tükendi ya da bütün porsiyonları bitti)
 const hepsiYok = (u) => tukendiMi(u) || (u.tip !== 'sandvic' && porsiyonAnahtarlari(u).every((p) => porsiyonYok(u, p)));
-// "Son 3" etiketi (hızlı stok)
-const SonAdet = ({ n }) => (n != null && n > 0 ? <span className="son-adet">Son {n}</span> : null);
-
 function UrunKarti({ u, sepet, ekle: ekleDogrudan, azalt }) {
   const adet = sepettekiAdet(sepet, u.key, 'tam');
   const ekle = (x, p) => (x.secenekler?.length ? git(`/urun/${encodeURIComponent(x.key)}`) : ekleDogrudan(x, p));
   const tk = hepsiYok(u);
   const dolu = eklenebilir(sepet, u, 'tam') <= 0;
+  const rozet = kalanRozeti(u);
   return (
     <div className={`urun-karti ${tk ? 'tukendi' : ''}`}>
       <div className="urun-karti-ust">
         <button type="button" className="urun-karti-foto" onClick={() => git(`/urun/${encodeURIComponent(u.key)}`)} aria-label={`${u.ad} ayrıntısı`}>
           <Gorsel src={u.foto} ad={u.ad} />
           <FotoAd u={u} />
+          {rozet && <span className="adet-rozet">{rozet}</span>}
         </button>
         <div className="urun-karti-ekle">
           {tk ? <span className="tukendi-etiket">Tükendi</span> : adet > 0
@@ -314,7 +313,7 @@ function UrunKarti({ u, sepet, ekle: ekleDogrudan, azalt }) {
         </div>
       </div>
       <button type="button" className="urun-karti-yazi" onClick={() => git(`/urun/${encodeURIComponent(u.key)}`)}>
-        <span className="fiyat">{TL(u.fiyat)}{!tk && <SonAdet n={stokKalan(u, 'tam')} />}</span>
+        <span className="fiyat">{TL(u.fiyat)}</span>
         {!adGorseldeMi(u) && <span className="isim">{u.ad}</span>}
         {u.kisa && <span className="kisa">{u.kisa}</span>}
       </button>
@@ -350,6 +349,7 @@ function YemekSatiri({ u, sepet, ekle, azalt, kart = false, tasan = false }) {
     : u.porsiyonlar?.length ? u.porsiyonlar.map((x) => [x.key, x.ad, x.fiyat])
     : u.azFiyat ? [['az', 'Az porsiyon', u.azFiyat], ['tam', 'Tam porsiyon', u.fiyat]] : [['tam', u.adet ? '1 adet' : 'Porsiyon', u.fiyat]];
   const adetli = adetliMi(u);
+  const rozet = kalanRozeti(u);
   // Seçenekli ürün (örn. salata ekstraları): ürün sayfası o porsiyon seçili açılır; diğerleri doğrudan eklenir
   const ekleVeyaSor = (p) => (u.secenekler?.length ? git(`/urun/${encodeURIComponent(u.key)}/${p}`) : ekle(u, p));
   const tk = hepsiYok(u);
@@ -357,7 +357,7 @@ function YemekSatiri({ u, sepet, ekle, azalt, kart = false, tasan = false }) {
     <div className={`yemek-satiri ${kart ? 'yemek-kart' : ''} ${tasan ? 'yemek-tasan' : ''} ${tk ? 'tukendi' : ''}`}>
       <button type="button" className="yemek-foto" onLoadCapture={tasan ? zeminiBeyazlat : undefined} onClick={() => git(`/urun/${encodeURIComponent(u.key)}`)} aria-label={`${u.ad} ayrıntısı`}>
         <Gorsel src={u.foto} ad={u.ad} />
-        {adetli && <span className="adet-rozet">1 adet</span>}
+        {rozet && <span className="adet-rozet">{rozet}</span>}
       </button>
       <div className="yemek-sag">
         <button type="button" className="yemek-isim" onClick={() => git(`/urun/${encodeURIComponent(u.key)}`)}>
@@ -369,7 +369,7 @@ function YemekSatiri({ u, sepet, ekle, azalt, kart = false, tasan = false }) {
           {porsiyonlar.map(([p, ad, fiyat]) => {
             const adet = sepettekiAdet(sepet, u.key, p);
             const yok = !sandvic && porsiyonYok(u, p);
-            const kalan = sandvic ? null : stokKalan(u, p);
+            const kalan = sandvic || rozet ? null : stokKalan(u, p); // hap fotoğraftaysa burada tekrar yazmaz
             if (yok && !adet) {
               return (
                 <div key={p} className="porsiyon">
