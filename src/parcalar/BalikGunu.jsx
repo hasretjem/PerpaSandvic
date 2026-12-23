@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { WHATSAPP_NO } from '../ayarlar';
+import { SITE, WHATSAPP_NO } from '../ayarlar';
 import { NASIL, ayirtHatalari, ayirtMesaji } from '../balik';
 import { TL, adresYazi, whatsappLinki } from '../mantik';
 import { git } from '../yonlendirme';
@@ -10,12 +10,11 @@ export function BalikGunu({ acik, kapat, d, musteri }) {
   const adresVar = musteri.dis ? musteri.tabela && musteri.acikAdres : musteri.blok && musteri.kat && musteri.daire;
   const [f, setF] = useState(() => ({ adet: {}, nasil: '', saat: '', ad: musteri.ad || '', adres: adresVar ? adresYazi(musteri) : '' }));
   const [denendi, setDenendi] = useState(false);
-  const [form, setForm] = useState(false);
   const kutu = useRef(null);
   if (!d) return null;
   const yaz = (x) => setF((o) => ({ ...o, ...x }));
   const siparisVar = d.hazir && !d.bitti;
-  const formAcik = d.ayirtilir && (form || !siparisVar);
+  const formAcik = d.ayirtilir;
   // Pencere açıkken biten ürün ya da geçen saat mesaja girmesin
   const secim = {
     ...f,
@@ -42,7 +41,7 @@ export function BalikGunu({ acik, kapat, d, musteri }) {
   }
   const alt = formAcik
     ? <><button type="button" className="ana-dugme wp" onClick={gonder}><Ikon ad="wp" renk="#fff" /> WhatsApp'tan ayırt</button><p className="bg-son">WhatsApp açılınca Gönder'e basın. Biz onaylayınca yeriniz ayrılmış olur.</p></>
-    : siparisVar ? <><button type="button" className="ana-dugme" onClick={menuyeGit}>Menüden sipariş ver</button>{d.ayirtilir && <button type="button" className="bg-ikinci" onClick={() => setForm(true)}>İleri bir saate ya da restoranda ayırt</button>}</>
+    : siparisVar ? <button type="button" className="ana-dugme" onClick={menuyeGit}>Menüden sipariş ver</button>
       : null;
 
   return (
@@ -51,6 +50,8 @@ export function BalikGunu({ acik, kapat, d, musteri }) {
         {d.foto && <img className="bg-foto" src={fotoYolu(d.foto)} alt="Masada hamsi tava ve hamsi buğulama, yanlarında mevsim salata" />}
         <p className="bg-giris">{d.bitti || (d.dolu && d.yarin) ? d.alt : 'Hamsiyi o sabah taze alır, taze taze pişiririz. O yüzden sınırlı sayıda. Mevsim salata fiyata dahil.'}</p>
         {formAcik && h.adet && <p className="bg-hata" role="alert">{h.adet}</p>}
+        {d.tur === 'her' && <p className="bg-bilgi">Ayırtma {d.ayirtGunu.toLocaleLowerCase('tr-TR')} günü bu sayfadan açılır.</p>}
+        {d.tur === 'bugun' && !d.hazir && <p className="bg-bilgi">Hamsiler saat {SITE.yemekSaati || '10:00'} gibi menüde açılır, buradan sipariş verebilirsiniz.</p>}
         <div className="bg-urunler">
           {d.urunler.map((u) => (
             <div key={u.key} className={`bg-urun ${u.bitti ? 'bitti' : ''} ${formAcik && secim.adet[u.key] > 0 ? 'on' : ''}`}>

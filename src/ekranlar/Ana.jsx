@@ -3,7 +3,6 @@ import { ACILIS, ISLETME, KAPANIS, SITE } from '../ayarlar';
 import { TL, siparisDurumu, sicakHazirMi } from '../mantik';
 import { git } from '../yonlendirme';
 import { Ikon, Pencere, SepetDugmesi, fotoYolu } from '../parcalar/parcalar';
-import { grupTanitimOkundu, grupTanitimYaz } from '../depo';
 import { GrupTanitim } from '../parcalar/GrupTanitim';
 import { BalikGunu } from '../parcalar/BalikGunu';
 import { balikDurumu } from '../balik';
@@ -24,7 +23,6 @@ export default function Ana({ menu, menuHata, sepetAdet, sepetTutar, musteri, ge
   const [kampanya, setKampanya] = useState(0);
   const [grupAcik, setGrupAcik] = useState(false);
   const [balikAcik, setBalikAcik] = useState(false);
-  const [grupOkundu, setGrupOkundu] = useState(grupTanitimOkundu);
   const [yon, setYon] = useState('ileri');
   // Açık/Kapalı: elle kapatma + İstanbul saatiyle açılış/kapanış (yarım dakikada bir yeniden bakılır)
   const [, setSaatTik] = useState(0);
@@ -33,17 +31,16 @@ export default function Ana({ menu, menuHata, sepetAdet, sepetTutar, musteri, ge
   const acik = durum.acik;
 
   const gunun = sicakHazirMi(menu) ? (menu?.urunler || []).filter((u) => u.kat === 'sicak' && (u.alt === 'corba' || u.alt === 'sicak')).slice(0, 4) : [];
-  const grupBanner = SITE.bannerGrup === false ? [] : [{ tip: 'grup', etiket: 'Yeni', baslik: 'Grup siparişi artık çok kolay', alt: 'Ofisçe mi yiyorsunuz?\nKim ne yiyecek, bize söyleyin', kisa: 'Ödeme aşamasında kullanabilirsiniz · Dokunun,\u00a0anlatalım' }];
-  // Balık Günü (Hippos › Site Ayarları): bir gün önce "Yarın", o gün "Bugün"; ikisinde de en başta
+  const grupBanner = SITE.bannerGrup === false ? [] : [{ tip: 'grup', baslik: SITE.grup?.baslik || 'Ofisçe mi yiyorsunuz?', alt: SITE.grup?.alt || 'Kim ne yiyecek seçin, herkesinkini ayrı koyalım.', foto: SITE.grup?.foto, dugme: 'Nasıl?', kisa: 'x', fotolu: true }];
+  // Balık Günü (Hippos › Site Ayarları): bir gün önce "Yarın", o gün "Bugün" (en başta), kalan günler "Her çarşamba"
   const balik = menu ? balikDurumu(menu, SITE, ACILIS, KAPANIS) : null;
+  const balikBanner = balik ? [{ tip: 'balik', baslik: balik.baslik, alt: balik.alt, foto: balik.foto, dugme: balik.dugme, kisa: 'x', fotolu: true }] : [];
   const kampanyalar = [
-    ...(balik ? [{ tip: 'balik', baslik: balik.baslik, alt: balik.alt, kisa: 'x' }] : []),
-    ...(grupOkundu ? [] : grupBanner),
+    ...(balik && balik.tur !== 'her' ? [...balikBanner, ...grupBanner] : [...grupBanner, ...balikBanner]),
     ...(SITE.bannerMetin ? [{ tip: 'duyuru', etiket: 'Duyuru', baslik: 'Perpa Sandviç', alt: SITE.bannerMetin, kisa: 'Afiyet olsun', git: '/menu' }] : []),
     ...(SITE.bannerGunun === false ? [] : [{ tip: 'gunun', etiket: 'Bugün mutfakta', baslik: 'Günün Menüsü', alt: gunun.length ? gunun.map((u) => u.ad).join(', ') : menu && !sicakHazirMi(menu) ? 'Bugünün yemekleri hazırlanıyor' : 'Bugün mutfakta ne var?', kisa: menu && !sicakHazirMi(menu) ? `Saat ${SITE.yemekSaati || '10:00'} gibi hazır` : 'Ev yemekleri, çorba, zeytinyağlılar', git: '/menu/sicak' }]),
     ...(SITE.bannerYap === false ? [] : [{ tip: 'yap', etiket: 'Sandviç', baslik: 'Kendi sandviçini yap', alt: 'Ekmeğini seç, malzemeni ekle', kisa: 'Küçük ya da büyük ekmek', git: '/yap/buyuk' }]),
     ...(menu?.tabak?.malzemeler?.length && SITE.bannerTabak !== false ? [{ tip: 'tabak', etiket: 'Kahvaltı', baslik: 'Kendi tabağını yap', alt: 'Kahvaltını dilediğin gibi kur', kisa: 'Sevdiklerini seç, tabağın hazır', git: '/tabak' }] : []),
-    ...(grupOkundu ? grupBanner : []),
   ];
   if (!kampanyalar.length) kampanyalar.push({ tip: 'yap', etiket: '', baslik: 'Menümüze göz atın', alt: 'Perpa Sandviç', kisa: '', git: '/menu' });
   // 5 sn'de bir kendiliğinden kayar; parmakla sağa/sola sürüklenince de değişir (süre baştan başlar)
@@ -55,8 +52,6 @@ export default function Ana({ menu, menuHata, sepetAdet, sepetTutar, musteri, ge
   const kampanyaAc = (x) => (x.git ? git(x.git) : x.tip === 'balik' ? setBalikAcik(true) : setGrupAcik(true));
   function grupKapat() {
     setGrupAcik(false);
-    grupTanitimYaz();
-    if (!grupOkundu) { setGrupOkundu(true); setKampanya(0); }
   }
   const k = kampanyalar[kampanya % kampanyalar.length];
   const dokun = useRef(null);
@@ -121,15 +116,15 @@ export default function Ana({ menu, menuHata, sepetAdet, sepetTutar, musteri, ge
         </button>
       </header>
 
-      <section className={`kampanya-alan ${k.tip === 'balik' ? 'balikli' : ''}`} onTouchStart={kDokunBasla} onTouchEnd={kDokunBitir}>
+      <section className={`kampanya-alan ${k.fotolu ? 'fotolu' : ''}`} onTouchStart={kDokunBasla} onTouchEnd={kDokunBitir}>
         <button
-          type="button" key={kampanya} className={`kampanya kampanya-${k.tip} giris-${yon}`}
+          type="button" key={kampanya} className={`kampanya kampanya-${k.tip} ${k.fotolu ? 'kampanya-foto' : ''} giris-${yon}`}
           onClick={() => { if (kaydi.current) { kaydi.current = false; return; } kampanyaAc(k); }}
         >
-          {k.tip === 'balik' ? (
+          {k.fotolu ? (
             <>
-              <span className="kb-ic">{balik.foto && <img src={fotoYolu(balik.foto)} alt="" />}</span>
-              <span className="kb-yazi"><b>{k.baslik}</b>{balik.dugme && <i>{balik.dugme}</i>}<small>{k.alt}</small></span>
+              <span className="kb-ic">{k.foto && <img src={fotoYolu(k.foto)} alt="" />}</span>
+              <span className="kb-yazi"><b className={k.dugme ? '' : 'tam'}>{k.baslik}</b>{k.dugme && <i>{k.dugme}</i>}<small>{k.alt}</small></span>
             </>
           ) : <>
           {k.etiket && <span className="kampanya-etiket">{k.etiket}</span>}
@@ -147,7 +142,7 @@ export default function Ana({ menu, menuHata, sepetAdet, sepetTutar, musteri, ge
       </section>
 
       {balik && <BalikGunu acik={balikAcik} kapat={() => setBalikAcik(false)} d={balik} musteri={musteri} />}
-      <GrupTanitim acik={grupAcik} kapat={grupKapat} sepetDolu={sepetAdet > 0} />
+      <GrupTanitim acik={grupAcik} kapat={grupKapat} sepetDolu={sepetAdet > 0} foto={SITE.grup?.foto} />
 
       {!durum.acik && <p className="uyari">{durum.mesaj}</p>}
       {menuHata && !menu && <p className="uyari">Menü yüklenemedi. İnternet bağlantınızı kontrol edip sayfayı yenileyin.</p>}

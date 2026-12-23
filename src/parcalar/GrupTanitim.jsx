@@ -1,5 +1,5 @@
 import { git } from '../yonlendirme';
-import { Ikon, Pencere } from './parcalar';
+import { Ikon, Pencere, fotoYolu } from './parcalar';
 
 const ADIMLAR = [
   { ikon: 'sepet', b: 'Sepeti doldurun.', y: 'Herkes canının çektiğini söylesin, hepsini ekleyin.' },
@@ -8,7 +8,7 @@ const ADIMLAR = [
 ];
 
 // Ana sayfadaki "Grup siparişi" banner'ına dokununca açılan anlatım
-export function GrupTanitim({ acik, kapat, sepetDolu }) {
+export function GrupTanitim({ acik, kapat, sepetDolu, foto }) {
   // Pencere kapanınca geçmişte bir adım geri gidilir; sayfa değişimi o bitince yapılır
   function basla() {
     let gitti = false;
@@ -20,6 +20,7 @@ export function GrupTanitim({ acik, kapat, sepetDolu }) {
   return (
     <Pencere acik={acik} kapat={kapat} baslik={'Toplu sipariş mi? O iş bizde\u00a0🙂'} alt={<button type="button" className="ana-dugme gt-dugme" onClick={basla}>Haydi, sofrayı kuralım</button>}>
       <div className="gt">
+        {foto && <img className="bg-foto gt-foto" src={fotoYolu(foto)} alt="Kişi kişi ayrılmış üç paket yemek" />}
         <p>Kim ne söylemişti diye kapakları tek tek açmak yok artık.</p>
         <ol>
           {ADIMLAR.map((a, i) => (

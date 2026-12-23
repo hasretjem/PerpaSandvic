@@ -1087,9 +1087,6 @@ button.yap-kart2:active { transform: scale(.985); }
 @keyframes tercihNabiz { 0% { box-shadow: 0 0 0 0 rgba(230, 184, 76, .6); } 100% { box-shadow: 0 0 0 9px rgba(230, 184, 76, 0); } }
 
 /* Grup siparişi tanıtımı: ana sayfa banner'ı + anlatım penceresi */
-.kampanya-alan .kampanya-grup { background: linear-gradient(135deg, #F6CF7A, #E9B04A); color: #3A2414; }
-.kampanya-grup .kampanya-etiket { color: #7F1D1D; }
-.kampanya-alan .kampanya-grup::after { display: none; }
 .gt p { margin: 0 0 12px; font-size: 17px; line-height: 1.45; color: var(--kahve); }
 .gt ol { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-direction: column; gap: 14px; }
 .gt li { display: flex; gap: 12px; align-items: flex-start; font-size: 17px; line-height: 1.4; }
@@ -1098,19 +1095,19 @@ button.yap-kart2:active { transform: scale(.985); }
 .gt .gt-son { padding: 12px 14px; border-radius: 14px; background: #FFF4DC; color: #3A2414; font-weight: 600; }
 .gt .gt-son { margin-bottom: 0; }
 .gt-dugme { width: 100%; }
-.kampanya-alan .kampanya-grup .kampanya-alt { white-space: pre-line; max-width: 100%; font-size: clamp(17px, 2.6dvh, 21px); }
 
 /* ---- Balık Günü: fotoğraflı banner + ayırtma penceresi ---- */
 /* Fotoğraf, diğer bannerların başlık satırını da kaplar; toplam boy aynı kaldığı için kayarken sayfa zıplamaz */
-.kampanya-alan.balikli .kampanya-baslik-alan { visibility: hidden; }
-.kampanya-alan .kampanya-balik { background: #24160D; margin-bottom: 0; overflow: visible; }
-.kampanya-alan .kampanya-balik::after { display: none; }
-.kb-ic { position: absolute; inset: 0 0 -36px 0; overflow: hidden; background: linear-gradient(135deg, #17384F, #24160D); }
-.kb-ic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 92%; }
+.kampanya-alan.fotolu .kampanya-baslik-alan { visibility: hidden; }
+.kampanya-alan .kampanya-foto { background: #24160D; margin-bottom: 0; overflow: visible; }
+.kampanya-alan .kampanya-foto::after { display: none; }
+.kb-ic { position: absolute; inset: 0 0 -33px 0; overflow: hidden; background: linear-gradient(135deg, #4A2A17, #24160D); }
+.kb-ic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
 /* Yazı üstte, iki tabak altta açıkta kalsın */
-.kb-ic::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(24, 13, 6, .9) 0%, rgba(24, 13, 6, .8) 34%, rgba(24, 13, 6, .25) 58%, rgba(24, 13, 6, 0) 72%); }
+.kb-ic::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20, 11, 5, .62) 0%, rgba(20, 11, 5, .4) 26%, rgba(20, 11, 5, 0) 40%); }
 .kb-yazi { position: absolute; z-index: 1; left: 16px; right: 14px; top: 9px; display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 10px; row-gap: 2px; color: #fff; }
 .kb-yazi b { font-family: var(--baslik); font-size: clamp(20px, 3dvh, 26px); font-weight: 800; line-height: 1.08; }
+.kb-yazi b.tam { grid-column: 1 / -1; }
 .kb-yazi small { grid-column: 1 / -1; font-size: 15px; font-weight: 600; line-height: 1.22; max-width: 330px; text-shadow: 0 1px 3px rgba(0, 0, 0, .7); }
 .kb-yazi i { font-style: normal; padding: 5px 13px; border-radius: 999px; background: #fff; color: #7F1D1D; font-size: 15px; font-weight: 800; white-space: nowrap; }
 .bg-foto { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 16px; }
@@ -1131,4 +1128,7 @@ button.yap-kart2:active { transform: scale(.985); }
 .bg-haplar button { min-height: 48px; border-radius: 14px; border: 2px solid var(--cizgi); background: #fff; color: var(--kahve); font-size: 17px; font-weight: 700; }
 .bg-haplar button.on { background: var(--yesil-k); border-color: var(--yesil-k); color: #fff; }
 .bg-son { margin: 8px 0 0; text-align: center; font-size: 14.5px; line-height: 1.35; color: var(--kahve2); }
-.bg-ikinci { width: 100%; min-height: 48px; margin-top: 8px; font-size: 16.5px; font-weight: 700; color: var(--turuncu); text-decoration: underline; text-underline-offset: 3px; }
+.bg-bilgi { margin: 0 0 12px; padding: 12px 14px; border-radius: 14px; background: #FFF4DC; color: #3A2414; font-size: 16.5px; font-weight: 600; line-height: 1.35; }
+.gt-foto { margin-bottom: 14px; }
+/* Fotoğraf rahat görünsün diye banner biraz daha uzun (bütün bannerlar aynı boyda) */
+.kampanya-alan .kampanya { height: clamp(108px, 21dvh, 190px); border-radius: 0; }
