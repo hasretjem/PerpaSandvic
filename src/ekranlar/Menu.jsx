@@ -3,7 +3,7 @@ import { TL, adetliMi, eklenebilir, ekmekYokMu, kalanRozeti, porsiyonAnahtarlari
 import { SITE } from '../ayarlar';
 import { salataTabani } from '../salata';
 import { git, geri } from '../yonlendirme';
-import { FotoAd, Gorsel, Ikon, SepetDugmesi, Sayac, Yukleniyor, adGorseldeMi, fotoYolu } from '../parcalar/parcalar';
+import { FotoAd, Gorsel, Ikon, SepetDugmesi, Sayac, Yukleniyor, adGorseldeMi, fotoYolu, UrunAdi } from '../parcalar/parcalar';
 
 // Menü: üstte ana kategori şeridi, altında alt kategori hapları. Aşağı kaydırılır.
 function ortala(kap) {
@@ -361,7 +361,7 @@ function YemekSatiri({ u, sepet, ekle, azalt, kart = false, tasan = false }) {
       </button>
       <div className="yemek-sag">
         <button type="button" className="yemek-isim" onClick={() => git(`/urun/${encodeURIComponent(u.key)}`)}>
-          {u.ad}
+          <UrunAdi ad={u.ad} />
           {sandvic && (u.kisa || u.malzemeler?.length > 0) && <small className="yemek-kisa">{u.kisa || <MalzemeYazisi u={u} />}</small>}
           {adetli && <small className="adet-not">Fiyat 1 adet içindir</small>}
         </button>

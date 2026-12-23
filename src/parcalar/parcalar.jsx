@@ -148,3 +148,9 @@ export function FotoAd({ u, sayfa }) {
   const boy = sayfa ? [28, 25, 22, 19][kademe] : [19, 17, 15, 13][kademe];
   return <span className={`foto-ad ${u.adYeri} ${sayfa ? 'sayfa' : 'kart'}`} style={{ fontSize: boy }}>{u.ad}</span>;
 }
+
+// "Hamsi Tava ve Az Mevsim Salata": yanında verilen az porsiyon hep ikinci satırdan başlar
+export function UrunAdi({ ad }) {
+  const m = /^(.+\sve)\s+(az\s.+)$/i.exec(ad || '');
+  return m ? <><span className="ad-satir">{m[1]} </span><span className="ad-satir">{m[2]}</span></> : ad;
+}

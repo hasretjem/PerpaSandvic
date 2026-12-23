@@ -4,10 +4,7 @@ import { NASIL, ayirtHatalari, ayirtMesaji } from '../balik';
 import { TL, adresYazi, whatsappLinki } from '../mantik';
 import { git } from '../yonlendirme';
 import { zeminiBeyazlat } from '../ekranlar/Menu';
-import { Gorsel, Ikon, Pencere, Sayac, fotoYolu } from './parcalar';
-
-// "Hamsi Tava ve Az Mevsim Salata" → yanındaki salata hep ikinci satırdan başlar
-const adSatirlari = (ad) => { const m = /^(.+\sve)\s+(az\s.+)$/i.exec(ad || ''); return m ? [m[1], m[2]] : [ad]; };
+import { Gorsel, Ikon, Pencere, Sayac, UrunAdi, fotoYolu } from './parcalar';
 
 // Ana sayfadaki "Balık Günü" banner'ına dokununca: iki tabak + ayırtma formu (WhatsApp'tan hazır mesaj)
 export function BalikGunu({ acik, kapat, d, musteri }) {
@@ -60,7 +57,7 @@ export function BalikGunu({ acik, kapat, d, musteri }) {
           {d.urunler.map((u) => (
             <div key={u.key} className={`bg-urun ${u.bitti ? 'bitti' : ''} ${formAcik && secim.adet[u.key] > 0 ? 'on' : ''}`}>
               <span className="bg-urun-foto" onLoadCapture={zeminiBeyazlat}><Gorsel src={u.foto} ad={u.ad} /></span>
-              <span className="bg-urun-yazi"><b>{adSatirlari(u.ad).map((x) => <span key={x}>{x} </span>)}</b><small>{u.bitti ? 'Tükendi' : [u.fiyat > 0 ? TL(u.fiyat) : '', u.kalan != null ? `Son ${u.kalan} porsiyon` : ''].filter(Boolean).join(' · ')}</small></span>
+              <span className="bg-urun-yazi"><b><UrunAdi ad={u.ad} /></b><small>{u.bitti ? 'Tükendi' : [u.fiyat > 0 ? TL(u.fiyat) : '', u.kalan != null ? `Son ${u.kalan} porsiyon` : ''].filter(Boolean).join(' · ')}</small></span>
               {formAcik && !u.bitti && (secim.adet[u.key] > 0
                 ? <Sayac adet={secim.adet[u.key]} artiPasif={secim.adet[u.key] >= (u.kalan ?? 20)} onArti={() => adetYaz(u, secim.adet[u.key] + 1)} onEksi={() => adetYaz(u, secim.adet[u.key] - 1)} />
                 : <button type="button" className="bg-sec" aria-label={`${u.ad} seç`} onClick={() => adetYaz(u, 1)}>Seç</button>)}
