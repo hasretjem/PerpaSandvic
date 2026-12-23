@@ -109,7 +109,7 @@ const MENU_GORSEL = [
 ];
 const menuGorsel = (ad) => (MENU_GORSEL.find(([r]) => r.test(ad || '')) || [null, {}])[1];
 
-// Ekranda gösterilecek ücretli kalemler: önce bugünün menüsünden olanlar, sonra ekstralar
+// Ekranda gösterilecek ücretli kalemler: önce salatanın sabit ekstraları (peynir, ton, tavuk...), sonra bugünün menüsünden gelenler
 export function ucretliListe(menu, boy = 'kucuk') {
   const taban = salataTabani(menu);
   // Hippos › Salata Ayarları › Menüden eklenebilen yemekler (yoksa eski kural: zeytinyağlılar + köfte/şinitzel)
@@ -169,7 +169,7 @@ export function ucretliListe(menu, boy = 'kucuk') {
     const fiyat = o ? Number(o.fiyat) || 0 : h?.fiyat ?? null;
     return { ...x, foto: x.secim || o?.foto || x.kase, fiyat, urunId, yakinda: fiyat == null || urunId == null };
   });
-  return [...menudekiler, ...ekstralar];
+  return [...ekstralar, ...menudekiler];
 }
 
 export function sosListe(menu) {
