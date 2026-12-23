@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { TL, adetliMi, eklenebilir, kalanRozeti, musaitMi, porsiyonYok, stokKalan, tukendiMi, grupSayisi, kuralYazisi, porsiyonBul, secimHatalari, seciliEkler, urunBirim, urunKalemi } from '../mantik';
 import { git, geri } from '../yonlendirme';
-import { FotoAd, FotoBuyuk, Gorsel, Ikon, NotPenceresi, Sayac, adGorseldeMi } from '../parcalar/parcalar';
+import { FotoAd, FotoBuyuk, Gorsel, Ikon, NotPenceresi, Sayac, UrunAdi, adGorseldeMi } from '../parcalar/parcalar';
 
 const HAP_RENK = ['#FDE9D6', '#E9F1DF', '#FCEFC9', '#F6DDD2', '#E6EEF6', '#F3E3EE'];
 
@@ -95,7 +95,7 @@ export default function Urun({ menu, sepet, urunKey, porsiyonBaslangic, sepeteKo
       {adetli && <p className="adet-gorsel-not">Görsel servis örneğidir, fiyat 1 adet içindir.</p>}
       <div className="urun-bilgi">
         <div className="urun-baslik">
-          {adGorseldeMi(u) ? <span /> : <h1>{u.ad}</h1>}
+          {adGorseldeMi(u) ? <span /> : <h1><UrunAdi ad={u.ad} /></h1>}
           <span className="urun-fiyat">{TL(birim)}{adetli && <small>/ adet</small>}</span>
         </div>
         {adetli && (
