@@ -34,7 +34,7 @@ export function balikDurumu(menu, site, acilis, kapanis, simdi = new Date()) {
   const hazir = tur === 'bugun' && sicakHazirMi(menu);
   let urunler = a.urunler.map((x) => {
     const u = hazir ? (menu.urunler || []).find((m) => m.key === x.key) : null;
-    return { ...x, ...(u ? { fiyat: u.fiyat, foto: u.foto || x.foto } : {}), menude: !!u, bitti: !!u && (tukendiMi(u) || porsiyonYok(u, 'tam')), kalan: u ? stokKalan(u, 'tam') : null };
+    return { ...x, ...(u ? { ad: u.ad, fiyat: u.fiyat, foto: u.foto || x.foto } : {}), menude: !!u, bitti: !!u && (tukendiMi(u) || porsiyonYok(u, 'tam')), kalan: u ? stokKalan(u, 'tam') : null };
   });
   // Mutfak bugünün menüsünü gönderdiyse sadece gerçekten pişenler kalır
   if (hazir) urunler = urunler.filter((x) => x.menude);

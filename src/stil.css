@@ -1115,10 +1115,13 @@ button.yap-kart2:active { transform: scale(.985); }
 .bg h3 { margin: 18px 0 8px; font-family: var(--baslik); font-size: 19px; color: var(--kahve); }
 .bg-hata { margin: 0 0 8px; font-size: 16px; font-weight: 700; color: var(--kirmizi); }
 .bg-urunler { display: flex; flex-direction: column; gap: 10px; }
-.bg-urun { display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 8px; border: 2px solid var(--cizgi); border-radius: 16px; background: #fff; }
+.bg-urun { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 8px 10px 8px 8px; border: 2px solid var(--cizgi); border-radius: 16px; background: #fff; }
 .bg-urun.on { border-color: var(--yesil); }
 .bg-urun.bitti { opacity: .6; }
-.bg-urun-foto { flex: none; width: 68px; height: 68px; border-radius: 12px; object-fit: cover; }
+.bg-foto-dugme { position: relative; display: block; width: 100%; }
+.bg-urun-buyut { position: relative; flex: none; width: 92px; height: 92px; }
+.bg-urun-buyut i { position: absolute; right: 3px; bottom: 3px; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: rgba(43, 29, 20, .7); }
+.bg-urun-foto { width: 100%; height: 100%; border-radius: 12px; object-fit: cover; }
 .bg-urun-yazi { flex: 1; min-width: 0; }
 .bg-urun-yazi b { display: block; font-size: 18px; line-height: 1.2; color: var(--kahve); }
 .bg-urun-yazi small { font-size: 16px; font-weight: 600; color: var(--kahve2); }
@@ -1132,3 +1135,5 @@ button.yap-kart2:active { transform: scale(.985); }
 .gt-foto { margin-bottom: 14px; }
 /* Fotoğraf rahat görünsün diye banner biraz daha uzun (bütün bannerlar aynı boyda) */
 .kampanya-alan .kampanya { height: clamp(108px, 21dvh, 190px); border-radius: 0; }
+.bg-urun-yazi { min-width: 150px; }
+.bg-urun .sayac, .bg-urun .bg-sec { margin-left: auto; }

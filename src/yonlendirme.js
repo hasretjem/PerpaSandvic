@@ -51,7 +51,15 @@ export function useRota() {
   return rota;
 }
 
-// Açık pencere geri tuşuyla kapanır.
+// Açık pencere geri tuşuyla kapanır. Üst üste açılanlarda (pencere + büyüyen fotoğraf) geri tuşu sadece en üsttekini kapatır.
+const katmanlar = [];
+let yoksay = 0; // düğmeyle kapatınca geçmişi biz geri alırız; o geri adım alttaki pencereyi kapatmasın
+if (typeof window !== 'undefined') {
+  window.addEventListener('popstate', () => {
+    if (yoksay > 0) { yoksay -= 1; return; }
+    katmanlar.pop()?.();
+  });
+}
 export function useKatman(acik, kapat) {
   const kapatRef = useRef(kapat);
   kapatRef.current = kapat;
@@ -60,19 +68,16 @@ export function useKatman(acik, kapat) {
     if (!acik) {
       if (eklendi.current) {
         eklendi.current = false;
+        yoksay += 1;
+        setTimeout(() => { yoksay = 0; }, 600);
         history.back();
       }
       return undefined;
     }
     history.pushState({ katman: true }, '', location.href);
     eklendi.current = true;
-    const f = () => {
-      if (eklendi.current) {
-        eklendi.current = false;
-        kapatRef.current();
-      }
-    };
-    window.addEventListener('popstate', f);
-    return () => window.removeEventListener('popstate', f);
+    const f = () => { eklendi.current = false; kapatRef.current(); };
+    katmanlar.push(f);
+    return () => { const n = katmanlar.indexOf(f); if (n >= 0) katmanlar.splice(n, 1); };
   }, [acik]);
 }

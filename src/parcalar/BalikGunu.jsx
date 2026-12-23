@@ -3,13 +3,14 @@ import { SITE, WHATSAPP_NO } from '../ayarlar';
 import { NASIL, ayirtHatalari, ayirtMesaji } from '../balik';
 import { TL, adresYazi, whatsappLinki } from '../mantik';
 import { git } from '../yonlendirme';
-import { Gorsel, Ikon, Pencere, Sayac, fotoYolu } from './parcalar';
+import { FotoBuyuk, Gorsel, Ikon, Pencere, Sayac, fotoYolu } from './parcalar';
 
 // Ana sayfadaki "Balık Günü" banner'ına dokununca: iki tabak + ayırtma formu (WhatsApp'tan hazır mesaj)
 export function BalikGunu({ acik, kapat, d, musteri }) {
   const adresVar = musteri.dis ? musteri.tabela && musteri.acikAdres : musteri.blok && musteri.kat && musteri.daire;
   const [f, setF] = useState(() => ({ adet: {}, nasil: '', saat: '', ad: musteri.ad || '', adres: adresVar ? adresYazi(musteri) : '' }));
   const [denendi, setDenendi] = useState(false);
+  const [buyuk, setBuyuk] = useState(null); // tam ekran açılan fotoğraf: { src, ad }
   const kutu = useRef(null);
   if (!d) return null;
   const yaz = (x) => setF((o) => ({ ...o, ...x }));
@@ -45,9 +46,15 @@ export function BalikGunu({ acik, kapat, d, musteri }) {
       : null;
 
   return (
+    <>
     <Pencere acik={acik} kapat={kapat} baslik={d.baslik} alt={alt}>
       <div className="bg" ref={kutu}>
-        {d.foto && <img className="bg-foto" src={fotoYolu(d.foto)} alt="Masada hamsi tava ve hamsi buğulama, yanlarında mevsim salata" />}
+        {d.foto && (
+          <button type="button" className="bg-foto-dugme" aria-label="Fotoğrafı büyüt" onClick={() => setBuyuk({ src: d.foto, ad: d.baslik })}>
+            <img className="bg-foto" src={fotoYolu(d.foto)} alt="Masada hamsi tava ve hamsi buğulama, yanlarında mevsim salata" />
+            <span className="buyut-ipucu"><Ikon ad="buyut" boyut={16} /> Büyüt</span>
+          </button>
+        )}
         <p className="bg-giris">{d.bitti || (d.dolu && d.yarin) ? d.alt : 'Hamsiyi o sabah taze alır, taze taze pişiririz. O yüzden sınırlı sayıda. Mevsim salata fiyata dahil.'}</p>
         {formAcik && h.adet && <p className="bg-hata" role="alert">{h.adet}</p>}
         {d.tur === 'her' && <p className="bg-bilgi">Ayırtma {d.ayirtGunu.toLocaleLowerCase('tr-TR')} günü bu sayfadan açılır.</p>}
@@ -55,7 +62,10 @@ export function BalikGunu({ acik, kapat, d, musteri }) {
         <div className="bg-urunler">
           {d.urunler.map((u) => (
             <div key={u.key} className={`bg-urun ${u.bitti ? 'bitti' : ''} ${formAcik && secim.adet[u.key] > 0 ? 'on' : ''}`}>
-              <Gorsel src={u.foto} ad={u.ad} className="bg-urun-foto" />
+              <button type="button" className="bg-urun-buyut" aria-label={`${u.ad} fotoğrafını büyüt`} disabled={!u.foto} onClick={() => setBuyuk({ src: u.foto, ad: u.ad })}>
+                <Gorsel src={u.foto} ad={u.ad} className="bg-urun-foto" />
+                {u.foto && <i><Ikon ad="buyut" boyut={13} renk="#fff" /></i>}
+              </button>
               <span className="bg-urun-yazi"><b>{u.ad}</b><small>{u.bitti ? 'Tükendi' : [u.fiyat > 0 ? TL(u.fiyat) : '', u.kalan != null ? `Son ${u.kalan} porsiyon` : ''].filter(Boolean).join(' · ')}</small></span>
               {formAcik && !u.bitti && (secim.adet[u.key] > 0
                 ? <Sayac adet={secim.adet[u.key]} artiPasif={secim.adet[u.key] >= (u.kalan ?? 20)} onArti={() => adetYaz(u, secim.adet[u.key] + 1)} onEksi={() => adetYaz(u, secim.adet[u.key] - 1)} />
@@ -89,5 +99,7 @@ export function BalikGunu({ acik, kapat, d, musteri }) {
         )}
       </div>
     </Pencere>
+    <FotoBuyuk acik={!!buyuk} kapat={() => setBuyuk(null)} src={buyuk?.src} ad={buyuk?.ad} />
+    </>
   );
 }
