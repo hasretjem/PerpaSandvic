@@ -105,7 +105,10 @@ const MENU_GORSEL = [
   [/f[ıi]r[ıi]n.*tavuk|pirzola/i, { secim: '/salata/secim-menu-firin-tavuk.webp?v=1', kenar: '/salata/menu-firin-tavuk-1.webp?v=1', kenarBoy: 34 }],
   [/[şs]i?n[ıi]t[sz]el|schn[ıi]tzel/i, { secim: '/salata/secim-menu-sinitsel.webp?v=1', kenar: '/salata/menu-sinitsel-1.webp?v=1', kenarBoy: 42 }],
   [/ev k[öo]fte/i, { secim: '/salata/secim-menu-ev-koftesi.webp?v=1', kenar: '/salata/kofte-6-dilim.webp?v=7', kenarBoy: 38 }],
-  [/pancar/i, { secim: '/salata/secim-menu-pancar.webp?v=1', kenar: '/salata/menu-pancar.webp?v=1', kenarBoy: 46 }],
+  // Az porsiyonlu zeytinyağlılar: kasenin ortasına dökülmüş tam kat (ton balığı gibi), sosların altında
+  [/pancar/i, { secim: '/salata/secim-menu-pancar.webp?v=1', kat: '/salata/menu-kat-pancar.webp?v=1' }],
+  [/br[üu]ksel/i, { kat: '/salata/menu-kat-bruksel.webp?v=1' }],
+  [/mercimek/i, { kat: '/salata/menu-kat-mercimek.webp?v=1' }],
 ];
 const menuGorsel = (ad) => (MENU_GORSEL.find(([r]) => r.test(ad || '')) || [null, {}])[1];
 
@@ -119,7 +122,11 @@ export function ucretliListe(menu, boy = 'kucuk') {
       const ay = ayarMenuden?.get(u.key) || {};
       const mg = menuGorsel(u.ad);
       // Hippos'un yolladığı görsel yoksa hazırlanmış görsel (yüklenen yeni görsel her zaman önce gelir)
-      const e = { ...ay, secim: ay.secim || mg.secim, kenar: ay.kenar || (ay.kat ? null : mg.kenar), kenarBoy: ay.kenar ? ay.kenarBoy : (ay.kenarBoy || mg.kenarBoy) };
+      const adetli0 = ayarMenuden ? !!ay.adetli : /k[öo]fte/i.test(u.ad);
+      // Porsiyonlu yemekte eski hazır köşe yığını (/salata/menu-…) artık kullanılmaz: dökülmüş kat geçer
+      const ayKenar = !adetli0 && String(ay.kenar || '').startsWith('/salata/menu-') ? null : ay.kenar;
+      const kat = ay.kat || (!adetli0 && !ayKenar ? mg.kat : null);
+      const e = { ...ay, secim: ay.secim || mg.secim, kat, kenar: ayKenar || (kat ? null : mg.kenar), kenarBoy: ayKenar ? ay.kenarBoy : (ay.kenarBoy || mg.kenarBoy) };
       const sinitzel = /[şs]i?n[ıi]tzel|schn/i.test(u.ad);
       const kofte = /k[öo]fte/i.test(u.ad) && !/kad[ıi]nbudu/i.test(u.ad);
       const adetli = ayarMenuden ? !!e.adetli : /k[öo]fte/i.test(u.ad);
