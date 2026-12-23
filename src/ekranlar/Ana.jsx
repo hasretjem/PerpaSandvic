@@ -5,6 +5,8 @@ import { git } from '../yonlendirme';
 import { Ikon, Pencere, SepetDugmesi, fotoYolu } from '../parcalar/parcalar';
 import { grupTanitimOkundu, grupTanitimYaz } from '../depo';
 import { GrupTanitim } from '../parcalar/GrupTanitim';
+import { BalikGunu } from '../parcalar/BalikGunu';
+import { balikDurumu } from '../balik';
 import { salataOzet } from '../salata';
 
 // Saate göre ana sayfada büyük kartta öne çıkan kategori (Web Menü › Site ayarları)
@@ -21,6 +23,7 @@ export default function Ana({ menu, menuHata, sepetAdet, sepetTutar, musteri, ge
   const [acikSiparis, setAcikSiparis] = useState(null);
   const [kampanya, setKampanya] = useState(0);
   const [grupAcik, setGrupAcik] = useState(false);
+  const [balikAcik, setBalikAcik] = useState(false);
   const [grupOkundu, setGrupOkundu] = useState(grupTanitimOkundu);
   const [yon, setYon] = useState('ileri');
   // Açık/Kapalı: elle kapatma + İstanbul saatiyle açılış/kapanış (yarım dakikada bir yeniden bakılır)
@@ -31,7 +34,10 @@ export default function Ana({ menu, menuHata, sepetAdet, sepetTutar, musteri, ge
 
   const gunun = sicakHazirMi(menu) ? (menu?.urunler || []).filter((u) => u.kat === 'sicak' && (u.alt === 'corba' || u.alt === 'sicak')).slice(0, 4) : [];
   const grupBanner = SITE.bannerGrup === false ? [] : [{ tip: 'grup', etiket: 'Yeni', baslik: 'Grup siparişi artık çok kolay', alt: 'Ofisçe mi yiyorsunuz?\nKim ne yiyecek, bize söyleyin', kisa: 'Ödeme aşamasında kullanabilirsiniz · Dokunun,\u00a0anlatalım' }];
+  // Balık Günü (Hippos › Site Ayarları): bir gün önce "Yarın", o gün "Bugün"; ikisinde de en başta
+  const balik = menu ? balikDurumu(menu, SITE, ACILIS, KAPANIS) : null;
   const kampanyalar = [
+    ...(balik ? [{ tip: 'balik', baslik: balik.baslik, alt: balik.alt, kisa: 'x' }] : []),
     ...(grupOkundu ? [] : grupBanner),
     ...(SITE.bannerMetin ? [{ tip: 'duyuru', etiket: 'Duyuru', baslik: 'Perpa Sandviç', alt: SITE.bannerMetin, kisa: 'Afiyet olsun', git: '/menu' }] : []),
     ...(SITE.bannerGunun === false ? [] : [{ tip: 'gunun', etiket: 'Bugün mutfakta', baslik: 'Günün Menüsü', alt: gunun.length ? gunun.map((u) => u.ad).join(', ') : menu && !sicakHazirMi(menu) ? 'Bugünün yemekleri hazırlanıyor' : 'Bugün mutfakta ne var?', kisa: menu && !sicakHazirMi(menu) ? `Saat ${SITE.yemekSaati || '10:00'} gibi hazır` : 'Ev yemekleri, çorba, zeytinyağlılar', git: '/menu/sicak' }]),
@@ -42,11 +48,11 @@ export default function Ana({ menu, menuHata, sepetAdet, sepetTutar, musteri, ge
   if (!kampanyalar.length) kampanyalar.push({ tip: 'yap', etiket: '', baslik: 'Menümüze göz atın', alt: 'Perpa Sandviç', kisa: '', git: '/menu' });
   // 5 sn'de bir kendiliğinden kayar; parmakla sağa/sola sürüklenince de değişir (süre baştan başlar)
   useEffect(() => {
-    if (grupAcik) return undefined;
+    if (grupAcik || balikAcik) return undefined;
     const id = setTimeout(() => { setYon('ileri'); setKampanya((k) => (k + 1) % kampanyalar.length); }, 5000);
     return () => clearTimeout(id);
-  }, [kampanya, kampanyalar.length, grupAcik]);
-  const kampanyaAc = (x) => (x.git ? git(x.git) : setGrupAcik(true));
+  }, [kampanya, kampanyalar.length, grupAcik, balikAcik]);
+  const kampanyaAc = (x) => (x.git ? git(x.git) : x.tip === 'balik' ? setBalikAcik(true) : setGrupAcik(true));
   function grupKapat() {
     setGrupAcik(false);
     grupTanitimYaz();
@@ -115,14 +121,21 @@ export default function Ana({ menu, menuHata, sepetAdet, sepetTutar, musteri, ge
         </button>
       </header>
 
-      <section className="kampanya-alan" onTouchStart={kDokunBasla} onTouchEnd={kDokunBitir}>
+      <section className={`kampanya-alan ${k.tip === 'balik' ? 'balikli' : ''}`} onTouchStart={kDokunBasla} onTouchEnd={kDokunBitir}>
         <button
           type="button" key={kampanya} className={`kampanya kampanya-${k.tip} giris-${yon}`}
           onClick={() => { if (kaydi.current) { kaydi.current = false; return; } kampanyaAc(k); }}
         >
+          {k.tip === 'balik' ? (
+            <>
+              <span className="kb-ic">{balik.foto && <img src={fotoYolu(balik.foto)} alt="" />}</span>
+              <span className="kb-yazi"><b>{k.baslik}</b>{balik.dugme && <i>{balik.dugme}</i>}<small>{k.alt}</small></span>
+            </>
+          ) : <>
           {k.etiket && <span className="kampanya-etiket">{k.etiket}</span>}
           <span className="kampanya-alt">{k.alt}</span>
           <svg className="kampanya-kavis" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60 L0 50 C 130 40, 260 18, 400 0 L400 60 Z" /></svg>
+          </>}
         </button>
         <button type="button" className="kampanya-baslik-alan" onClick={() => kampanyaAc(k)}>
           <span className="kampanya-baslik">{k.baslik}</span>
@@ -133,6 +146,7 @@ export default function Ana({ menu, menuHata, sepetAdet, sepetTutar, musteri, ge
         </span>
       </section>
 
+      {balik && <BalikGunu acik={balikAcik} kapat={() => setBalikAcik(false)} d={balik} musteri={musteri} />}
       <GrupTanitim acik={grupAcik} kapat={grupKapat} sepetDolu={sepetAdet > 0} />
 
       {!durum.acik && <p className="uyari">{durum.mesaj}</p>}
