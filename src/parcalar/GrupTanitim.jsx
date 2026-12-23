@@ -12,7 +12,7 @@ export function GrupTanitim({ acik, kapat, sepetDolu, foto }) {
   // Pencere kapanınca geçmişte bir adım geri gidilir; sayfa değişimi o bitince yapılır
   function basla() {
     let gitti = false;
-    const f = () => { if (gitti) return; gitti = true; window.removeEventListener('popstate', f); setTimeout(() => git(sepetDolu ? '/sepet' : '/menu'), 0); };
+    const f = () => { if (gitti) return; gitti = true; window.removeEventListener('popstate', f); setTimeout(() => git(sepetDolu ? '/sepet' : '/menu/sicak'), 0); };
     window.addEventListener('popstate', f);
     setTimeout(f, 400);
     kapat();
