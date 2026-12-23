@@ -419,14 +419,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .ss-secenekler button { display: inline-flex; align-items: center; gap: 4px; min-height: 48px; padding: 0 16px; border-radius: 999px; border: 2px solid var(--cizgi); background: var(--kart); font-weight: 700; font-size: 16px; transition: background .2s, color .2s, border-color .2s; }
 .ss-secenekler button.on { background: var(--kahve); border-color: var(--kahve); color: #fff; }
 .ss-ekstra-ac { width: 100%; display: flex; justify-content: space-between; align-items: center; min-height: 52px; padding: 0 16px; border-radius: 14px; border: 2px dashed var(--cizgi); background: var(--kart); font-weight: 700; font-size: 17px; color: var(--turuncu-k); }
-.ss-ekstralar { display: grid; gap: 6px; margin-top: 8px; }
-.ss-ekstra { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 4px 6px 4px 14px; border-radius: 14px; background: var(--kart); border: 2px solid transparent; animation: yuksel .25s ease both; }
-.ss-ekstra.on { border-color: var(--turuncu); background: #FFF3EA; }
-.ss-ekstra-ad { flex: 1; display: flex; flex-direction: column; font-weight: 700; line-height: 1.15; }
-.ss-ekstra-ad small { font-weight: 600; color: var(--kahve2); font-size: 14px; }
-.ss-ekstra button { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--krem2); }
-.ss-ekstra button:last-child { background: var(--turuncu); color: #fff; }
-.ss-ekstra b { min-width: 18px; text-align: center; font-size: 18px; }
 
 /* Online sandviç kartı (2 sütun) */
 .sandvic-karti-alt { padding: 10px 10px 12px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
@@ -536,9 +528,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .sayac { background: var(--yesil); box-shadow: 0 3px 10px rgba(36, 106, 73, .25); }
 .arti-dugme { background: var(--yesil); box-shadow: 0 3px 10px rgba(36, 106, 73, .28); }
 .ekmek-rozet, .malzeme-rozet { background: var(--yesil); }
-.ekmek-dugme.dolu, .porsiyon-sec button.on, .ss-ekstra.on, .secenek.on, .odeme.on { border-color: var(--yesil); background: var(--yesil-a); }
+.ekmek-dugme.dolu, .porsiyon-sec button.on, .secenek.on, .odeme.on { border-color: var(--yesil); background: var(--yesil-a); }
 .odeme.on { box-shadow: 0 0 0 1px var(--yesil); }
-.ss-ekstra button:last-child, .secenek-arti { background: var(--yesil); }
+.secenek-arti { background: var(--yesil); }
 .secenek.on .secenek-tik { background: var(--yesil); border-color: var(--yesil); }
 .secenek-ad small { color: var(--yesil-k); }
 .porsiyon-hap:active { border-color: var(--yesil); }
@@ -1135,3 +1127,4 @@ button.yap-kart2:active { transform: scale(.985); }
 .gt-foto { margin-bottom: 14px; }
 /* Fotoğraf rahat görünsün diye banner biraz daha uzun (bütün bannerlar aynı boyda) */
 .kampanya-alan .kampanya { height: clamp(108px, 21dvh, 190px); border-radius: 0; }
+.ss-izgara { overflow: visible; padding: 10px 0 6px; }

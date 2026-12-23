@@ -3,7 +3,8 @@ import { TL, byoFiyat, byoKalemi, ekmekKartlari, ekmekEngelli, tukendiMi } from 
 import { useEkmekSayaci } from '../parcalar/EkmekSecici';
 import EkmekDugmeleri from '../parcalar/EkmekDugmeleri';
 import { git, geri } from '../yonlendirme';
-import { Gorsel, Ikon, NotPenceresi } from '../parcalar/parcalar';
+import { Ikon, NotPenceresi } from '../parcalar/parcalar';
+import MalzemeKart from '../parcalar/MalzemeKart';
 import SandvicYigin from '../parcalar/SandvicYigin';
 import { ekmekKati, malzemeGorseli } from '../sandvic';
 
@@ -100,26 +101,7 @@ export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepetAdet }) {
       </div>
 
       <div className="malzeme-izgara" onScroll={kaydir}>
-        {malzemeler.map((m, i) => {
-          const a = secim[m.key] || 0;
-          // Tükenen malzeme yerinde kalır; gri, "Tükendi" yazar, eklenemez
-          const tk = tukendiMi(m);
-          return (
-            <div key={m.key} className={`malzeme ${a ? 'secili' : ''} ${tk ? 'tukendi' : ''}`} style={{ '--sira': i }}>
-              <button type="button" className="malzeme-dugme" onClick={() => { if (!tk) degistir(m.key, 1); }} aria-label={`${m.ad} ${tk ? 'tükendi' : 'ekle'}`} disabled={tk}>
-                <Gorsel src={m.foto} ad={m.ad} yuvarlak dekupe={m.dekupe} zemin={m.dekupe ? m.zemin : undefined} />
-                <span className="malzeme-isim">{m.ad}</span>
-                <span className="malzeme-fiyat">{tk ? 'Tükendi' : `+${TL(m.fiyat[boy])}`}</span>
-              </button>
-              {a > 0 && (
-                <>
-                  <span className="malzeme-rozet" key={a}>{a}</span>
-                  <button type="button" className="malzeme-eksi" onClick={() => degistir(m.key, -1)} aria-label={`${m.ad} azalt`}><Ikon ad="eksi" boyut={16} renk="#fff" kalinlik={3} /></button>
-                </>
-              )}
-            </div>
-          );
-        })}
+        {malzemeler.map((m, i) => <MalzemeKart key={m.key} m={m} sira={i} adet={secim[m.key] || 0} fiyat={m.fiyat[boy]} degis={degistir} />)}
       </div>
 
       <footer className="yap-alt">

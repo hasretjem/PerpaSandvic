@@ -1,6 +1,7 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { TL, ekmekEngelli, ekmekKartlari, ekmekYokMu, sandvicKalemi, tukendiMi } from '../mantik';
 import EkmekSecici, { useEkmekSayaci } from '../parcalar/EkmekSecici';
+import MalzemeKart from '../parcalar/MalzemeKart';
 import { git, geri } from '../yonlendirme';
 import { FotoAd, FotoBuyuk, Gorsel, Ikon, NotPenceresi, Pencere, Sayac, adGorseldeMi } from '../parcalar/parcalar';
 
@@ -41,6 +42,12 @@ export default function UrunSandvic({ menu, urunKey, sepeteKoySandvic, sepetAdet
     return () => window.removeEventListener('resize', sigdir);
   });
 
+  // Seçilmiş ekstra sonradan tükenirse seçimden çıkar
+  const tukenen = Object.keys(ekstra).filter((k) => tukendiMi(menu?.byo?.malzemeler?.find((m) => m.key === k))).join(',');
+  useEffect(() => {
+    if (tukenen) setEkstra((e) => { const y = { ...e }; tukenen.split(',').forEach((k) => delete y[k]); return y; });
+  }, [tukenen]);
+
   if (!u) {
     return (
       <div className="urun-sayfa bos-sayfa">
@@ -55,6 +62,8 @@ export default function UrunSandvic({ menu, urunKey, sepeteKoySandvic, sepetAdet
   const boy = ekmek?.boy || null;
   const ekstraListe = (menu.byo?.malzemeler || []).filter((m) => (boy ? m.fiyat?.[boy] != null : m.fiyat?.buyuk != null || m.fiyat?.normal != null));
   const secilenEkstra = Object.entries(ekstra).filter(([, a]) => a > 0);
+  const ekstraFiyat = (m) => m.fiyat?.[boy || 'buyuk'] ?? m.fiyat?.normal;
+  const ekstraTutar = secilenEkstra.reduce((t, [k, a]) => { const m = ekstraListe.find((x) => x.key === k); return t + (m ? (Number(ekstraFiyat(m)) || 0) * a : 0); }, 0);
   const kalem = boy ? sandvicKalemi(u, boy, secim, ekstra, menu.byo, not, ekmek) : null;
   const toplam = kalem ? kalem.birim * adet : 0;
   const musait = !tukendiMi(u) && !ekmekYokMu(menu, u);
@@ -166,22 +175,11 @@ export default function UrunSandvic({ menu, urunKey, sepeteKoySandvic, sepetAdet
         acik={ekstraAcik}
         kapat={() => setEkstraAcik(false)}
         baslik="Ekstra malzeme"
-        alt={<button type="button" className="ana-dugme" onClick={() => setEkstraAcik(false)}>Tamam</button>}
+        alt={<button type="button" className="ana-dugme" onClick={() => setEkstraAcik(false)}>Tamam{ekstraTutar > 0 ? ` · +${TL(ekstraTutar)}` : ''}</button>}
       >
         {!boy && <p className="aciklama-kucuk">Fiyatlar büyük ekmeğe göre; küçük ekmek seçince değişir.</p>}
-        <div className="ss-ekstralar">
-          {ekstraListe.map((m) => {
-            const a = ekstra[m.key] || 0;
-            const f = m.fiyat?.[boy || 'buyuk'] ?? m.fiyat?.normal;
-            return (
-              <div key={m.key} className={`ss-ekstra ${a ? 'on' : ''}`}>
-                <span className="ss-ekstra-ad">{m.ad}<small>+{TL(f)}</small></span>
-                {a > 0 && <button type="button" aria-label="Azalt" onClick={() => degis(m.key, -1)}><Ikon ad="eksi" boyut={16} /></button>}
-                {a > 0 && <b>{a}</b>}
-                <button type="button" aria-label="Ekle" onClick={() => degis(m.key, 1)}><Ikon ad="arti" boyut={16} /></button>
-              </div>
-            );
-          })}
+        <div className="malzeme-izgara ss-izgara">
+          {ekstraListe.map((m, i) => <MalzemeKart key={m.key} m={m} sira={i} adet={ekstra[m.key] || 0} fiyat={ekstraFiyat(m)} degis={degis} />)}
         </div>
       </Pencere>
       <NotPenceresi acik={notAcik} kapat={() => setNotAcik(false)} deger={not} kaydet={setNot} baslik={`${u.ad} için not`} />
