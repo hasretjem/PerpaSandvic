@@ -6,6 +6,7 @@ import { adetDegistir, eklenebilir, menudenAzalt, sepetAdet, sepetToplam, sepete
 import { BOS_GRUP } from './grup';
 import { BOS_TERCIH } from './tercih';
 import { git, useRota } from './yonlendirme';
+import { useGuncelle } from './guncelle';
 import Ana from './ekranlar/Ana';
 import Menu from './ekranlar/Menu';
 import Urun from './ekranlar/Urun';
@@ -32,6 +33,7 @@ export default function App() {
   const [grup, setGrup] = useState(() => ({ ...BOS_GRUP, ...grupOku() }));
   const [tercih, setTercih] = useState(BOS_TERCIH); // çatal/ekmek hapları + not; her siparişte boş başlar
   const [bildirim, setBildirim] = useState('');
+  useGuncelle(rota.ad, tercih.secili.length > 0 || !!tercih.not);
 
   const setSepet = useCallback((f) => {
     setSepetHam((s) => {
