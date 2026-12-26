@@ -640,6 +640,15 @@ html.ana-kilit .pencere-icerik { overscroll-behavior: contain; }
   .ust-git-yazi b { font-size: 15px; }
 }
 
+/* Kapalıyken: tek satır koyu şerit, sağda ne zaman açılacağı (elle yazılmış uzun mesaj alt satıra inebilir) */
+.kapali-serit { flex: none; display: flex; align-items: center; gap: 9px; min-height: 44px; margin: 8px 10px 0; padding: 6px 8px 6px 13px; border-radius: 14px; background: #2B1D14; color: #fff; font-size: 17px; font-weight: 800; line-height: 1.2; white-space: nowrap; }
+.kapali-serit svg { flex: none; color: var(--hardal); }
+.kapali-serit b { margin-left: auto; padding: 6px 12px; border-radius: 10px; background: var(--hardal); color: #2B1D14; font-size: 15.5px; font-weight: 800; }
+.kapali-serit i { font-style: normal; }
+.kapali-serit.uzun { padding-right: 13px; font-size: 16px; font-weight: 700; white-space: normal; }
+@media (max-width: 399px) { .kapali-serit i { display: none; } }
+@media (max-width: 345px) { .kapali-serit { font-size: 15.5px; } .kapali-serit b { padding: 6px 9px; font-size: 14px; } }
+
 .kampanya-alan { flex: none; position: relative; }
 .kampanya-alan .kampanya { position: relative; width: 100%; height: clamp(92px, 16dvh, 150px); min-height: 0; border-radius: 0; padding: 8px 16px 0; justify-content: flex-start; gap: 2px; }
 .kampanya-alan .kampanya::after { right: -30px; top: -60px; }

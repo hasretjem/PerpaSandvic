@@ -404,8 +404,15 @@ function sonrakiAcikGun(site, acilis, kapanis, bugunGun) {
   }
   return null;
 }
+// Saatin okunuşuna göre "-de" eki: 07:00'de, 09:00'da, 08:30'da, 08:15'te
+export function saatEki(yazi) {
+  const [s, d] = String(yazi).split(':').map(Number);
+  if (d) return ({ 5: 'te', 15: 'te', 20: 'de', 25: 'te', 35: 'te', 45: 'te', 50: 'de', 55: 'te' })[d] || 'da';
+  return ({ 3: 'te', 4: 'te', 5: 'te', 13: 'te', 14: 'te', 15: 'te', 0: 'da', 6: 'da', 9: 'da', 10: 'da', 16: 'da', 19: 'da' })[s] || 'de';
+}
 // Sipariş alınıyor mu? Elle kapatma (Hippos › Site ayarları) + o günün açılış/kapanış saati.
-// { acik, sebep: 'elle' | 'gun' | 'once' | 'sonra' | null, mesaj, saat: { acilis, kapanis } | null }
+// { acik, sebep: 'elle' | 'gun' | 'once' | 'sonra' | null, mesaj, saat: { acilis, kapanis } | null, acilacak: { gun, saat } | null }
+// acilacak: ana sayfadaki tek satırlık "Şu an kapalıyız" şeridi için; elle yazılmış mesaj varsa null (o mesaj aynen görünür)
 export function siparisDurumu(site, acilis, kapanis, simdi = new Date()) {
   const ozel = String(site?.kapaliMesaj || '').trim();
   const gun = istanbulGun(simdi);
@@ -414,12 +421,13 @@ export function siparisDurumu(site, acilis, kapanis, simdi = new Date()) {
   if (site && site.siparisAcik === false) return { acik: false, sebep: 'elle', mesaj: ozel || 'Şu an sipariş alamıyoruz, anlayışınız için teşekkür ederiz 🙏', saat };
   const sonraki = sonrakiAcikGun(site, acilis, kapanis, gun);
   const bekleriz = sonraki ? `${sonraki.ad === 'yarın' ? 'Yarın' : sonraki.ad} ${saatYazi(sonraki.saat.acilis)}'de bekleriz 🙏` : 'Bekleriz 🙏';
-  if (!bugun.acik) return { acik: false, sebep: 'gun', mesaj: `Bugün sipariş almıyoruz. ${bekleriz}`, saat };
+  const acilacak = sonraki ? { gun: sonraki.ad === 'yarın' ? 'Yarın' : sonraki.ad, saat: saatYazi(sonraki.saat.acilis) } : null;
+  if (!bugun.acik) return { acik: false, sebep: 'gun', mesaj: `Bugün sipariş almıyoruz. ${bekleriz}`, saat, acilacak };
   if (acikMi(simdi, bugun.acilis, bugun.kapanis)) return { acik: true, sebep: null, mesaj: '', saat };
   const a = saatDk(bugun.acilis);
   const once = a != null && istanbulDk(simdi) < a && a < (saatDk(bugun.kapanis) ?? 1440);
-  if (once) return { acik: false, sebep: 'once', mesaj: `Bugün sipariş saatlerimiz ${saat.acilis}–${saat.kapanis}. Birazdan bekleriz 🙏`, saat };
-  return { acik: false, sebep: 'sonra', mesaj: ozel || `Bugünlük siparişlerimiz kapandı. ${bekleriz}`, saat };
+  if (once) return { acik: false, sebep: 'once', mesaj: `Bugün sipariş saatlerimiz ${saat.acilis}–${saat.kapanis}. Birazdan bekleriz 🙏`, saat, acilacak: { gun: 'Bugün', saat: saat.acilis } };
+  return { acik: false, sebep: 'sonra', mesaj: ozel || `Bugünlük siparişlerimiz kapandı. ${bekleriz}`, saat, acilacak: ozel ? null : acilacak };
 }
 
 // ---- Tükendi (Hippos'ta işaretlenir, sadece o gün geçerli) ve sıcak yemeklerin günü ----

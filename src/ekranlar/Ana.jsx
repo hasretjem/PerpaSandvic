@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ACILIS, ISLETME, KAPANIS, SITE } from '../ayarlar';
-import { TL, siparisDurumu, sicakHazirMi, sicakYokGunu } from '../mantik';
+import { TL, saatEki, siparisDurumu, sicakHazirMi, sicakYokGunu } from '../mantik';
 import { git } from '../yonlendirme';
 import { Ikon, Pencere, fotoYolu } from '../parcalar/parcalar';
 import { GrupTanitim } from '../parcalar/GrupTanitim';
@@ -174,7 +174,14 @@ export default function Ana({ menu, menuHata, sepetAdet, sepetTutar, musteri, ge
       {balik && <BalikGunu acik={balikAcik} kapat={() => setBalikAcik(false)} d={balik} musteri={musteri} />}
       <GrupTanitim acik={grupAcik} kapat={grupKapat} sepetDolu={sepetAdet > 0} foto={SITE.grup?.foto} />
 
-      {!durum.acik && <p className="uyari">{durum.mesaj}</p>}
+      {!acik && (
+        <p className={`kapali-serit ${durum.acilacak ? '' : 'uzun'}`} role="status">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3.2 2" /></svg>
+          {durum.acilacak
+            ? <><span>Şu an kapalıyız</span><b>{durum.acilacak.gun} {durum.acilacak.saat}<i>’{saatEki(durum.acilacak.saat)} açığız</i></b></>
+            : <span>{durum.mesaj}</span>}
+        </p>
+      )}
       {menuHata && !menu && <p className="uyari">Menü yüklenemedi. İnternet bağlantınızı kontrol edip sayfayı yenileyin.</p>}
 
       <nav className="kk-izgara" aria-label="Kategoriler" style={menu ? { gridTemplateRows: satirlar.join(' ') } : undefined}>

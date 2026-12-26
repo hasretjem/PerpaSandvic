@@ -297,3 +297,19 @@ console.log('kalan hapı testleri geçti ✓');
   assert.equal(M.ekmekEklenebilir([hazir, kendi], menu, firinda), Infinity);
   console.log('ekmek hızlı stok testleri geçti ✓');
 }
+
+{
+  const { siparisDurumu: sd, saatEki } = await import('../src/mantik.js');
+  const gunler = [0, 1, 2, 3, 4, 5, 6].map((i) => ({ acik: i !== 6, acilis: '07:00', kapanis: '17:00' }));
+  const t = (x) => new Date(`${x}:00+03:00`);
+  const bak = (x, site = {}) => sd({ gunler, ...site }, '08:00', '17:00', t(x));
+  const esit = (a, b) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${JSON.stringify(a)} ≠ ${JSON.stringify(b)}`); };
+  esit(bak('2026-12-26T20:29').acilacak, { gun: 'Pazartesi', saat: '07:00' });
+  esit(bak('2026-12-27T12:00').acilacak, { gun: 'Yarın', saat: '07:00' });
+  esit(bak('2026-12-28T06:00').acilacak, { gun: 'Bugün', saat: '07:00' });
+  esit(bak('2026-12-28T12:00').acik, true);
+  esit(bak('2026-12-26T20:29', { kapaliMesaj: 'Tatildeyiz' }).acilacak, null);
+  esit(bak('2026-12-28T12:00', { siparisAcik: false }).acilacak ?? null, null);
+  esit(['07:00', '09:00', '08:30', '08:15'].map(saatEki), ['de', 'da', 'da', 'te']);
+  console.log('kapalı şeridi testleri geçti ✓');
+}
