@@ -146,7 +146,7 @@ export default function Ana({ menu, menuHata, sepetAdet, sepetTutar, musteri, ge
         </div>
       </header>
 
-      <section className={`kampanya-alan ${k.fotolu ? 'fotolu' : ''}`} onTouchStart={kDokunBasla} onTouchEnd={kDokunBitir}>
+      <section className={`kampanya-alan ${k.fotolu ? 'fotolu' : ''} ${kampanyalar.every((x) => x.fotolu) ? 'hepsi-foto' : ''}`} onTouchStart={kDokunBasla} onTouchEnd={kDokunBitir}>
         <button
           type="button" key={kampanya} className={`kampanya kampanya-${k.tip} ${k.fotolu ? 'kampanya-foto' : ''} giris-${yon}`}
           onClick={() => { if (kaydi.current) { kaydi.current = false; return; } kampanyaAc(k); }}

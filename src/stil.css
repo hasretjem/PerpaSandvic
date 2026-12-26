@@ -1119,6 +1119,10 @@ button.yap-kart2:active { transform: scale(.985); }
 .kampanya-alan.fotolu .kampanya-baslik-alan { visibility: hidden; }
 .kampanya-alan .kampanya-foto { background: #24160D; margin-bottom: 0; overflow: visible; }
 .kampanya-alan .kampanya-foto::after { display: none; }
+/* Bütün bannerlar fotoğraflıysa çubuklar fotoğrafın sağ altında, beyaz. Fotoğrafsız banner varsa başlıkla çakışmasın diye altta kalır */
+.kampanya-alan.hepsi-foto .kampanya-noktalar { position: absolute; right: 12px; bottom: 9px; z-index: 2; padding: 0; pointer-events: none; }
+.kampanya-alan.hepsi-foto .kampanya-noktalar i { background: rgba(255, 255, 255, .55); box-shadow: 0 1px 4px rgba(0, 0, 0, .5); }
+.kampanya-alan.hepsi-foto .kampanya-noktalar i.on { background: #fff; }
 .kb-ic { position: absolute; inset: 0 0 -33px 0; overflow: hidden; background: linear-gradient(135deg, #4A2A17, #24160D); }
 .kb-ic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
 /* Yazı üstte, iki tabak altta açıkta kalsın */
