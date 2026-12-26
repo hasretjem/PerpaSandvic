@@ -10,7 +10,7 @@ import { salataOzet } from '../salata';
 import { KategoriGorsel, kategoriGorseliVar } from '../parcalar/KategoriGorsel';
 
 // Saate göre ana sayfada büyük kartta öne çıkan kategori (Web Menü › Site ayarları)
-function oneCikanKey(menu, saat) {
+export function oneCikanKey(menu, saat) {
   const dilimler = [...(SITE.oneCikan || [])].filter((d) => d && d.bas && d.kat).sort((a, b) => a.bas.localeCompare(b.bas));
   if (!dilimler.length) return null;
   const simdi = saat || new Date().toLocaleTimeString('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit', hour12: false });

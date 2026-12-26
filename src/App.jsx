@@ -17,6 +17,9 @@ import Salata from './ekranlar/Salata';
 import Sepet from './ekranlar/Sepet';
 import Tamam from './ekranlar/Tamam';
 import Gecmis from './ekranlar/Gecmis';
+import MasaAna from './ekranlar/MasaAna';
+import { MasaKabuk } from './parcalar/Masa';
+import { useGenis } from './genis';
 
 function ozetle(sepet) {
   const adlar = sepet.map((k) => (k.adet > 1 ? `${k.adet}× ${k.ad}` : k.ad));
@@ -25,6 +28,7 @@ function ozetle(sepet) {
 
 export default function App() {
   const rota = useRota();
+  const genis = useGenis(); // bilgisayar görünümü
   const [menu, setMenu] = useState(null);
   const [menuHata, setMenuHata] = useState(false);
   const [sepet, setSepetHam] = useState(sepetOku);
@@ -105,11 +109,11 @@ export default function App() {
   let ekran;
   switch (rota.ad) {
     case 'menu':
-      ekran = <Menu {...ortak} katKey={rota.kat} ekle={ekle} azalt={azalt} sepeteKoyKalem={sepeteKoyByo} />;
+      ekran = <Menu {...ortak} katKey={rota.kat} ekle={ekle} azalt={azalt} sepeteKoyKalem={sepeteKoyByo} genis={genis} />;
       break;
     case 'urun':
       ekran = menu?.urunler.find((x) => x.key === rota.key)?.tip === 'sandvic'
-        ? <UrunSandvic key={rota.key} {...ortak} urunKey={rota.key} sepeteKoySandvic={sepeteKoySandvic} />
+        ? <UrunSandvic key={`${rota.key}-${rota.boy}`} {...ortak} urunKey={rota.key} boyBaslangic={rota.boy} sepeteKoySandvic={sepeteKoySandvic} />
         : <Urun key={`${rota.key}-${rota.boy}`} {...ortak} urunKey={rota.key} porsiyonBaslangic={rota.boy} sepeteKoy={ekle} sepeteKoyKalem={sepeteKoyByo} />;
       break;
     case 'yap':
@@ -134,7 +138,11 @@ export default function App() {
       ekran = <Ana {...ortak} menuHata={menuHata} musteri={musteri} gecmis={gecmis} tekrarla={tekrarla} deneme />;
       break;
     default:
-      ekran = <Ana {...ortak} menuHata={menuHata} musteri={musteri} gecmis={gecmis} tekrarla={tekrarla} />;
+      ekran = genis ? <MasaAna {...ortak} menuHata={menuHata} musteri={musteri} gecmis={gecmis} tekrarla={tekrarla} /> : <Ana {...ortak} menuHata={menuHata} musteri={musteri} gecmis={gecmis} tekrarla={tekrarla} />;
+  }
+
+  if (genis && rota.ad !== 'ana') {
+    ekran = <MasaKabuk {...ortak} rota={rota} musteri={musteri} gecmis={gecmis} ekle={ekle} adetDegis={adetDegis}>{ekran}</MasaKabuk>;
   }
 
   return (

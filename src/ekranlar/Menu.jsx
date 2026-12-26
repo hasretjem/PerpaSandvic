@@ -13,7 +13,7 @@ function ortala(kap) {
   kap.scrollTo({ left: Math.max(0, hedef), behavior: 'smooth' });
 }
 
-export default function Menu({ menu, katKey, sepet, ekle, azalt, sepetAdet, sepetTutar, sepeteKoyKalem }) {
+export default function Menu({ menu, katKey, sepet, ekle, azalt, sepetAdet, sepetTutar, sepeteKoyKalem, genis = false }) {
   const kategoriler = menu?.kategoriler || [];
   const kat = kategoriler.find((k) => k.key === katKey) || kategoriler[0];
   const [aktifAlt, setAktifAlt] = useState(null);
@@ -110,7 +110,7 @@ export default function Menu({ menu, katKey, sepet, ekle, azalt, sepetAdet, sepe
               <YapKarti tabak={kat.key === 'kahvalti'} menu={menu} />
             ) : g.urunler[0]?.tip === 'sandvic' ? (
               <div className="urun-izgara">
-                {g.urunler.map((u) => <SandvicKarti key={u.key} u={u} sepet={sepet} menu={menu} />)}
+                {g.urunler.map((u) => <SandvicKarti key={u.key} u={u} sepet={sepet} menu={menu} genis={genis} />)}
               </div>
             ) : g.urunler[0]?.tip === 'yemek' && kat?.key === 'salata' ? (
               // Salatalar: sandviçteki gibi 2 sütun, büyük fotoğraf, altında küçük/büyük düğmeleri
@@ -264,7 +264,8 @@ function YapVideo({ ayar }) {
 }
 
 // Online sandviç kartı: büyük fotoğraf, altında ad + fiyat aralığı. Dokununca ürün sayfası açılır, ekmek orada seçilir.
-function SandvicKarti({ u, sepet, menu }) {
+// genis (bilgisayar): fiyat aralığı yerine Küçük/Büyük düğmeleri; ürün sayfası o boyun ekmeği seçili açılır.
+function SandvicKarti({ u, sepet, menu, genis }) {
   const ac = () => git(`/urun/${encodeURIComponent(u.key)}`);
   const tk = tukendiMi(u) || ekmekYokMu(menu, u);
   const adet = urunSepetAdedi(sepet, u.key);
@@ -282,10 +283,17 @@ function SandvicKarti({ u, sepet, menu }) {
       <button type="button" className="sandvic-karti-alt sandvic-karti-yazi" onClick={ac}>
         {!adFotoda && <span className="isim">{u.ad}</span>}
         {(u.kisa || u.malzemeler?.length > 0) && <span className="kisa">{u.kisa || <MalzemeYazisi u={u} />}</span>}
-        {tk ? <span className="tukendi-serit">Tükendi</span> : fiyatlar.length > 0 && (
+        {tk ? <span className="tukendi-serit">Tükendi</span> : fiyatlar.length > 0 && !genis && (
           <span className="sandvic-fiyat">{enAz === enCok ? TL(enAz) : <>{TL(enAz)} <small>–</small> {TL(enCok)}</>}</span>
         )}
       </button>
+      {genis && !tk && (
+        <div className="masa-boylar">
+          {[['normal', 'Küçük'], ['buyuk', 'Büyük']].filter(([b]) => Number(u.boylar?.[b]?.fiyat) > 0).map(([b, ad]) => (
+            <button type="button" key={b} onClick={() => git(`/urun/${encodeURIComponent(u.key)}/${b}`)} aria-label={`${u.ad}, ${ad.toLocaleLowerCase('tr-TR')} ekmek`}><span>{ad}</span><b>{TL(u.boylar[b].fiyat)}</b></button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

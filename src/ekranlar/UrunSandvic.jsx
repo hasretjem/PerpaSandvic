@@ -8,9 +8,9 @@ import { FotoAd, FotoBuyuk, Gorsel, Ikon, NotPenceresi, Pencere, Sayac, adGorsel
 const HAP_RENK = ['#FDE9D6', '#E9F1DF', '#FCEFC9', '#F6DDD2', '#E6EEF6', '#F3E3EE'];
 
 // Online sandviç sayfası: 4 ekmek kartı (fiyat seçilen ekmeğin boyundan), varsa soru, ekstra malzeme, not ve adet.
-export default function UrunSandvic({ menu, urunKey, sepeteKoySandvic, sepet, sepetAdet }) {
+export default function UrunSandvic({ menu, urunKey, boyBaslangic, sepeteKoySandvic, sepet, sepetAdet }) {
   const u = menu?.urunler.find((x) => x.key === urunKey);
-  const [ekmekKod, setEkmekKod] = useState(null);
+  const [ekmekKod, setEkmekKod] = useState(() => (boyBaslangic && u && ekmekKartlari(menu, u).find((k) => k.boy === boyBaslangic && !ekmekEngelli(k))?.kod) || null);
   const [secim, setSecim] = useState({});
   const [ekstra, setEkstra] = useState({});
   const [adetSec, setAdet] = useState(1);

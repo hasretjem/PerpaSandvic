@@ -4,6 +4,7 @@ import '@fontsource-variable/figtree';
 import App from './App';
 import { tasinaniAl, yeniAdreseGec } from './tasima';
 import './stil.css';
+import './stil-genis.css';
 
 tasinaniAl();
 yeniAdreseGec().then((gecti) => {
