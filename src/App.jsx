@@ -66,6 +66,10 @@ export default function App() {
     const t = setInterval(() => { if (document.visibilityState === 'visible') menuTazele().catch(() => {}); }, 120000);
     return () => { document.removeEventListener('visibilitychange', gorunur); clearInterval(t); };
   }, [menuTazele]);
+  // Telefonda aşağı çekince sayfa yenilenmesin (menü ve sipariş durumu kendiliğinden tazeleniyor). Menü hiç yüklenemediyse açık kalır:
+  // ana ekrana ekli uygulamada başka yenileme yolu yok.
+  const menuGeldi = !!menu;
+  useEffect(() => { document.documentElement.classList.toggle('yenileme-yok', menuGeldi); }, [menuGeldi]);
 
   useEffect(() => {
     if (!bildirim) return undefined;
