@@ -14,5 +14,5 @@ export const kategoriGorseliVar = (key, tur) => !!FOTO[key]?.[tur];
 
 export function KategoriGorsel({ katKey, tur }) {
   if (!kategoriGorseliVar(katKey, tur)) return null;
-  return <img className="kg-foto" src={`/kategori/${FOTO[katKey][tur]}.webp`} alt="" decoding="async" />;
+  return <img className="kg-foto" src={`/kategori/${FOTO[katKey][tur]}.webp?v=2`} alt="" decoding="async" />;
 }
