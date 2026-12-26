@@ -14,7 +14,6 @@ export function rotaCoz(hash) {
   if (p[0] === 'sepet') return { ad: 'sepet' };
   if (p[0] === 'tamam') return { ad: 'tamam', id: p[1] };
   if (p[0] === 'gecmis') return { ad: 'gecmis' };
-  if (p[0] === 'deneme') return { ad: 'deneme' };
   return { ad: 'ana' };
 }
 

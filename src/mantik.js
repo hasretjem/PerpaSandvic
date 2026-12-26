@@ -459,6 +459,9 @@ export function kalemEkmekKarti(menu, k) {
 export const ekmekYokMu = (menu, u) => { const k = ekmekKartlari(menu, u); return k.length > 0 && k.every(ekmekEngelli); };
 // Mutfak bugünün menüsünü gönderdi mi? Göndermediyse sıcak yemekler gösterilmez (dünün yemekleri satılmasın)
 export const sicakHazirMi = (menu) => !!menu && menu.mutfakTarihi === bugun();
+// Cumartesileri sıcak yemek çıkmaz ("saat 10:00 gibi hazır" yazıp müşteriyi bekletmesin).
+// Mutfak yine de o gün menü gönderirse sicakHazirMi doğru olur, yemekler normal açılır.
+export const sicakYokGunu = (menu, simdi = new Date()) => istanbulGun(simdi) === 5 && !sicakHazirMi(menu);
 // ---- Hızlı stok (Hippos'ta tükendi rozetinden 2–7 adet verilir) ----
 // u.stok = { tam|az|kucuk|buyuk: kalan adet } · u.tamTukendi: tam porsiyon tükendi (az porsiyon satılabilir)
 export function stokKalan(u, porsiyon = 'tam') {
@@ -546,7 +549,7 @@ export function sepetSorunlari(sepet, menu) {
       else if (k.tip === 'sandvic' && ekmekEngelli(kalemEkmekKarti(menu, k))) sorunlar.push({ uid: k.uid, ad: k.ad, neden: 'ekmeği tükendi' });
       else if (k.tip === 'sandvic' && ekmekFazla(k)) sorunlar.push({ uid: k.uid, ad: k.ad, neden: ekmekFazla(k) });
       else if (k.tip === 'sandvic' && (k.ekstralar || []).some(ekstraBitti)) sorunlar.push({ uid: k.uid, ad: k.ad, neden: `ekstra ${k.ekstralar.filter(ekstraBitti).map((e) => e.ad).join(', ')} tükendi` });
-      else if (u.kat === 'sicak' && !sicakHazirMi(menu)) sorunlar.push({ uid: k.uid, ad: k.ad, neden: 'bugünün yemekleri henüz hazır değil' });
+      else if (u.kat === 'sicak' && !sicakHazirMi(menu)) sorunlar.push({ uid: k.uid, ad: k.ad, neden: sicakYokGunu(menu) ? 'cumartesileri sıcak yemek çıkmıyor' : 'bugünün yemekleri henüz hazır değil' });
     } else if (k.tip === 'byo' && ekmekEngelli(kalemEkmekKarti(menu, k))) {
       sorunlar.push({ uid: k.uid, ad: k.ad, neden: 'ekmeği tükendi' });
     } else if (k.tip === 'byo' && ekmekFazla(k)) {

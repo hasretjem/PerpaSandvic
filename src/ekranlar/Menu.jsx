@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { TL, adetliMi, eklenebilir, ekmekEngelli, ekmekKartlari, ekmekYokMu, kalanRozeti, porsiyonAnahtarlari, porsiyonYok, sepettekiAdet, sicakHazirMi, stokKalan, tukendiMi, urunSepetAdedi } from '../mantik';
+import { TL, adetliMi, eklenebilir, ekmekEngelli, ekmekKartlari, ekmekYokMu, kalanRozeti, porsiyonAnahtarlari, porsiyonYok, sepettekiAdet, sicakHazirMi, sicakYokGunu, stokKalan, tukendiMi, urunSepetAdedi } from '../mantik';
 import { SITE } from '../ayarlar';
 import { salataTabani } from '../salata';
 import { git, geri } from '../yonlendirme';
@@ -128,7 +128,19 @@ export default function Menu({ menu, katKey, sepet, ekle, azalt, sepetAdet, sepe
             )}
           </section>
         ))}
-        {sicakBekliyor && (
+        {sicakBekliyor && sicakYokGunu(menu) && (
+          <div className="sicak-bekliyor">
+            <span className="sicak-bekliyor-ikon" aria-hidden="true">🍲</span>
+            <h2>Cumartesi sıcak yemek çıkmıyor</h2>
+            <p>Pazartesi bekleriz. Bugün bunlar var:</p>
+            <div className="sicak-yok-dugmeler">
+              {['sandvic', 'kahvalti', 'salata'].map((k) => menu.kategoriler.find((x) => x.key === k)).filter(Boolean).map((k) => (
+                <button key={k.key} type="button" onClick={() => git(`/menu/${k.key}`)}>{k.ad}</button>
+              ))}
+            </div>
+          </div>
+        )}
+        {sicakBekliyor && !sicakYokGunu(menu) && (
           <div className="sicak-bekliyor">
             <span className="sicak-bekliyor-ikon" aria-hidden="true">🍲</span>
             <h2>Bugünün yemekleri hazırlanıyor</h2>

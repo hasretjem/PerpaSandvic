@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ACILIS, KAPANIS, SITE } from '../ayarlar';
-import { TL, sicakHazirMi } from '../mantik';
+import { TL, sicakHazirMi, sicakYokGunu } from '../mantik';
 import { git } from '../yonlendirme';
 import { kartDizilimi } from '../genis';
 import { balikDurumu } from '../balik';
@@ -41,7 +41,7 @@ export default function MasaAna({ menu, menuHata, sepetAdet, sepetTutar, musteri
   const kart = (kat, buyuk) => {
     const yap = YAP[kat.key];
     const yapVar = kat.key === 'sandvic' ? !!menu.byo : kat.key === 'kahvalti' ? !!menu.tabak?.malzemeler?.length : !!yap;
-    const alt = kat.key === 'sicak' ? (sicakHazir ? 'Bugünün menüsü hazır' : `Saat ${SITE.yemekSaati || '10:00'} gibi hazır`) : kat.altBaslik;
+    const alt = kat.key === 'sicak' ? (sicakHazir ? 'Bugünün menüsü hazır' : menu && sicakYokGunu(menu) ? 'Hafta içi her gün' : `Saat ${SITE.yemekSaati || '10:00'} gibi hazır`) : kat.altBaslik;
     return (
       <div key={kat.key} className={`mk mk-${kat.key} ${buyuk ? 'buyuk' : ''}`}>
         <KartGorsel kat={kat} menu={menu} />

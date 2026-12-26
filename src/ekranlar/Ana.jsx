@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ACILIS, ISLETME, KAPANIS, SITE } from '../ayarlar';
-import { TL, siparisDurumu, sicakHazirMi } from '../mantik';
+import { TL, siparisDurumu, sicakHazirMi, sicakYokGunu } from '../mantik';
 import { git } from '../yonlendirme';
 import { Ikon, Pencere, SepetDugmesi, fotoYolu } from '../parcalar/parcalar';
 import { GrupTanitim } from '../parcalar/GrupTanitim';
@@ -10,21 +10,19 @@ import { salataOzet } from '../salata';
 import { KategoriGorsel, kategoriGorseliVar } from '../parcalar/KategoriGorsel';
 
 // Saate göre ana sayfada büyük kartta öne çıkan kategori (Web Menü › Site ayarları)
-export function oneCikanKey(menu, saat) {
+export function oneCikanKey(menu) {
   const dilimler = [...(SITE.oneCikan || [])].filter((d) => d && d.bas && d.kat).sort((a, b) => a.bas.localeCompare(b.bas));
   if (!dilimler.length) return null;
-  const simdi = saat || new Date().toLocaleTimeString('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit', hour12: false });
+  const simdi = new Date().toLocaleTimeString('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit', hour12: false });
   const d = [...dilimler].reverse().find((x) => x.bas <= simdi) || dilimler[dilimler.length - 1];
-  return d.kat === 'sicak' && !saat && !sicakHazirMi(menu) ? (d.yedek || 'sandvic') : d.kat;
+  return d.kat === 'sicak' && !sicakHazirMi(menu) ? (d.yedek || 'sandvic') : d.kat;
 }
 
 // Kategori kartlarının kısa alt yazıları (küçük ekranda da kesilmeden sığar)
 const KART_YAZISI = { sandvic: 'Kendin yap!', kahvalti: 'Tabağını kendin kur', sahanda: 'Menemen de var', salata: 'Kendin yap!', icecek: 'Yanına bir içecek?' };
 
 // Ana sayfa (Getir düzeni): kırmızı üst şerit + adres hapı, tam genişlik kampanya, kategori kartları, son siparişler.
-export default function Ana({ menu, menuHata, sepetAdet, sepetTutar, musteri, gecmis, tekrarla, deneme = false }) {
-  // Deneme sayfası (#/deneme): kategori görselleri açık, saat dilimi elle seçilir; müşterinin ana sayfası etkilenmez
-  const [denemeSaat, setDenemeSaat] = useState(null);
+export default function Ana({ menu, menuHata, sepetAdet, sepetTutar, musteri, gecmis, tekrarla }) {
   const [acikSiparis, setAcikSiparis] = useState(null);
   const [kampanya, setKampanya] = useState(0);
   const [grupAcik, setGrupAcik] = useState(false);
@@ -44,7 +42,7 @@ export default function Ana({ menu, menuHata, sepetAdet, sepetTutar, musteri, ge
   const kampanyalar = [
     ...(balik && balik.tur !== 'her' ? [...balikBanner, ...grupBanner] : [...grupBanner, ...balikBanner]),
     ...(SITE.bannerMetin ? [{ tip: 'duyuru', etiket: 'Duyuru', baslik: 'Perpa Sandviç', alt: SITE.bannerMetin, kisa: 'Afiyet olsun', git: '/menu' }] : []),
-    ...(SITE.bannerGunun === false ? [] : [{ tip: 'gunun', etiket: 'Bugün mutfakta', baslik: 'Günün Menüsü', alt: gunun.length ? gunun.map((u) => u.ad).join(', ') : menu && !sicakHazirMi(menu) ? 'Bugünün yemekleri hazırlanıyor' : 'Bugün mutfakta ne var?', kisa: menu && !sicakHazirMi(menu) ? `Saat ${SITE.yemekSaati || '10:00'} gibi hazır` : 'Ev yemekleri, çorba, zeytinyağlılar', git: '/menu/sicak' }]),
+    ...(SITE.bannerGunun === false ? [] : [{ tip: 'gunun', etiket: 'Bugün mutfakta', baslik: 'Günün Menüsü', alt: gunun.length ? gunun.map((u) => u.ad).join(', ') : menu && sicakYokGunu(menu) ? 'Hafta içi her gün ev yemekleri' : menu && !sicakHazirMi(menu) ? 'Bugünün yemekleri hazırlanıyor' : 'Bugün mutfakta ne var?', kisa: menu && sicakYokGunu(menu) ? 'Pazartesi bekleriz' : menu && !sicakHazirMi(menu) ? `Saat ${SITE.yemekSaati || '10:00'} gibi hazır` : 'Ev yemekleri, çorba, zeytinyağlılar', git: '/menu/sicak' }]),
     ...(SITE.bannerYap === false ? [] : [{ tip: 'yap', etiket: 'Sandviç', baslik: 'Kendi sandviçini yap', alt: 'Ekmeğini seç, malzemeni ekle', kisa: 'Küçük ya da büyük ekmek', git: '/yap/buyuk' }]),
     ...(menu?.tabak?.malzemeler?.length && SITE.bannerTabak !== false ? [{ tip: 'tabak', etiket: 'Kahvaltı', baslik: 'Kendi tabağını yap', alt: 'Kahvaltını dilediğin gibi kur', kisa: 'Sevdiklerini seç, tabağın hazır', git: '/tabak' }] : []),
   ];
@@ -79,34 +77,33 @@ export default function Ana({ menu, menuHata, sepetAdet, sepetTutar, musteri, ge
 
   // ---- Kategori kartları: saate göre bir büyük kart, ortada 2'şerli, en altta ince şerit ----
   const katlar = menu?.kategoriler || [];
-  const isteneBuyuk = oneCikanKey(menu, denemeSaat);
+  const isteneBuyuk = oneCikanKey(menu);
   const buyuk = katlar.find((x) => x.key === isteneBuyuk) || katlar[0] || null;
   const seritler = [];
   const seritIstenen = katlar.find((x) => x.key === (SITE.serit || 'icecek') && x.key !== buyuk?.key);
   if (seritIstenen) seritler.push(seritIstenen);
   const orta = katlar.filter((x) => x !== buyuk && !seritler.includes(x));
   if (orta.length % 2 === 1) seritler.unshift(orta.pop());
-  const sicakHazir = sicakHazirMi(menu) || (deneme && !!denemeSaat && denemeSaat >= '11:00');
-  const sicakAdlar = (menu?.urunler || []).filter((u) => u.kat === 'sicak' && (u.alt === 'corba' || u.alt === 'sicak')).slice(0, 3).map((u) => u.ad);
-  function katAlt(kat, buyukMu) {
+  const sicakHazir = sicakHazirMi(menu);
+  const sicakYok = !!menu && sicakYokGunu(menu);
+  function katAlt(kat) {
     if (kat.key === 'sicak') {
+      if (sicakYok) return 'Hafta içi her gün';
       if (!sicakHazir) return `Saat ${SITE.yemekSaati || '10:00'} gibi hazır`;
-      if (deneme) return 'Bugünün menüsü'; // yemek adları karta sığmıyor, yazılmaz
-      if (buyukMu && sicakAdlar.length) return `${sicakAdlar.join(', ')}…`;
+      return 'Bugünün menüsü'; // yemek adları karta sığmıyor, yazılmaz
     }
-    return (deneme && KART_YAZISI[kat.key]) || kat.altBaslik || '';
+    return KART_YAZISI[kat.key] || kat.altBaslik || '';
   }
   // Bileşen değil düz fonksiyon: her banner kaymasında kartlar yeniden kurulup animasyon baştan oynamasın
   const katKart = (kat, tur) => {
-    const yigin = deneme && kategoriGorseliVar(kat.key, tur);
+    const yigin = kategoriGorseliVar(kat.key, tur);
     return (
     <button key={kat.key} type="button" className={`kk kk-${tur} ${yigin ? `yiginli kk-${kat.key}` : kat.foto ? 'fotolu' : ''}`} onClick={() => git(`/menu/${kat.key}`)}>
       <span className="kk-yazi">
         <b>{kat.ad}</b>
-        <small>{katAlt(kat, tur === 'buyuk')}</small>
+        <small>{katAlt(kat)}</small>
       </span>
-      {kat.key === 'sicak' && !sicakHazir && <span className="kk-rozet">Hazırlanıyor</span>}
-      {yigin && <KategoriGorsel katKey={kat.key} tur={tur} />}
+      {yigin && <KategoriGorsel katKey={kat.key} tur={tur} soluk={kat.key === 'sicak' && sicakYok} />}
       {!yigin && kat.foto && <img className="kk-foto" src={fotoYolu(kat.foto)} alt="" loading={tur === 'buyuk' ? 'eager' : 'lazy'} />}
     </button>
     );
@@ -164,14 +161,6 @@ export default function Ana({ menu, menuHata, sepetAdet, sepetTutar, musteri, ge
         {seritler.map((kat) => katKart(kat, 'serit'))}
         {!menu && !menuHata && [0, 1, 2, 3, 4].map((i) => <span key={i} className={`kk kk-${i ? 'orta' : 'buyuk'} iskelet`} />)}
       </nav>
-
-      {deneme && (
-        <div className="deneme-saat">
-          {[[null, 'Şu an'], ['09:00', 'Sabah'], ['12:00', 'Öğle'], ['16:00', 'İkindi']].map(([s, ad]) => (
-            <button key={ad} type="button" className={denemeSaat === s ? 'on' : ''} onClick={() => setDenemeSaat(s)}>{ad}</button>
-          ))}
-        </div>
-      )}
 
       {sonlar.length > 0 && (
         <section className="sonlar-mini" aria-label="Son siparişlerin">
