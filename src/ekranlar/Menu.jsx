@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { TL, adetliMi, eklenebilir, ekmekYokMu, kalanRozeti, porsiyonAnahtarlari, porsiyonYok, sepettekiAdet, sicakHazirMi, stokKalan, tukendiMi, urunSepetAdedi } from '../mantik';
+import { TL, adetliMi, eklenebilir, ekmekEngelli, ekmekKartlari, ekmekYokMu, kalanRozeti, porsiyonAnahtarlari, porsiyonYok, sepettekiAdet, sicakHazirMi, stokKalan, tukendiMi, urunSepetAdedi } from '../mantik';
 import { SITE } from '../ayarlar';
 import { salataTabani } from '../salata';
 import { git, geri } from '../yonlendirme';
@@ -289,9 +289,11 @@ function SandvicKarti({ u, sepet, menu, genis }) {
       </button>
       {genis && !tk && (
         <div className="masa-boylar">
-          {[['normal', 'Küçük'], ['buyuk', 'Büyük']].filter(([b]) => Number(u.boylar?.[b]?.fiyat) > 0).map(([b, ad]) => (
-            <button type="button" key={b} onClick={() => git(`/urun/${encodeURIComponent(u.key)}/${b}`)} aria-label={`${u.ad}, ${ad.toLocaleLowerCase('tr-TR')} ekmek`}><span>{ad}</span><b>{TL(u.boylar[b].fiyat)}</b></button>
-          ))}
+          {[['normal', 'Küçük'], ['buyuk', 'Büyük']].filter(([b]) => Number(u.boylar?.[b]?.fiyat) > 0).map(([b, ad]) => {
+            const ekmekler = ekmekKartlari(menu, u).filter((k) => k.boy === b);
+            const yok = ekmekler.length > 0 && ekmekler.every(ekmekEngelli); // bu boyun bütün ekmekleri tükendi
+            return <button type="button" key={b} disabled={yok} onClick={() => git(`/urun/${encodeURIComponent(u.key)}/${b}`)} aria-label={`${u.ad}, ${ad.toLocaleLowerCase('tr-TR')} ekmek${yok ? ', tükendi' : ''}`}><span>{ad}</span><b>{yok ? 'Tükendi' : TL(u.boylar[b].fiyat)}</b></button>;
+          })}
         </div>
       )}
     </div>
