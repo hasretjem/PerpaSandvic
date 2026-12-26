@@ -607,6 +607,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 
 /* ---- Ana sayfa v2: kaymaz, tek ekran (Getir) ---- */
 .ana { height: 100dvh; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 0; padding: 0 0 calc(8px + env(safe-area-inset-bottom)); }
+html.ana-kilit { overflow: hidden; overscroll-behavior: none; }
+html.ana-kilit .pencere-icerik { overscroll-behavior: contain; }
 .ana.sepetli { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
 .ana-bas { flex: none; padding: calc(8px + env(safe-area-inset-top)) 10px 8px; gap: 0; }
 .adres-hap { min-height: 50px; padding: 5px 10px 5px 5px; box-shadow: none; }

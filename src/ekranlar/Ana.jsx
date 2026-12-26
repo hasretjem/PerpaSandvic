@@ -31,6 +31,16 @@ export default function Ana({ menu, menuHata, sepetAdet, sepetTutar, musteri, ge
   // Açık/Kapalı: elle kapatma + İstanbul saatiyle açılış/kapanış (yarım dakikada bir yeniden bakılır)
   const [, setSaatTik] = useState(0);
   useEffect(() => { const t = setInterval(() => setSaatTik((x) => x + 1), 30000); return () => clearInterval(t); }, []);
+  // Telefonda ana sayfa kımıldamasın (Android'de çekince esneme / aşağı çekip yenileme / adres çubuğu oynaması). Ana sayfadan
+  // çıkınca kalkar. Menü yüklenemediyse kilitlenmez: müşteri aşağı çekip yenileyebilsin.
+  const menuVar = !!menu;
+  useEffect(() => {
+    if (!menuVar) return undefined;
+    const kok = document.documentElement;
+    window.scrollTo(0, 0);
+    kok.classList.add('ana-kilit');
+    return () => kok.classList.remove('ana-kilit');
+  }, [menuVar]);
   const durum = siparisDurumu(SITE, ACILIS, KAPANIS);
   const acik = durum.acik;
 
