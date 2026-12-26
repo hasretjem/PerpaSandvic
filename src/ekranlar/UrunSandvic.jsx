@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { TL, ekmekEngelli, ekmekKartlari, ekmekYokMu, sandvicKalemi, tukendiMi } from '../mantik';
+import { TL, ekmekEklenebilir, ekmekEngelli, ekmekKartlari, ekmekYokMu, sandvicKalemi, tukendiMi } from '../mantik';
 import EkmekSecici, { useEkmekSayaci } from '../parcalar/EkmekSecici';
 import MalzemeKart from '../parcalar/MalzemeKart';
 import { git, geri } from '../yonlendirme';
@@ -8,12 +8,12 @@ import { FotoAd, FotoBuyuk, Gorsel, Ikon, NotPenceresi, Pencere, Sayac, adGorsel
 const HAP_RENK = ['#FDE9D6', '#E9F1DF', '#FCEFC9', '#F6DDD2', '#E6EEF6', '#F3E3EE'];
 
 // Online sandviç sayfası: 4 ekmek kartı (fiyat seçilen ekmeğin boyundan), varsa soru, ekstra malzeme, not ve adet.
-export default function UrunSandvic({ menu, urunKey, sepeteKoySandvic, sepetAdet }) {
+export default function UrunSandvic({ menu, urunKey, sepeteKoySandvic, sepet, sepetAdet }) {
   const u = menu?.urunler.find((x) => x.key === urunKey);
   const [ekmekKod, setEkmekKod] = useState(null);
   const [secim, setSecim] = useState({});
   const [ekstra, setEkstra] = useState({});
-  const [adet, setAdet] = useState(1);
+  const [adetSec, setAdet] = useState(1);
   const [not, setNot] = useState('');
   const [notAcik, setNotAcik] = useState(false);
   const [ekstraAcik, setEkstraAcik] = useState(false);
@@ -60,6 +60,10 @@ export default function UrunSandvic({ menu, urunKey, sepeteKoySandvic, sepetAdet
   const kartlar = ekmekKartlari(menu, u);
   const ekmek = kartlar.find((k) => k.kod === ekmekKod && !ekmekEngelli(k)) || null; // seçili ekmek sonradan tükenirse seçim düşer
   const boy = ekmek?.boy || null;
+  // Hippos'ta "N kaldı" verilen ekmek: sepettekiler düşülünce en fazla kalan kadar
+  const enCok = Math.min(20, ekmekEklenebilir(sepet, menu, ekmek));
+  const dolu = !!ekmek && enCok <= 0 && !eklendi;
+  const adet = Math.max(1, Math.min(adetSec, enCok));
   const ekstraListe = (menu.byo?.malzemeler || []).filter((m) => (boy ? m.fiyat?.[boy] != null : m.fiyat?.buyuk != null || m.fiyat?.normal != null));
   const secilenEkstra = Object.entries(ekstra).filter(([, a]) => a > 0);
   const ekstraFiyat = (m) => m.fiyat?.[boy || 'buyuk'] ?? m.fiyat?.normal;
@@ -83,6 +87,7 @@ export default function UrunSandvic({ menu, urunKey, sepeteKoySandvic, sepetAdet
       setTitre((t) => t + 1);
       return;
     }
+    if (dolu) return;
     sepeteKoySandvic(kalem, adet);
     setEklendi(true);
     setTimeout(() => geri(), 650);
@@ -130,7 +135,7 @@ export default function UrunSandvic({ menu, urunKey, sepeteKoySandvic, sepetAdet
 
         <div className={`ekmek-sec ${titre ? 'titre' : ''}`} key={titre}>
           <span className="ekmek-sec-baslik">{ekmek ? ekmek.ad : 'Ekmeğinizi seçin'}</span>
-          <EkmekSecici kartlar={kartlar} secili={ekmek?.kod} sec={(k) => setEkmekKod(k.kod)} fiyat={(k) => TL(u.boylar[k.boy].fiyat)} />
+          <EkmekSecici kartlar={kartlar} secili={ekmek?.kod} sec={(k) => setEkmekKod(k.kod)} fiyat={(k) => TL(u.boylar[k.boy].fiyat)} dolu={dolu} />
         </div>
 
         {(u.sorular || []).map((q) => (
@@ -165,9 +170,9 @@ export default function UrunSandvic({ menu, urunKey, sepeteKoySandvic, sepetAdet
       </div>
 
       <footer className="urun-alt urun-alt-tek">
-        <Sayac adet={adet} buyuk onArti={() => setAdet((a) => Math.min(20, a + 1))} onEksi={() => setAdet((a) => Math.max(1, a - 1))} />
-        <button type="button" className={`ana-dugme ${eklendi ? 'tamam' : ''} ${boy && musait ? '' : 'pasif'}`} onClick={ekle} disabled={eklendi || !musait}>
-          {eklendi ? <><Ikon ad="tik" /> Eklendi</> : !musait ? <>Tükendi</> : boy ? <>Sepete ekle · {TL(toplam)}</> : <>Önce ekmek seçin</>}
+        <Sayac adet={adet} buyuk artiPasif={adet >= enCok} onArti={() => setAdet(Math.min(Math.max(1, enCok), adet + 1))} onEksi={() => setAdet(Math.max(1, adet - 1))} />
+        <button type="button" className={`ana-dugme ${eklendi ? 'tamam' : ''} ${boy && musait && !dolu ? '' : 'pasif'}`} onClick={ekle} disabled={eklendi || !musait || dolu}>
+          {eklendi ? <><Ikon ad="tik" /> Eklendi</> : !musait ? <>Tükendi</> : dolu ? <>Başka ekmek seçin</> : boy ? <>Sepete ekle · {TL(toplam)}</> : <>Önce ekmek seçin</>}
         </button>
       </footer>
 

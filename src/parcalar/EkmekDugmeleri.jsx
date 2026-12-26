@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ekmekEngelli, kalanYazi, tukendiKalan, tukendiMi } from '../mantik';
+import { ekmekEngelli, ekmekStok, kalanYazi, tukendiKalan } from '../mantik';
 
 // Kendi Sandviçini Yap: ekmek kartları yerine dört doğrudan ekmek düğmesi; büyükler solda, küçükler sağda birlikte.
 // Ekmeğin görüntüsü zaten üstteki sandviçte. Tükenen ekmek seçilemez; kasada süre verildiyse "x dk sonra sıcak" uyarısı çıkar.
@@ -8,7 +8,7 @@ const turOf = (k) => k.tur || (/kepek|tah[ıi]l|domates/i.test(`${k.kod} ${k.ad}
 const gram = (k) => (k.boy === 'buyuk' ? (turOf(k) === 'kepek' ? 130 : 160) : 95);
 const tamAd = (k) => String(k.ad || k.kisa || '').replace(/\s*Ekme[ğg]i\s*$/i, '');
 
-export default function EkmekDugmeleri({ kartlar, secili, sec }) {
+export default function EkmekDugmeleri({ kartlar, secili, sec, dolu }) {
   const [uyari, setUyari] = useState(null);
   useEffect(() => {
     if (!uyari) return undefined;
@@ -38,7 +38,9 @@ export default function EkmekDugmeleri({ kartlar, secili, sec }) {
                 >
                   <span className="ekmek-4-ad">{tamAd(k)}</span>
                   <small>({gram(k)} g)</small>
-                  {tukendiMi(k) && <b className={kalan != null ? 'sure' : ''}>{kalan != null ? `${kalanYazi(kalan)} dk` : 'Tükendi'}</b>}
+                  {kalan != null ? <b className="sure">{kalanYazi(kalan)} dk</b>
+                    : engel ? <b>Tükendi</b>
+                      : ekmekStok(k) != null && <i className="son-adet">Son {ekmekStok(k)} adet</i>}
                 </button>
               );
             })}
@@ -49,6 +51,8 @@ export default function EkmekDugmeleri({ kartlar, secili, sec }) {
         <p className="ekmek-uyari" role="status">
           {kart.kisa} <b>{kalanYazi(secKalan)}</b> dk sonra sıcak sıcak çıkıyor 🙂 Siparişin ekmek fırından çıkınca hazırlanıp gönderilir.
         </p>
+      ) : dolu && kart ? (
+        <p className="ekmek-uyari tk" role="status">Kalan son {kart.kisa} ekmek zaten sepetinde 🙂 Bir tane daha için diğer ekmeklerden seçebilirsin.</p>
       ) : uyariKart && (
         <p className="ekmek-uyari tk" role="status">{uyariKart.kisa} şu an tükendi, diğer ekmeklerden seçebilirsin.</p>
       )}

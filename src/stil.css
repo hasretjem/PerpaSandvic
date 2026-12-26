@@ -1128,3 +1128,8 @@ button.yap-kart2:active { transform: scale(.985); }
 .ust-serit .ust-sepet .rozet { top: -2px; right: -4px; }
 /* Sepete eklenirken sahne, sandviç kapandıkça kısalsın: üst ekmek kesilmesin */
 .sv-sahne.kapali { transition: height .45s ease-in .12s; }
+
+/* Ekmekte hızlı stok: "Son 1 adet" */
+.ekmek-4-grup button .son-adet { margin: 3px 0 0; font-size: 11px; white-space: nowrap; }
+.ekmek-son { position: absolute; left: 0; right: 0; bottom: 5px; display: flex; justify-content: center; }
+.ekmek-son .son-adet { margin: 0; white-space: nowrap; }

@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { ACILIS, KAPANIS, KATLAR, ODEMELER, SITE, WHATSAPP_NO } from '../ayarlar';
 import { perpaDisiAcikMi, siparisVer } from '../api';
-import { TL, formHatalari, kalanYazi, kalemSatirlari, sepetBekleyenEkmekler, sepetSorunlari, sepetToplam, siparisDurumu, siparisGovdesi, telefonBicim, whatsappLinki, whatsappMesaji } from '../mantik';
+import { TL, ekmekEklenebilir, formHatalari, kalemEkmekKarti, kalanYazi, kalemSatirlari, sepetBekleyenEkmekler, sepetSorunlari, sepetToplam, siparisDurumu, siparisGovdesi, telefonBicim, whatsappLinki, whatsappMesaji } from '../mantik';
 import { grupDurumu, kimeEkle } from '../grup';
 import { GrupBanner, KisiSec } from '../parcalar/Grupla';
 import { NOT_UZUN, gorunenTercihler, tercihDegis, tercihNotu } from '../tercih';
@@ -199,7 +199,7 @@ export default function Sepet({ menu, menuTazele, sepet, setSepet, adetDegis, gr
               </div>
               <div className="sepet-satir-sag">
                 <span className="fiyat">{TL(k.birim * k.adet)}</span>
-                <Sayac adet={k.adet} onArti={() => adetDegis(k.uid, 1)} onEksi={() => adetDegis(k.uid, -1)} />
+                <Sayac adet={k.adet} artiPasif={ekmekEklenebilir(sepet, menu, kalemEkmekKarti(menu, k)) <= 0} onArti={() => adetDegis(k.uid, 1)} onEksi={() => adetDegis(k.uid, -1)} />
               </div>
             </div>
             {gruplaniyor && <KisiSec k={k} grup={grup} setGrup={setGrup} menu={menu} uyari={grupUyari} />}

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ekmekEngelli, kalanYazi, tukendiKalan, tukendiMi } from '../mantik';
+import { ekmekEngelli, ekmekStok, kalanYazi, tukendiKalan, tukendiMi } from '../mantik';
 import { Gorsel, Ikon } from './parcalar';
 
 // Ekmek kartları (sandviç sayfası + Kendi Sandviçini Yap). Tükenen ekmek seçilemez. Kasada süre verildiyse
@@ -15,7 +15,7 @@ export function useEkmekSayaci(kartlar) {
   }, [sayac]);
 }
 
-export default function EkmekSecici({ kartlar, secili, sec, fiyat, sik }) {
+export default function EkmekSecici({ kartlar, secili, sec, fiyat, sik, dolu }) {
   const [uyari, setUyari] = useState(null);
   useEffect(() => {
     if (!uyari) return undefined;
@@ -29,16 +29,17 @@ export default function EkmekSecici({ kartlar, secili, sec, fiyat, sik }) {
     <>
       <div className={`ekmek-kartlari ${sik ? 'sik' : ''}`} role="radiogroup" aria-label="Ekmek">
         {kartlar.map((k) => {
-          const tk = tukendiMi(k);
           const kalan = tukendiKalan(k);
           const engel = ekmekEngelli(k);
+          const tk = tukendiMi(k) || engel;
+          const son = tk ? null : ekmekStok(k);
           const on = !engel && secili === k.kod;
           return (
             <button
               type="button" key={k.kod} role="radio" aria-checked={on} aria-disabled={engel}
               className={`ekmek-kart ${on ? 'on' : ''} ${engel ? 'tukendi' : ''} ${kalan != null ? 'firinda' : ''}`}
               onClick={() => (engel ? setUyari(k.kod) : sec(k))}
-              aria-label={tk ? `${k.ad}, ${kalan != null ? `${kalanYazi(kalan)} dakika sonra fırından çıkıyor` : 'tükendi'}` : `${k.ad}${fiyat ? `, ${fiyat(k)}` : ''}`}
+              aria-label={tk ? `${k.ad}, ${kalan != null ? `${kalanYazi(kalan)} dakika sonra fırından çıkıyor` : 'tükendi'}` : `${k.ad}${son != null ? `, son ${son} adet` : ''}${fiyat ? `, ${fiyat(k)}` : ''}`}
             >
               <span className="ekmek-kart-foto">
                 {k.foto ? <Gorsel src={k.foto} ad={k.ad} className="dekupe" /> : <Ikon ad="sandvic" boyut={sik ? 26 : 30} renk="#B4693A" kalinlik={1.6} />}
@@ -46,6 +47,7 @@ export default function EkmekSecici({ kartlar, secili, sec, fiyat, sik }) {
                 {tk && (kalan != null
                   ? <span className="ekmek-tk sure"><small>Taze çıkıyor 🙂</small><b>{kalanYazi(kalan)} dk</b></span>
                   : <span className="ekmek-tk">Tükendi</span>)}
+                {son != null && <span className="ekmek-son"><i className="son-adet">Son {son} adet</i></span>}
               </span>
               <span className="ekmek-kart-ad">{k.kisa}</span>
               {fiyat && <b>{fiyat(k)}</b>}
@@ -57,6 +59,8 @@ export default function EkmekSecici({ kartlar, secili, sec, fiyat, sik }) {
         <p className="ekmek-uyari" role="status">
           {secKart.kisa} <b>{kalanYazi(secKalan)}</b> dk sonra sıcak sıcak çıkıyor 🙂 Siparişin ekmek fırından çıkınca hazırlanıp gönderilir.
         </p>
+      ) : dolu && secKart ? (
+        <p className="ekmek-uyari tk" role="status">Kalan son {secKart.kisa} ekmek zaten sepetinde 🙂 Bir tane daha için diğer ekmeklerden seçebilirsin.</p>
       ) : uyariKart && (
         <p className="ekmek-uyari tk" role="status">{uyariKart.kisa} şu an tükendi, diğer ekmeklerden seçebilirsin.</p>
       )}

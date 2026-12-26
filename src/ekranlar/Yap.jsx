@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { TL, byoFiyat, byoKalemi, ekmekKartlari, ekmekEngelli, tukendiMi } from '../mantik';
+import { TL, byoFiyat, byoKalemi, ekmekEklenebilir, ekmekKartlari, ekmekEngelli, tukendiMi } from '../mantik';
 import { useEkmekSayaci } from '../parcalar/EkmekSecici';
 import EkmekDugmeleri from '../parcalar/EkmekDugmeleri';
 import { git, geri } from '../yonlendirme';
@@ -11,7 +11,7 @@ import { ekmekKati, malzemeGorseli } from '../sandvic';
 // Kendi sandviçini yap: Kahvaltı ve Sandviç'te aynı ekran. Üstte seçilen ekmekle yandan kesit sandviç:
 // dokunulan malzeme düşüp yerine oturur, sepete eklenince sandviç sıkıca kapanır. Malzemeler aşağı kaydırılınca sandviç
 // küçülmeden yukarı kayar (üst ekmek başlığın altına girer), yukarı dönünce tam görünür. Ekmek: boy + tür düğmeleri.
-export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepetAdet }) {
+export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepet, sepetAdet }) {
   const byo = menu?.byo;
   const [ekmekKod, setEkmekKod] = useState(null);
   const [secim, setSecim] = useState({});
@@ -34,6 +34,8 @@ export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepetAdet }) {
   const musaitler = kartlar.filter((k) => !ekmekEngelli(k));
   const kart = musaitler.find((k) => k.kod === ekmekKod)
     || musaitler.find((k) => k.boy === (boyBaslangic || 'buyuk')) || musaitler[0] || null;
+  // Hippos'ta "N kaldı" verilen ekmek: sepettekiler düşülünce kalmadıysa bu ekmekle bir sandviç daha eklenemez
+  const dolu = !!kart && ekmekEklenebilir(sepet, menu, kart) <= 0;
   const boy = kart?.boy || boyBaslangic || 'buyuk';
   const seciliEkmek = kart?.ekmekKey || null;
   const malzemeler = useMemo(() => (byo?.malzemeler || []).filter((m) => m.fiyat?.[boy] != null), [byo, boy]);
@@ -65,6 +67,7 @@ export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepetAdet }) {
   }
 
   function ekle() {
+    if (dolu) return;
     sepeteKoyByo(byoKalemi(byo, boy, seciliEkmek, secim, not));
     setEklendi(true);
     setKapali(true);
@@ -92,7 +95,7 @@ export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepetAdet }) {
       <SandvicYigin ekmek={ekmek} secim={yiginSecim} kapali={kapali} />
 
       <div className="yap-secim">
-        <EkmekDugmeleri kartlar={kartlar} secili={kart?.kod} sec={(k) => setEkmekKod(k.kod)} />
+        <EkmekDugmeleri kartlar={kartlar} secili={kart?.kod} sec={(k) => setEkmekKod(k.kod)} dolu={dolu && !eklendi} />
       </div>
 
       {/* Seçilenler artık sandviçte görünüyor; ekran okuyucu için yazılı özet */}
@@ -108,8 +111,8 @@ export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepetAdet }) {
         {not && <p className="urun-not">Notun: {not}</p>}
         <div className="yap-alt-satir">
           <button type="button" className="ikinci-dugme" onClick={() => setNotAcik(true)}><Ikon ad="not" boyut={20} /> {not ? 'Not ✓' : 'Not ekle'}</button>
-          <button type="button" className={`ana-dugme ${eklendi ? 'tamam' : ''}`} onClick={ekle} disabled={eklendi || !seciliEkmek}>
-            {eklendi ? <><Ikon ad="tik" /> Sepete eklendi</> : !seciliEkmek && kartlar.length ? <>Ekmek tükendi</> : <>Sepete ekle · {TL(fiyat)}</>}
+          <button type="button" className={`ana-dugme ${eklendi ? 'tamam' : ''}`} onClick={ekle} disabled={eklendi || !seciliEkmek || dolu}>
+            {eklendi ? <><Ikon ad="tik" /> Sepete eklendi</> : !seciliEkmek && kartlar.length ? <>Ekmek tükendi</> : dolu ? <>Başka ekmek seçin</> : <>Sepete ekle · {TL(fiyat)}</>}
           </button>
         </div>
       </footer>

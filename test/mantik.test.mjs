@@ -276,3 +276,24 @@ assert.equal(M.kalanRozeti({ tip: 'urun', stok: { tam: 2 } }), 'Son 2 adet');
 assert.equal(M.kalanRozeti({ tip: 'yemek', azFiyat: 65, stok: { tam: 3, az: 2 } }), null, 'az/tam: sayı düğmede');
 assert.equal(M.kalanRozeti({ tip: 'yemek', adet: true, stok: { tam: 0 } }), null, 'bitince Tükendi');
 console.log('kalan hapı testleri geçti ✓');
+
+// Ekmekte hızlı stok ("1 kaldı"): aynı ekmeği kullanan bütün sandviçler birlikte sayılır
+{
+  const bb = { kod: 'buyuk-beyaz', boy: 'buyuk', ekmekKey: 'm:b', ad: 'Büyük Beyaz Baget Ekmeği', kisa: 'Büyük Beyaz', stok: { tam: 2 } };
+  const nb = { kod: 'normal-beyaz', boy: 'normal', ekmekKey: 'm:b', ad: 'Küçük Beyaz', kisa: 'Küçük Beyaz' };
+  const menu = { urunler: [{ key: 'ol:1', tip: 'sandvic', boylar: { buyuk: {}, normal: {} } }], byo: { ekmekler: [], malzemeler: [] }, ekmekKartlari: [bb, nb] };
+  const hazir = { uid: 'a', tip: 'sandvic', key: 'ol:1', ad: 'Sosis', boy: 'buyuk', ekmek: { key: 'm:b', kod: 'buyuk-beyaz' }, adet: 1 };
+  const kendi = { uid: 'b', tip: 'byo', ad: 'Kendi', boy: 'buyuk', ekmek: { key: 'm:b' }, malzemeler: [], adet: 1 };
+  assert.equal(M.ekmekEklenebilir([], menu, bb), 2);
+  assert.equal(M.ekmekEklenebilir([hazir], menu, bb), 1);
+  assert.equal(M.ekmekEklenebilir([hazir, kendi], menu, bb), 0);
+  assert.equal(M.ekmekEklenebilir([hazir, kendi], menu, nb), Infinity, 'sayısız ekmek sınırsız');
+  assert.equal(M.ekmekEklenebilir([], menu, null), Infinity, 'ekmeksiz kalem sınırsız');
+  assert.equal(M.sepetSorunlari([hazir, kendi], menu).length, 0);
+  assert.deepEqual(M.sepetSorunlari([{ ...hazir, adet: 2 }, kendi], menu).map((x) => x.neden), Array(2).fill('Büyük Beyaz ekmekten en fazla 2 adet kaldı'));
+  assert.equal(M.ekmekEngelli({ ...bb, stok: { tam: 0 } }), true);
+  const firinda = { ...bb, stok: { tam: 0 }, tukendi: M.bugun(), tukendiBitis: Date.now() + 60000 };
+  assert.equal(M.ekmekEngelli(firinda), false, 'süre verilen ekmek seçilebilir');
+  assert.equal(M.ekmekEklenebilir([hazir, kendi], menu, firinda), Infinity);
+  console.log('ekmek hızlı stok testleri geçti ✓');
+}
