@@ -1184,6 +1184,5 @@ button.yap-kart2:active { transform: scale(.985); }
 .kk-buyuk.yiginli .kk-yazi { max-width: 44%; }
 .kk-orta.yiginli .kk-yazi b { font-size: clamp(15px, 2.3dvh, 18px); white-space: nowrap; }
 .kk-serit .kg-foto { right: 14px; bottom: 5px; width: auto; height: 122%; }
-.kg-foto.soluk { opacity: .5; filter: grayscale(.25); }
 .sicak-yok-dugmeler { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 16px; }
 .sicak-yok-dugmeler button { min-height: 48px; padding: 0 18px; border-radius: 14px; background: var(--turuncu); color: #fff; font-family: var(--baslik); font-weight: 700; font-size: 17px; }

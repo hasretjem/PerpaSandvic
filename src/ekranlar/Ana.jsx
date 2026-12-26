@@ -113,7 +113,7 @@ export default function Ana({ menu, menuHata, sepetAdet, sepetTutar, musteri, ge
         <b>{kat.ad}</b>
         <small>{katAlt(kat)}</small>
       </span>
-      {yigin && <KategoriGorsel katKey={kat.key} tur={tur} soluk={kat.key === 'sicak' && sicakYok} />}
+      {yigin && <KategoriGorsel katKey={kat.key} tur={tur} />}
       {!yigin && kat.foto && <img className="kk-foto" src={fotoYolu(kat.foto)} alt="" loading={tur === 'buyuk' ? 'eager' : 'lazy'} />}
     </button>
     );
