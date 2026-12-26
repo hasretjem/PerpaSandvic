@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ACILIS, ISLETME, KAPANIS, SITE } from '../ayarlar';
 import { TL, siparisDurumu, sicakHazirMi, sicakYokGunu } from '../mantik';
 import { git } from '../yonlendirme';
-import { Ikon, Pencere, SepetDugmesi, fotoYolu } from '../parcalar/parcalar';
+import { Ikon, Pencere, fotoYolu } from '../parcalar/parcalar';
 import { GrupTanitim } from '../parcalar/GrupTanitim';
 import { BalikGunu } from '../parcalar/BalikGunu';
 import { balikDurumu } from '../balik';
@@ -122,16 +122,28 @@ export default function Ana({ menu, menuHata, sepetAdet, sepetTutar, musteri, ge
   const satirlar = [...(buyuk ? ['1.35fr'] : []), ...Array(orta.length / 2).fill('1fr'), ...seritler.map(() => '.5fr')];
 
   return (
-    <div className={`ana ${sepetAdet > 0 ? 'sepetli' : ''}`}>
+    <div className="ana">
       <header className="ana-bas">
-        <button type="button" className="adres-hap" onClick={() => git('/sepet')}>
-          <span className="adres-ikon"><Ikon ad="bina" renk="#9E2A2B" boyut={20} /></span>
-          <span className="adres-yazi">
-            <small>{musteri.ad ? `${musteri.ad} için teslimat` : `${ISLETME} · teslimat adresi`}</small>
-            <b>{adresVar ? musteri.dis ? `${musteri.tabela}, ${musteri.acikAdres}` : `${musteri.blok} Blok · ${musteri.kat}. Kat · No ${musteri.daire}` : 'Perpa içine teslimat'}</b>
-          </span>
-          <span className={`adres-durum ${acik ? '' : 'kapali'}`} title={durum.saat ? `${durum.saat.acilis}–${durum.saat.kapanis}` : 'Bugün kapalı'}>{acik ? 'Açık' : 'Kapalı'}</span>
-        </button>
+        {/* Sepet doluyken hapın sağ ucu sarı "Sepete git" olur; altta yer kaplayan buton kalktı, kategori kartları büyük kalır */}
+        <div className={`adres-hap ${sepetAdet > 0 ? 'dolu' : ''}`}>
+          <button type="button" className="adres-ac" onClick={() => git('/sepet')}>
+            {!sepetAdet && <span className="adres-ikon"><Ikon ad="bina" renk="#9E2A2B" boyut={20} /></span>}
+            <span className="adres-yazi">
+              <small>
+                {sepetAdet > 0 && <><span className={`adres-mini ${acik ? '' : 'kapali'}`}>{acik ? 'Açık' : 'Kapalı'}</span> · </>}
+                {sepetAdet > 0 ? musteri.ad || ISLETME : musteri.ad ? `${musteri.ad} için teslimat` : `${ISLETME} · teslimat adresi`}
+              </small>
+              <b>{adresVar ? musteri.dis ? `${musteri.tabela}, ${musteri.acikAdres}` : `${musteri.blok} Blok · ${musteri.kat}. Kat · No ${musteri.daire}` : 'Perpa içine teslimat'}</b>
+            </span>
+            {!sepetAdet && <span className={`adres-durum ${acik ? '' : 'kapali'}`} title={durum.saat ? `${durum.saat.acilis}–${durum.saat.kapanis}` : 'Bugün kapalı'}>{acik ? 'Açık' : 'Kapalı'}</span>}
+          </button>
+          {sepetAdet > 0 && (
+            <button type="button" className="ust-git" onClick={() => git('/sepet')} aria-label={`Sepete git, ${sepetAdet} ürün, ${TL(sepetTutar)}`}>
+              <span className="ust-git-ikon"><Ikon ad="sepet" renk="#2B1D14" boyut={24} /><span className="rozet" key={sepetAdet}>{sepetAdet}</span></span>
+              <span className="ust-git-yazi"><b>Sepete git</b><small>{TL(sepetTutar)}</small></span>
+            </button>
+          )}
+        </div>
       </header>
 
       <section className={`kampanya-alan ${k.fotolu ? 'fotolu' : ''}`} onTouchStart={kDokunBasla} onTouchEnd={kDokunBitir}>
@@ -188,8 +200,6 @@ export default function Ana({ menu, menuHata, sepetAdet, sepetTutar, musteri, ge
           ))}
         </section>
       )}
-
-      <SepetDugmesi adet={sepetAdet} toplam={sepetTutar} />
 
       <Pencere
         acik={!!acikSiparis}

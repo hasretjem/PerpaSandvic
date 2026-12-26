@@ -609,7 +609,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .ana { height: 100dvh; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 0; padding: 0 0 calc(8px + env(safe-area-inset-bottom)); }
 html.ana-kilit { overflow: hidden; overscroll-behavior: none; }
 html.ana-kilit .pencere-icerik { overscroll-behavior: contain; }
-.ana.sepetli { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
 .ana-bas { flex: none; padding: calc(8px + env(safe-area-inset-top)) 10px 8px; gap: 0; }
 .adres-hap { min-height: 50px; padding: 5px 10px 5px 5px; box-shadow: none; }
 .adres-hap .adres-ikon { width: 38px; height: 38px; }
@@ -618,6 +617,28 @@ html.ana-kilit .pencere-icerik { overscroll-behavior: contain; }
 .adres-durum { flex: none; display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 800; color: var(--yesil); }
 .adres-durum::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
 .adres-durum.kapali { color: var(--kahve2); }
+
+.adres-ac { flex: 1; min-width: 0; align-self: stretch; display: flex; align-items: center; gap: 10px; text-align: left; }
+/* Sepet doluyken: solda durum + isim + adres, sağda sarı "Sepete git" */
+.adres-hap.dolu { min-height: 56px; padding: 5px 5px 5px 16px; gap: 8px; }
+.adres-hap.dolu .adres-yazi b { font-size: 16px; }
+.adres-mini { font-weight: 800; color: var(--yesil); }
+.adres-mini::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 4px; border-radius: 50%; background: currentColor; }
+.adres-mini.kapali { color: var(--kirmizi); }
+.ust-git { flex: none; display: flex; align-items: center; gap: 14px; height: 46px; padding: 0 16px 0 13px; border-radius: 23px; background: var(--hardal); color: var(--kahve); text-align: left; animation: belir .25s ease; }
+.ust-git:active { background: #DE9E27; }
+.ust-git-ikon { position: relative; display: grid; }
+.ust-git-ikon .rozet { top: -9px; right: -10px; min-width: 20px; height: 20px; padding: 0 5px; font-size: 13px; line-height: 1; background: var(--turuncu); color: #fff; }
+.ust-git-yazi { display: flex; flex-direction: column; line-height: 1.12; white-space: nowrap; }
+.ust-git-yazi b { font-size: 16px; font-weight: 800; }
+.ust-git-yazi small { font-size: 15px; font-weight: 800; }
+@media (max-width: 389px) {
+  .adres-hap.dolu { padding-left: 13px; gap: 6px; }
+  .adres-hap.dolu .adres-yazi b { font-size: 14.5px; letter-spacing: -.01em; }
+  .ust-git { gap: 12px; padding: 0 12px 0 10px; }
+  .ust-git-ikon .rozet { right: -7px; }
+  .ust-git-yazi b { font-size: 15px; }
+}
 
 .kampanya-alan { flex: none; position: relative; }
 .kampanya-alan .kampanya { position: relative; width: 100%; height: clamp(92px, 16dvh, 150px); min-height: 0; border-radius: 0; padding: 8px 16px 0; justify-content: flex-start; gap: 2px; }
