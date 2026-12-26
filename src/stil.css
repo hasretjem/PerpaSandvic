@@ -1133,3 +1133,20 @@ button.yap-kart2:active { transform: scale(.985); }
 .ekmek-4-grup button .son-adet { margin: 3px 0 0; font-size: 11px; white-space: nowrap; }
 .ekmek-son { position: absolute; left: 0; right: 0; bottom: 5px; display: flex; justify-content: center; }
 .ekmek-son .son-adet { margin: 0; white-space: nowrap; }
+
+/* ---- Kategori kartlarında ürün görselleri (şimdilik sadece #/deneme) ---- */
+.kk.yiginli { overflow: hidden; }
+.kk-serit.yiginli { overflow: visible; z-index: 4; }
+.kk.yiginli .kk-yazi, .kk.yiginli .kk-rozet { z-index: 3; }
+.kg-foto { position: absolute; z-index: 1; right: 0; bottom: 0; pointer-events: none; object-fit: contain; object-position: right bottom; }
+.kk-buyuk .kg-foto { width: 64%; height: 98%; }
+.kk-orta .kg-foto { width: 76%; height: calc(100% - 38px); }
+.kk-orta.kk-kahvalti .kg-foto, .kk-orta.kk-sahanda .kg-foto, .kk-orta.kk-sicak .kg-foto { height: calc(100% - 45px); }
+.kk-buyuk.yiginli .kk-yazi b { white-space: nowrap; }
+.kk-buyuk.kk-sicak .kk-yazi b { white-space: normal; max-width: 5.4em; }
+.kk-buyuk.yiginli .kk-yazi { max-width: 44%; }
+.kk-orta.yiginli .kk-yazi b { font-size: clamp(15px, 2.3dvh, 18px); white-space: nowrap; }
+.kk-serit .kg-foto { right: 14px; bottom: 5px; width: auto; height: 122%; }
+.deneme-saat { flex: none; display: flex; gap: 6px; padding: 4px 10px 6px; }
+.deneme-saat button { flex: 1; min-height: 34px; border-radius: 10px; background: var(--kart); border: 1px solid var(--cizgi); color: var(--kahve); font-weight: 700; font-size: 14px; }
+.deneme-saat button.on { background: var(--yesil-k); color: #fff; }

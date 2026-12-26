@@ -130,6 +130,9 @@ export default function App() {
     case 'gecmis':
       ekran = <Gecmis gecmis={gecmis} tekrarla={tekrarla} />;
       break;
+    case 'deneme':
+      ekran = <Ana {...ortak} menuHata={menuHata} musteri={musteri} gecmis={gecmis} tekrarla={tekrarla} deneme />;
+      break;
     default:
       ekran = <Ana {...ortak} menuHata={menuHata} musteri={musteri} gecmis={gecmis} tekrarla={tekrarla} />;
   }
