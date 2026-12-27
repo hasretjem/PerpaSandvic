@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { ekmekEngelli, ekmekStok, kalanYazi, tukendiKalan } from '../mantik';
+import { ekmekEngelli, ekmekStok, tukendiKalan } from '../mantik';
+import EkmekNotu, { kalanDk } from './EkmekNotu';
 
 // Kendi Sandviçini Yap: ekmek kartları yerine dört doğrudan ekmek düğmesi; büyükler solda, küçükler sağda birlikte.
 // Ekmeğin görüntüsü zaten üstteki sandviçte. Tükenen ekmek seçilemez; kasada süre verildiyse "x dk sonra sıcak" uyarısı çıkar.
@@ -20,7 +21,6 @@ export default function EkmekDugmeleri({ kartlar, secili, sec, dolu }) {
   const sirali = (b) => kartlar.filter((k) => k.boy === b).sort((x, y) => (turOf(x) === 'beyaz' ? -1 : 1) - (turOf(y) === 'beyaz' ? -1 : 1));
   const gruplar = [sirali('buyuk'), sirali('normal')].filter((g) => g.length);
   const uyariKart = kartlar.find((k) => k.kod === uyari);
-  const secKalan = kart ? tukendiKalan(kart) : null;
 
   return (
     <div className="ekmek-secim2">
@@ -35,13 +35,13 @@ export default function EkmekDugmeleri({ kartlar, secili, sec, dolu }) {
               return (
                 <button
                   type="button" key={k.kod} role="radio" aria-checked={on} aria-disabled={engel}
-                  aria-label={`${k.ad}, ${ekmekGram(k)} gram${kalan != null ? `, ${kalanYazi(kalan)} dakika sonra fırından çıkıyor` : engel ? ', tükendi' : ''}`}
+                  aria-label={`${k.ad}, ${ekmekGram(k)} gram${kalan != null ? `, ${kalanDk(kalan)} dakika sonra fırından çıkıyor` : engel ? ', tükendi' : ''}`}
                   className={`${on ? 'on' : ''} ${engel ? 'tukendi' : ''}`}
                   onClick={() => (engel ? setUyari(k.kod) : on ? null : sec(k))}
                 >
                   <span className="ekmek-4-ad">{ust && <>{ust}<br /></>}{alt}</span>
                   <small>{ekmekGram(k)} gram</small>
-                  {kalan != null ? <b className="sure">{kalanYazi(kalan)} dk</b>
+                  {kalan != null ? <b className="sure">{kalanDk(kalan)} dk'ya sıcak</b>
                     : engel ? <b>Tükendi</b>
                       : ekmekStok(k) != null && <i className="son-adet">Son {ekmekStok(k)} adet</i>}
                 </button>
@@ -50,15 +50,7 @@ export default function EkmekDugmeleri({ kartlar, secili, sec, dolu }) {
           </div>
         ))}
       </div>
-      {secKalan != null ? (
-        <p className="ekmek-uyari" role="status">
-          {kart.kisa} <b>{kalanYazi(secKalan)}</b> dk sonra sıcak sıcak çıkıyor 🙂 Siparişin ekmek fırından çıkınca hazırlanıp gönderilir.
-        </p>
-      ) : dolu && kart ? (
-        <p className="ekmek-uyari tk" role="status">Kalan son {kart.kisa} ekmek zaten sepetinde 🙂 Bir tane daha için diğer ekmeklerden seçebilirsin.</p>
-      ) : uyariKart && (
-        <p className="ekmek-uyari tk" role="status">{uyariKart.kisa} şu an tükendi, diğer ekmeklerden seçebilirsin.</p>
-      )}
+      <EkmekNotu secili={kart} tukenen={uyariKart} dolu={dolu} />
     </div>
   );
 }

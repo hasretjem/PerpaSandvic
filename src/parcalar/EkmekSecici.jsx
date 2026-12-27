@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
-import { ekmekEngelli, ekmekStok, kalanYazi, tukendiKalan, tukendiMi } from '../mantik';
+import { ekmekEngelli, ekmekStok, tukendiKalan, tukendiMi } from '../mantik';
 import { Gorsel, Ikon } from './parcalar';
 import { ekmekGram, ikiSatir } from './EkmekDugmeleri';
+import EkmekNotu, { kalanDk } from './EkmekNotu';
 
 // Zemini silinmiş dik ekmekler (gölgesi fotoğrafın kendi gölgesi; dördü aynı ölçekte: küçükler büyüklerin 2/3'ü).
 // Hippos'ta 27 Aralık'ta yüklenen fotoğrafların (my5tk…) aynı ekmekleri. Hippos'tan yeni fotoğraf yüklenirse o görünür.
 const DIK = ['buyuk-beyaz', 'buyuk-kepek', 'normal-beyaz', 'normal-kepek'];
-const dikFoto = (k) => (DIK.includes(k.kod) && (!k.foto || /\/my5tk/.test(k.foto)) ? `/ekmek/${k.kod}.webp?v=1` : null);
+const dikFoto = (k) => (DIK.includes(k.kod) && (!k.foto || /\/my5tk/.test(k.foto)) ? `/ekmek/${k.kod}.webp?v=2` : null);
 
 // Ekmek kartları (sandviç sayfası + Kendi Sandviçini Yap). Tükenen ekmek seçilemez. Kasada süre verildiyse
-// "9:32 sonra sıcak 🙂" geri sayımı görünür; o ekmek seçilebilir, sipariş ekmek fırından çıkınca gönderilir.
+// "5 dk'ya sıcak" etiketi görünür; o ekmek seçilebilir, sipariş ekmek fırından çıkınca gönderilir.
 // Süreli tükendi varken sayfa saniyede bir yenilenir (geri sayım + süre dolunca ekmek seçilebilir olur)
 export function useEkmekSayaci(kartlar) {
   const sayac = kartlar.some((k) => tukendiKalan(k) != null);
@@ -51,14 +52,14 @@ export default function EkmekSecici({ kartlar, secili, sec, fiyat, dolu }) {
               type="button" key={k.kod} role="radio" aria-checked={on} aria-disabled={engel}
               className={`ekmek-kart ${on ? 'on' : ''} ${engel ? 'tukendi' : ''} ${kalan != null ? 'firinda' : ''}`}
               onClick={() => (engel ? setUyari(k.kod) : sec(k))}
-              aria-label={tk ? `${k.ad}, ${kalan != null ? `${kalanYazi(kalan)} dakika sonra fırından çıkıyor` : 'tükendi'}` : `${k.ad}${son != null ? `, son ${son} adet` : ''}${fiyat ? `, ${fiyat(k)}` : ''}, ${ekmekGram(k)} gram`}
+              aria-label={tk ? `${k.ad}, ${kalan != null ? `${kalanDk(kalan)} dakika sonra fırından çıkıyor` : 'tükendi'}` : `${k.ad}${son != null ? `, son ${son} adet` : ''}${fiyat ? `, ${fiyat(k)}` : ''}, ${ekmekGram(k)} gram`}
             >
               <i className="ekmek-zemin" />
               <span className={`ekmek-kart-foto ${dik ? '' : 'duz'}`}>
                 {dik ? <img className="ekmek-dik" src={dik} alt="" draggable="false" />
                   : k.foto ? <Gorsel src={k.foto} ad={k.ad} className="dekupe" /> : <Ikon ad="sandvic" boyut={30} renk="#B4693A" kalinlik={1.6} />}
                 {tk && (kalan != null
-                  ? <span className="ekmek-tk sure"><small>Fırında 🙂</small><b>{kalanYazi(kalan)} dk</b></span>
+                  ? <span className="ekmek-tk sicak">{kalanDk(kalan)} dk'ya sıcak</span>
                   : <span className="ekmek-tk">Tükendi</span>)}
                 {son != null && <span className="ekmek-son"><i className="son-adet">Son {son} adet</i></span>}
               </span>
@@ -69,15 +70,7 @@ export default function EkmekSecici({ kartlar, secili, sec, fiyat, dolu }) {
           );
         })}
       </div>
-      {secKalan != null ? (
-        <p className="ekmek-uyari" role="status" ref={not}>
-          {secKart.kisa} <b>{kalanYazi(secKalan)}</b> dk sonra sıcak sıcak çıkıyor 🙂 Siparişin ekmek fırından çıkınca hazırlanıp gönderilir.
-        </p>
-      ) : dolu && secKart ? (
-        <p className="ekmek-uyari tk" role="status" ref={not}>Kalan son {secKart.kisa} ekmek zaten sepetinde 🙂 Bir tane daha için diğer ekmeklerden seçebilirsin.</p>
-      ) : uyariKart && (
-        <p className="ekmek-uyari tk" role="status" ref={not}>{uyariKart.kisa} şu an tükendi, diğer ekmeklerden seçebilirsin.</p>
-      )}
+      <EkmekNotu ref={not} secili={secKart} tukenen={uyariKart} dolu={dolu} />
     </>
   );
 }

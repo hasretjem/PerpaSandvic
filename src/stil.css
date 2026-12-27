@@ -1232,3 +1232,13 @@ button.yap-kart2:active { transform: scale(.985); }
 @media (max-width: 379px) { .yap-alt .ana-dugme { font-size: clamp(14px, 4.7vw, 18px); padding: 0 8px; } .yap-alt .ikinci-dugme { font-size: 15px; padding: 0 10px; } }
 .ekmek-sec .ekmek-uyari { scroll-margin-bottom: 104px; }
 .tasan .ekmek-tk.sure small { font-size: clamp(11px, 3cqw, 13px); white-space: nowrap; }
+/* Ekmek şeridi (fırında / tükendi) ve ekmeğin üstündeki etiketler */
+.kapali-serit.ekmek-notu { margin: 8px 0 0; font-size: 15.5px; font-weight: 700; scroll-margin-bottom: 104px; animation: zipla .25s ease; }
+.kapali-serit.ekmek-notu span { overflow: hidden; text-overflow: ellipsis; }
+.kapali-serit.ekmek-notu b { flex: none; font-size: 15px; }
+@media (min-width: 380px) { .kapali-serit.ekmek-notu:not(.uzun-ad) i { display: inline; } }
+.kapali-serit.ekmek-notu.uzun-ad i { display: none; }
+@media (max-width: 379px) { .kapali-serit.ekmek-notu { gap: 7px; padding-left: 10px; font-size: clamp(12.5px, 4vw, 15px); } .kapali-serit.ekmek-notu b { padding: 6px 9px; font-size: 13.5px; } .ekmek-notu i { display: none; } }
+.tasan .ekmek-tk { left: 50%; right: auto; bottom: 4px; transform: translateX(-50%); padding: 3px 10px; border-radius: 20px; background: #2B1D14; color: #fff; font-family: 'Kanit', var(--govde); font-style: italic; font-weight: 700; font-size: clamp(11.5px, 3.6cqw, 14px); line-height: 1.25; white-space: nowrap; }
+.tasan .ekmek-tk.sicak { padding: 3px clamp(6px, 2.3cqw, 11px); background: var(--hardal); color: #3A1D08; }
+.ekmek-4-grup button b.sure, .ekmek-4-grup button.on b.sure { padding: 1px 6px; border-radius: 20px; background: var(--hardal); color: #3A1D08; font-size: 10.5px; white-space: nowrap; }
