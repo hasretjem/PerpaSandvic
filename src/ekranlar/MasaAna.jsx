@@ -7,11 +7,12 @@ import { balikDurumu } from '../balik';
 import { Pencere, fotoYolu } from '../parcalar/parcalar';
 import { MasaBas, useDurum } from '../parcalar/Masa';
 import { KartVideo, VIDEO_VARSAYILAN } from '../parcalar/KartVideo';
+import { MasaBanner } from '../parcalar/MasaBanner';
 import { GrupTanitim } from '../parcalar/GrupTanitim';
 import { BalikGunu } from '../parcalar/BalikGunu';
 import { SiparisIcerik, oneCikanKey } from './Ana';
 
-// Bilgisayar ana sayfası: iki büyük kategori kartı, altında küçük kartlar, en altta kısa şeritler. Ekrana sığar, kaydırılmaz.
+// Bilgisayar ana sayfası: iki büyük kategori kartı, altında küçük kartlar, en altta kayan tek banner. Ekrana sığar, kaydırılmaz.
 const YAP = { sandvic: { tur: 'sandvic', yol: '/yap/buyuk' }, kahvalti: { tur: 'tabak', yol: '/tabak' }, salata: { tur: 'salata', yol: '/salata/kucuk' } };
 
 function KartGorsel({ kat, menu }) {
@@ -54,22 +55,21 @@ export default function MasaAna({ menu, menuHata, sepetAdet, sepetTutar, musteri
     );
   };
 
-  const balikSerit = balik && (
-    <button type="button" key="balik" className="ms ms-balik" onClick={() => setBalikAcik(true)}>
-      <span><b>{balik.baslik}</b><small>{balik.alt}</small></span>
-      <i>{balik.dugme || 'Bilgi al'}</i>
-    </button>
-  );
-  const grupSerit = SITE.bannerGrup !== false && (
-    <button type="button" key="grup" className="ms ms-grup" onClick={() => setGrupAcik(true)}>
-      <span><b>{SITE.grup?.baslik || 'Ofisçe mi yiyorsunuz?'}</b><small>{SITE.grup?.alt || 'Kim ne yiyecek seçin, herkesinkini ayrı koyalım.'}</small></span>
-      <i>Nasıl?</i>
-    </button>
-  );
+  // Altta tek banner, duyurular sırayla kayar. Balık Günü bir gün önce ve o gün başa geçer (telefondaki gibi).
+  const grupBanner = SITE.bannerGrup === false ? [] : [{ tip: 'grup', baslik: SITE.grup?.baslik || 'Ofisçe mi yiyorsunuz?', alt: SITE.grup?.alt || 'Kim ne yiyecek seçin, herkesinkini ayrı koyalım.', foto: SITE.grup?.foto, dugme: 'Nasıl?', ac: () => setGrupAcik(true) }];
+  const balikBanner = balik ? [{ tip: 'balik', baslik: balik.baslik, alt: balik.alt, foto: balik.foto, dugme: balik.dugme || 'Bilgi al', ac: () => setBalikAcik(true) }] : [];
+  const bannerlar = balik && balik.tur !== 'her' ? [...balikBanner, ...grupBanner] : [...grupBanner, ...balikBanner];
 
   return (
     <div className="masa masa-ana">
-      <MasaBas musteri={musteri} gecmis={gecmis} sepetAdet={sepetAdet} sepetTutar={sepetTutar} />
+      <MasaBas musteri={musteri} gecmis={gecmis} sepetAdet={sepetAdet} sepetTutar={sepetTutar}>
+        {menu && son && (
+          <div className="masa-son">
+            <button type="button" className="masa-son-ic" onClick={() => setAcikSiparis(son)}><b>Son siparişiniz</b><small>{son.ozet}</small></button>
+            <button type="button" className="masa-son-tekrar" onClick={() => tekrarla(son)}>Tekrarla</button>
+          </div>
+        )}
+      </MasaBas>
       <main className="masa-ana-ic">
         {!durum.acik && <p className="masa-duyuru uyarili">{durum.mesaj}</p>}
         {menuHata && !menu && <p className="masa-duyuru uyarili">Menü yüklenemedi. İnternet bağlantınızı kontrol edip sayfayı yenileyin.</p>}
@@ -80,19 +80,7 @@ export default function MasaAna({ menu, menuHata, sepetAdet, sepetTutar, musteri
         <nav className="mk-kucukler" aria-label="Diğer kategoriler">
           {menu ? kucukler.map((k) => kart(k, false)) : !menuHata && [0, 1, 2, 3].map((i) => <span key={i} className="mk iskelet" />)}
         </nav>
-        {menu && (
-          <div className="ms-satir">
-            {balik && balik.tur !== 'her' ? [balikSerit, grupSerit] : [grupSerit, balikSerit]}
-            {son && (
-              <div className="ms ms-son">
-                <button type="button" className="ms-son-ic" onClick={() => setAcikSiparis(son)}>
-                  <b>Son siparişiniz</b><small>{son.ozet}, {TL(son.toplam)}</small>
-                </button>
-                <button type="button" className="ms-tekrar" onClick={() => tekrarla(son)}>Tekrarla</button>
-              </div>
-            )}
-          </div>
-        )}
+        {menu && <MasaBanner bannerlar={bannerlar} dur={grupAcik || balikAcik || !!acikSiparis} />}
       </main>
 
       {balik && <BalikGunu acik={balikAcik} kapat={() => setBalikAcik(false)} d={balik} musteri={musteri} />}

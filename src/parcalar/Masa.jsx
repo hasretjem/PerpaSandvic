@@ -6,6 +6,13 @@ import { Gorsel, Ikon, Sayac } from './parcalar';
 
 // Bilgisayar görünümünün ortak parçaları: üst şerit, solda kategoriler, sağda hep açık sepet.
 
+// Seçim çerçevesi sadece klavyeyle (Tab) gezilirken görünsün; fareyle kullanırken kartların etrafında çıkmasın
+if (typeof document !== 'undefined') {
+  const kok = document.documentElement;
+  document.addEventListener('keydown', (e) => { if (e.key === 'Tab') kok.classList.add('klavye'); }, true);
+  document.addEventListener('pointerdown', () => kok.classList.remove('klavye'), true);
+}
+
 export function useDurum() {
   const [, setTik] = useState(0);
   useEffect(() => { const t = setInterval(() => setTik((x) => x + 1), 30000); return () => clearInterval(t); }, []);
@@ -17,7 +24,7 @@ function adresYazisi(m) {
   return m.blok && m.kat && m.daire ? `${m.blok} Blok · ${m.kat}. Kat · No ${m.daire}` : null;
 }
 
-export function MasaBas({ musteri, gecmis, sepetAdet, sepetTutar, sepetGoster = true }) {
+export function MasaBas({ musteri, gecmis, sepetAdet, sepetTutar, sepetGoster = true, children }) {
   const durum = useDurum();
   return (
     <header className="masa-bas">
@@ -29,6 +36,7 @@ export function MasaBas({ musteri, gecmis, sepetAdet, sepetTutar, sepetGoster = 
       <span className={`masa-durum ${durum.acik ? '' : 'kapali'}`}>{durum.acik ? 'Şu an açığız' : 'Şu an kapalıyız'}</span>
       <span className="masa-bosluk" />
       {gecmis.length > 0 && <button type="button" className="masa-bag" onClick={() => git('/gecmis')}>Siparişlerim</button>}
+      {children}
       {sepetGoster && (
         <button type="button" className="masa-sepet-ac" onClick={() => git('/sepet')}>
           <Ikon ad="sepet" renk="#fff" boyut={20} /> Sepetim{sepetAdet > 0 && <b key={sepetAdet}>{TL(sepetTutar)}</b>}
