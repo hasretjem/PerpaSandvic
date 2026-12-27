@@ -1186,3 +1186,34 @@ button.yap-kart2:active { transform: scale(.985); }
 .kk-serit .kg-foto { right: 14px; bottom: 5px; width: auto; height: 122%; }
 .sicak-yok-dugmeler { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 16px; }
 .sicak-yok-dugmeler button { min-height: 48px; padding: 0 18px; border-radius: 14px; background: var(--turuncu); color: #fff; font-family: var(--baslik); font-weight: 700; font-size: 17px; }
+
+/* ---------- Sandviç sayfası: taşan ekmekler (tasarım 8B, Hasret 27 Aralık) ----------
+   Dik ekmek kartın üstünden taşar, gölgesi zemine düşer. Kart genişliği --k; ekmek boyu ve yazılar ondan hesaplanır.
+   Zeminler arkada tek katta durur (z-index -1), yoksa yandaki kart ekmeğin gölgesini keser. */
+.sandvic-sayfa .urun-foto-alan { flex-basis: 26dvh; }
+@media (max-height: 700px) { .sandvic-sayfa .urun-foto-alan { flex-basis: 20dvh; } }
+.ekmek-sec { container-type: inline-size; }
+.ekmek-sec .ekmek-sec-baslik { display: flex; align-items: center; height: 30px; min-height: 0; font-family: 'Kanit', var(--baslik); font-style: italic; font-weight: 700; font-size: 22px; line-height: 1.1; letter-spacing: -.02em; }
+.ekmek-sec .ekmek-sec-baslik.secili { font-size: clamp(14px, 4.25cqw, 21px); white-space: nowrap; }
+.ekmek-kartlari.tasan { --ara: clamp(5px, 1.7cqw, 10px); --k: calc((100cqw - 3 * var(--ara)) / 4); --h: clamp(180px, 33.5dvh, calc(var(--k) * 3.13)); gap: var(--ara); position: relative; isolation: isolate; }
+.tasan .ekmek-kart, .tasan .ekmek-kart.on { position: relative; overflow: visible; gap: 0; border: 0; border-radius: clamp(18px, 4cqw, 24px); padding: 0 0 clamp(12px, 3cqw, 18px); background: none; color: #2A1712; }
+.tasan .ekmek-kart.on { color: #fff; }
+.ekmek-zemin { position: absolute; z-index: -1; inset: calc(var(--h) * .27) 0 0; border-radius: inherit; background: #E9DFD0; transition: background .18s; }
+.tasan .ekmek-kart.on .ekmek-zemin { background: #7F1D1D; }
+.tasan .ekmek-kart-foto { width: 100%; height: var(--h); aspect-ratio: auto; background: none; overflow: visible; border-radius: 0; }
+/* Görselde ekmeğin çevresinde gölge payı var: yükseklik 1.108 kat, taşan pay eksi boşlukla geri alınır */
+.ekmek-dik { height: calc(var(--h) * 1.108); width: auto; max-width: none; margin: calc(var(--h) * -.054) -200px; display: block; pointer-events: none; user-select: none; }
+.tasan .ekmek-kart-foto.duz { height: auto; aspect-ratio: 5 / 6; margin-top: calc(var(--h) - var(--k) * 1.2); overflow: hidden; }
+.tasan .ekmek-kart-foto.duz .gorsel { mix-blend-mode: multiply; }
+.tasan .ekmek-kart-ad { display: block; overflow: visible; min-height: 0; margin-top: clamp(8px, 2cqw, 12px); padding: 0; font-family: 'Kanit', var(--govde); font-style: italic; font-weight: 700; font-size: clamp(12px, calc(var(--k) * .164), 24px); line-height: 1.08; letter-spacing: -.02em; color: inherit; }
+.tasan .ekmek-kart > b { margin-top: clamp(7px, 1.8cqw, 11px); font-family: 'Kanit', var(--govde); font-style: italic; font-weight: 700; font-size: clamp(17px, calc(var(--k) * .215), 32px); line-height: 1; letter-spacing: -.02em; white-space: nowrap; }
+.ekmek-gram { margin-top: clamp(7px, 1.7cqw, 10px); padding: 2px clamp(9px, 2.2cqw, 13px); border-radius: 20px; background: rgba(42, 23, 18, .09); font-size: clamp(12.5px, 2.6cqw, 15px); font-weight: 600; line-height: 1.3; }
+.tasan .ekmek-kart.on .ekmek-gram { background: rgba(255, 255, 255, .18); }
+.tasan .ekmek-kart:focus-visible { outline-offset: 0; }
+.tasan .ekmek-kart.tukendi .ekmek-dik { filter: grayscale(1); opacity: .45; }
+.tasan .ekmek-kart.tukendi .ekmek-gram { opacity: .55; }
+.tasan .ekmek-tk { left: 4px; right: 4px; bottom: 10px; border-radius: 10px; box-shadow: var(--golge); }
+.tasan .ekmek-son { bottom: 0; }
+.ekmek-sec.titre .tasan .ekmek-kart { animation: none; }
+.ekmek-sec.titre .tasan .ekmek-zemin { animation: ekmek-vurgu 1.2s ease; }
+@keyframes ekmek-vurgu { 0%, 60% { background: #F1C9B4; } }

@@ -134,7 +134,7 @@ export default function UrunSandvic({ menu, urunKey, boyBaslangic, sepeteKoySand
         )}
 
         <div className={`ekmek-sec ${titre ? 'titre' : ''}`} key={titre}>
-          <span className="ekmek-sec-baslik">{ekmek ? ekmek.ad : 'Ekmeğinizi seçin'}</span>
+          <span className={`ekmek-sec-baslik ${ekmek ? 'secili' : ''}`}>{ekmek ? ekmek.ad : 'Ekmeğinizi seçin'}</span>
           <EkmekSecici kartlar={kartlar} secili={ekmek?.kod} sec={(k) => setEkmekKod(k.kod)} fiyat={(k) => TL(u.boylar[k.boy].fiyat)} dolu={dolu} />
         </div>
 

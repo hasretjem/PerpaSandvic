@@ -1,6 +1,14 @@
 import { useEffect, useState } from 'react';
 import { ekmekEngelli, ekmekStok, kalanYazi, tukendiKalan, tukendiMi } from '../mantik';
 import { Gorsel, Ikon } from './parcalar';
+import { ekmekGram } from './EkmekDugmeleri';
+
+// Zemini silinmiş dik ekmekler (gölgesi fotoğrafın kendi gölgesi; dördü aynı ölçekte: küçükler büyüklerin 2/3'ü).
+// Hippos'ta 27 Aralık'ta yüklenen fotoğrafların (my5tk…) aynı ekmekleri. Hippos'tan yeni fotoğraf yüklenirse o görünür.
+const DIK = ['buyuk-beyaz', 'buyuk-kepek', 'normal-beyaz', 'normal-kepek'];
+const dikFoto = (k) => (DIK.includes(k.kod) && (!k.foto || /\/my5tk/.test(k.foto)) ? `/ekmek/${k.kod}.webp?v=1` : null);
+// "Domatesli Fesleğenli" → iki satır: son kelime alta iner, dört kartta satırlar aynı hizada durur
+const ikiSatir = (ad) => { const p = String(ad || '').trim().split(/\s+/); const son = p.pop(); return [p.join(' '), son]; };
 
 // Ekmek kartları (sandviç sayfası + Kendi Sandviçini Yap). Tükenen ekmek seçilemez. Kasada süre verildiyse
 // "9:32 sonra sıcak 🙂" geri sayımı görünür; o ekmek seçilebilir, sipariş ekmek fırından çıkınca gönderilir.
@@ -15,7 +23,7 @@ export function useEkmekSayaci(kartlar) {
   }, [sayac]);
 }
 
-export default function EkmekSecici({ kartlar, secili, sec, fiyat, sik, dolu }) {
+export default function EkmekSecici({ kartlar, secili, sec, fiyat, dolu }) {
   const [uyari, setUyari] = useState(null);
   useEffect(() => {
     if (!uyari) return undefined;
@@ -27,30 +35,34 @@ export default function EkmekSecici({ kartlar, secili, sec, fiyat, sik, dolu }) 
   const secKalan = secKart ? tukendiKalan(secKart) : null;
   return (
     <>
-      <div className={`ekmek-kartlari ${sik ? 'sik' : ''}`} role="radiogroup" aria-label="Ekmek">
+      <div className={"ekmek-kartlari tasan"} role="radiogroup" aria-label="Ekmek">
         {kartlar.map((k) => {
           const kalan = tukendiKalan(k);
           const engel = ekmekEngelli(k);
           const tk = tukendiMi(k) || engel;
           const son = tk ? null : ekmekStok(k);
+          const dik = dikFoto(k);
+          const [ust, alt] = ikiSatir(k.kisa);
           const on = !engel && secili === k.kod;
           return (
             <button
               type="button" key={k.kod} role="radio" aria-checked={on} aria-disabled={engel}
               className={`ekmek-kart ${on ? 'on' : ''} ${engel ? 'tukendi' : ''} ${kalan != null ? 'firinda' : ''}`}
               onClick={() => (engel ? setUyari(k.kod) : sec(k))}
-              aria-label={tk ? `${k.ad}, ${kalan != null ? `${kalanYazi(kalan)} dakika sonra fırından çıkıyor` : 'tükendi'}` : `${k.ad}${son != null ? `, son ${son} adet` : ''}${fiyat ? `, ${fiyat(k)}` : ''}`}
+              aria-label={tk ? `${k.ad}, ${kalan != null ? `${kalanYazi(kalan)} dakika sonra fırından çıkıyor` : 'tükendi'}` : `${k.ad}${son != null ? `, son ${son} adet` : ''}${fiyat ? `, ${fiyat(k)}` : ''}, ${ekmekGram(k)} gram`}
             >
-              <span className="ekmek-kart-foto">
-                {k.foto ? <Gorsel src={k.foto} ad={k.ad} className="dekupe" /> : <Ikon ad="sandvic" boyut={sik ? 26 : 30} renk="#B4693A" kalinlik={1.6} />}
-                {on && <i className="ekmek-kart-tik"><Ikon ad="tik" boyut={sik ? 12 : 14} renk="#fff" kalinlik={3} /></i>}
+              <i className="ekmek-zemin" />
+              <span className={`ekmek-kart-foto ${dik ? '' : 'duz'}`}>
+                {dik ? <img className="ekmek-dik" src={dik} alt="" draggable="false" />
+                  : k.foto ? <Gorsel src={k.foto} ad={k.ad} className="dekupe" /> : <Ikon ad="sandvic" boyut={30} renk="#B4693A" kalinlik={1.6} />}
                 {tk && (kalan != null
                   ? <span className="ekmek-tk sure"><small>Taze çıkıyor 🙂</small><b>{kalanYazi(kalan)} dk</b></span>
                   : <span className="ekmek-tk">Tükendi</span>)}
                 {son != null && <span className="ekmek-son"><i className="son-adet">Son {son} adet</i></span>}
               </span>
-              <span className="ekmek-kart-ad">{k.kisa}</span>
+              <span className="ekmek-kart-ad">{ust && <>{ust}<br /></>}{alt}</span>
               {fiyat && <b>{fiyat(k)}</b>}
+              <small className="ekmek-gram">{ekmekGram(k)} g</small>
             </button>
           );
         })}

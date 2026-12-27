@@ -148,7 +148,13 @@
   .masa-s-urun .masa-orta, .masa-s-yap .masa-orta, .masa-s-tabak .masa-orta, .masa-s-salata .masa-orta { height: calc(100dvh - var(--mb) - 44px); min-height: 500px; width: 100%; max-width: 680px; justify-self: center; border-radius: 24px; overflow: hidden; background: var(--krem); box-shadow: 0 0 0 1px var(--cizgi), 0 10px 30px rgba(60, 30, 20, .08); }
   .masa-uc .urun-sayfa, .masa-uc .yap-sayfa { height: 100%; }
   .masa-uc .urun-foto .gorsel:not(.bos) { object-fit: contain; background: #fff; }
-  .masa-uc .sandvic-sayfa .urun-foto-alan { flex-basis: 34dvh; }
+  .masa-uc .sandvic-sayfa .urun-foto-alan { flex-basis: 19dvh; }
+  /* Bilgisayarda ad, fiyat ve gramaj kaydırmadan görünsün */
+  .masa-uc .ekmek-kartlari.tasan { --h: clamp(190px, 29dvh, calc(var(--k) * 3.13)); }
+  .masa-uc .tasan .ekmek-kart { padding-bottom: 12px; }
+  .masa-uc .tasan .ekmek-kart-ad { margin-top: 7px; font-size: 20px; }
+  .masa-uc .tasan .ekmek-kart > b { margin-top: 7px; font-size: 27px; }
+  .masa-uc .tasan .ekmek-gram { margin-top: 6px; font-size: 14px; }
   .masa-uc .masa-govde { padding-bottom: 22px; }
 
   /* ---- Sepet ---- */

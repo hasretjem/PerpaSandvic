@@ -5,7 +5,7 @@ import { ekmekEngelli, ekmekStok, kalanYazi, tukendiKalan } from '../mantik';
 // Ekmeğin görüntüsü zaten üstteki sandviçte. Tükenen ekmek seçilemez; kasada süre verildiyse "x dk sonra sıcak" uyarısı çıkar.
 const turOf = (k) => k.tur || (/kepek|tah[ıi]l|domates/i.test(`${k.kod} ${k.ad} ${k.kisa}`) ? 'kepek' : 'beyaz');
 // Gramajlar (Hasret, 21 Aralık): büyük beyaz 160 g, domatesli fesleğenli 130 g, küçükler 95 g
-const gram = (k) => (k.boy === 'buyuk' ? (turOf(k) === 'kepek' ? 130 : 160) : 95);
+export const ekmekGram = (k) => (k.boy === 'buyuk' ? (turOf(k) === 'kepek' ? 130 : 160) : 95);
 const tamAd = (k) => String(k.ad || k.kisa || '').replace(/\s*Ekme[ğg]i\s*$/i, '');
 
 export default function EkmekDugmeleri({ kartlar, secili, sec, dolu }) {
@@ -37,7 +37,7 @@ export default function EkmekDugmeleri({ kartlar, secili, sec, dolu }) {
                   onClick={() => (engel ? setUyari(k.kod) : on ? null : sec(k))}
                 >
                   <span className="ekmek-4-ad">{tamAd(k)}</span>
-                  <small>({gram(k)} g)</small>
+                  <small>({ekmekGram(k)} g)</small>
                   {kalan != null ? <b className="sure">{kalanYazi(kalan)} dk</b>
                     : engel ? <b>Tükendi</b>
                       : ekmekStok(k) != null && <i className="son-adet">Son {ekmekStok(k)} adet</i>}
