@@ -18,3 +18,12 @@ assert.equal(eksik.buyukler.length, 2);
 assert.equal(kartDizilimi([...K, { key: 'tatli' }], 'sicak', true).kucukler.length, 5);
 assert.deepEqual(ad(kartDizilimi([], 'sicak', true)), [[], []]);
 console.log('bilgisayar kart dizilimi testleri geçti ✓');
+
+// Hafta sonu sıcak yemek yok: cumartesi ve pazar "Hafta içi her gün" yazar, hafta içi yazmaz
+{
+  const { sicakYokGunu } = await import('../src/mantik.js');
+  const g = (t) => sicakYokGunu({ mutfakTarihi: null }, new Date(`${t}T12:00:00+03:00`));
+  const beklenen = { '2026-12-25': false, '2026-12-26': true, '2026-12-27': true, '2026-12-28': false };
+  for (const [t, v] of Object.entries(beklenen)) if (g(t) !== v) throw new Error(`hafta sonu sıcak yemek: ${t}`);
+  console.log('hafta sonu sıcak yemek testleri geçti ✓');
+}

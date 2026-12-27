@@ -26,6 +26,8 @@
   .masa-ana-ic { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px; padding: clamp(12px, 2dvh, 20px) var(--yan) clamp(14px, 2.4dvh, 24px); }
   .masa-duyuru { flex: none; margin: 0; padding: 10px 18px; border-radius: 14px; background: #FFF4DC; font-weight: 600; font-size: 17px; }
   .masa-duyuru.uyarili { background: #FDECEC; color: #8F1B14; }
+  .masa .kapali-serit { min-height: 48px; margin: 0; padding: 6px 8px 6px 18px; border-radius: 16px; font-size: 18px; }
+  .masa .kapali-serit b { font-size: 17px; padding: 7px 16px; }
   .mk-buyukler, .mk-kucukler { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 14px; min-height: 0; }
   .mk-buyukler { flex: 1.45 1 0; }
   .mk-kucukler { flex: 1.05 1 0; }
@@ -71,6 +73,7 @@
   .msb-yazi b { font-family: var(--baslik); font-weight: 800; font-size: clamp(26px, min(2.9vw, 4.7dvh), 46px); line-height: 1.05; letter-spacing: -.025em; }
   .msb-yazi small { margin-top: clamp(2px, .7dvh, 7px); font-size: clamp(16px, 2.1dvh, 20px); line-height: 1.25; font-weight: 500; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .msb-yazi i { margin-top: clamp(7px, 1.5dvh, 15px); display: inline-flex; align-items: center; min-height: clamp(38px, 5.1dvh, 48px); padding: 0 24px; border-radius: 24px; background: #fff; color: #7F1D1D; font-style: normal; font-weight: 700; font-size: 17px; }
+  @media (max-height: 700px) { .msb { min-height: 116px; } .msb-yazi b { font-size: 25px; } .msb-yazi small { margin-top: 1px; } .msb-yazi i { margin-top: 6px; min-height: 36px; font-size: 16px; } }
   .msb-kart:hover i { background: #FBEFEF; }
   .msb-cubuklar { position: absolute; left: 38%; bottom: clamp(4px, 1.4dvh, 14px); display: flex; }
   .msb-cubuklar button { height: 44px; padding: 0 4px; display: flex; align-items: center; }

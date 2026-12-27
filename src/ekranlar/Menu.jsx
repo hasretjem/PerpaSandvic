@@ -131,7 +131,7 @@ export default function Menu({ menu, katKey, sepet, ekle, azalt, sepetAdet, sepe
         {sicakBekliyor && sicakYokGunu(menu) && (
           <div className="sicak-bekliyor">
             <span className="sicak-bekliyor-ikon" aria-hidden="true">🍲</span>
-            <h2>Cumartesi sıcak yemek çıkmıyor</h2>
+            <h2>Hafta sonu sıcak yemek çıkmıyor</h2>
             <p>Pazartesi bekleriz. Bugün bunlar var:</p>
             <div className="sicak-yok-dugmeler">
               {['sandvic', 'kahvalti', 'salata'].map((k) => menu.kategoriler.find((x) => x.key === k)).filter(Boolean).map((k) => (

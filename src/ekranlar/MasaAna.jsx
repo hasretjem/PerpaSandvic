@@ -8,6 +8,7 @@ import { Pencere, fotoYolu } from '../parcalar/parcalar';
 import { MasaBas, useDurum } from '../parcalar/Masa';
 import { KartVideo, VIDEO_VARSAYILAN } from '../parcalar/KartVideo';
 import { MasaBanner } from '../parcalar/MasaBanner';
+import { KapaliSerit } from '../parcalar/KapaliSerit';
 import { GrupTanitim } from '../parcalar/GrupTanitim';
 import { BalikGunu } from '../parcalar/BalikGunu';
 import { SiparisIcerik, oneCikanKey } from './Ana';
@@ -71,7 +72,7 @@ export default function MasaAna({ menu, menuHata, sepetAdet, sepetTutar, musteri
         )}
       </MasaBas>
       <main className="masa-ana-ic">
-        {!durum.acik && <p className="masa-duyuru uyarili">{durum.mesaj}</p>}
+        <KapaliSerit durum={durum} />
         {menuHata && !menu && <p className="masa-duyuru uyarili">Menü yüklenemedi. İnternet bağlantınızı kontrol edip sayfayı yenileyin.</p>}
         {SITE.bannerMetin && menu && <p className="masa-duyuru">{SITE.bannerMetin}</p>}
         <nav className="mk-buyukler" aria-label="Öne çıkan kategoriler">
