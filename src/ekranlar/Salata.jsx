@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { TL, musaitMi, eklenebilir, porsiyonYok, stokKullanimi, tukendiMi } from '../mantik';
 import { katSirasi, salataFiyat, salataKalemi, salataTabani, sosListe, ucretliListe, ucretsizListe } from '../salata';
+import { KAYAN_CSS } from '../kayan';
 import { git, geri } from '../yonlendirme';
 import { Gorsel, Ikon, NotPenceresi } from '../parcalar/parcalar';
 
@@ -19,12 +20,17 @@ export default function Salata({ menu, sepet, boyBaslangic, sepeteKoyKalem, sepe
   const kaydirRef = useRef(null);
   const govdeRef = useRef(null);
   // Aşağı kaydırdıkça kase küçülmeden dönerek yukarı çıkar ve yarısı görünür kalır (--p: 0 → 1)
-  const kaydir = (e) => {
-    const g = govdeRef.current;
-    const kase = g?.querySelector('.salata-kase');
-    if (!g || !kase) return;
-    const p = Math.max(0, Math.min(1, e.currentTarget.scrollTop / (kase.offsetHeight / 2 + 8)));
-    g.style.setProperty('--p', p.toFixed(3));
+  // Dönüş stil.css'te kaydırmaya bağlı animasyon; bu kod yalnız onu desteklemeyen eski tarayıcıda çalışır
+  const kare = useRef(0);
+  const kaydir = KAYAN_CSS ? undefined : (e) => {
+    const el = e.currentTarget;
+    if (kare.current) return;
+    kare.current = requestAnimationFrame(() => {
+      kare.current = 0;
+      const g = govdeRef.current;
+      const kase = g?.querySelector('.salata-kase');
+      if (kase) g.style.setProperty('--p', Math.max(0, Math.min(1, el.scrollTop / (kase.offsetHeight / 2 + 8))).toFixed(4));
+    });
   };
 
   const us = useMemo(() => ucretsizListe(menu), [menu]);

@@ -6,6 +6,7 @@ import { git, geri } from '../yonlendirme';
 import { Ikon, NotPenceresi } from '../parcalar/parcalar';
 import MalzemeKart from '../parcalar/MalzemeKart';
 import SandvicYigin from '../parcalar/SandvicYigin';
+import { KAYAN_CSS } from '../kayan';
 import { ekmekKati, malzemeGorseli } from '../sandvic';
 
 // Kendi sandviçini yap: Kahvaltı ve Sandviç'te aynı ekran. Üstte seçilen ekmekle yandan kesit sandviç:
@@ -20,10 +21,19 @@ export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepet, sepetAdet
   const [eklendi, setEklendi] = useState(false);
   const [kapali, setKapali] = useState(false);
   const sayfaRef = useRef(null);
-  // Malzeme listesi kaydırıldıkça 0 → 1: sandviç alanı üstten kısalır
-  const kaydir = (e) => {
-    const p = Math.max(0, Math.min(1, e.currentTarget.scrollTop / 90));
-    sayfaRef.current?.style.setProperty('--p', p.toFixed(3));
+  // Ekmeklerin küçülmesi stil.css'te kaydırmaya bağlı animasyon: telefon kendisi yürütür, bu kod çalışmaz.
+  // Desteklemeyen eski tarayıcıda --p (0 → 1) buradan verilir; orada da yalnız transform değişir, sayfa yeniden dizilmez.
+  const kare = useRef(0);
+  const kaydir = KAYAN_CSS ? undefined : (e) => {
+    const el = e.currentTarget;
+    if (kare.current) return;
+    kare.current = requestAnimationFrame(() => {
+      kare.current = 0;
+      const s = sayfaRef.current;
+      if (!s) return;
+      const boy = (parseFloat(s.style.getPropertyValue('--gizle')) || 0) + (s.querySelector('.ekmek-4-alt')?.offsetTop || 0);
+      s.style.setProperty('--p', Math.max(0, Math.min(1, el.scrollTop / Math.max(60, boy))).toFixed(4));
+    });
   };
 
   // Sandviç sayfasındaki ekmek kartlarının aynısı (boy + ekmek tek seçimde), tek satırda
@@ -92,19 +102,22 @@ export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepet, sepetAdet
     <div className="yap-sayfa" ref={sayfaRef}>
       <UstSatir sepetAdet={sepetAdet} />
 
-      <SandvicYigin ekmek={ekmek} secim={yiginSecim} kapali={kapali} />
+      <div className="yap-kayan" onScroll={kaydir}>
+        <div className="yap-ust">
+          <SandvicYigin ekmek={ekmek} secim={yiginSecim} kapali={kapali} />
+          <div className="yap-secim yarimli">
+            <EkmekDugmeleri kartlar={kartlar} secili={kart?.kod} sec={(k) => setEkmekKod(k.kod)} dolu={dolu && !eklendi} />
+          </div>
+        </div>
 
-      <div className="yap-secim">
-        <EkmekDugmeleri kartlar={kartlar} secili={kart?.kod} sec={(k) => setEkmekKod(k.kod)} dolu={dolu && !eklendi} />
-      </div>
+        {/* Seçilenler artık sandviçte görünüyor; ekran okuyucu için yazılı özet */}
+        <div className="gizli-yazi" aria-live="polite">
+          {kart?.ad}{secilenler.length ? `: ${secilenler.map(([key, a]) => `${malzemeler.find((x) => x.key === key)?.ad || ''}${a > 1 ? ` ×${a}` : ''}`).join(', ')}` : ''}
+        </div>
 
-      {/* Seçilenler artık sandviçte görünüyor; ekran okuyucu için yazılı özet */}
-      <div className="gizli-yazi" aria-live="polite">
-        {kart?.ad}{secilenler.length ? `: ${secilenler.map(([key, a]) => `${malzemeler.find((x) => x.key === key)?.ad || ''}${a > 1 ? ` ×${a}` : ''}`).join(', ')}` : ''}
-      </div>
-
-      <div className="malzeme-izgara" onScroll={kaydir}>
-        {malzemeler.map((m, i) => <MalzemeKart key={m.key} m={m} sira={i} adet={secim[m.key] || 0} fiyat={m.fiyat[boy]} degis={degistir} />)}
+        <div className="malzeme-izgara">
+          {malzemeler.map((m, i) => <MalzemeKart key={m.key} m={m} sira={i} adet={secim[m.key] || 0} fiyat={m.fiyat[boy]} degis={degistir} />)}
+        </div>
       </div>
 
       <footer className="yap-alt">

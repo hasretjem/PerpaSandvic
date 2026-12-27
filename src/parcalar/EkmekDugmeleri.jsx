@@ -39,11 +39,15 @@ export default function EkmekDugmeleri({ kartlar, secili, sec, dolu }) {
                   className={`${on ? 'on' : ''} ${engel ? 'tukendi' : ''}`}
                   onClick={() => (engel ? setUyari(k.kod) : on ? null : sec(k))}
                 >
+                  <i className="ekmek-4-zemin z1" /><i className="ekmek-4-zemin z2" /><i className="ekmek-4-zemin z3" />
+                  <span className="ekmek-yarim" aria-hidden="true"><img src={`/ekmek/${k.kod}.webp?v=2`} alt="" draggable="false" /></span>
+                  <span className="ekmek-4-alt">
                   <span className="ekmek-4-ad">{ust && <>{ust}<br /></>}{alt}</span>
                   <small>{ekmekGram(k)} gram</small>
                   {kalan != null ? <b className="sure">{kalanDk(kalan)} dk'ya sıcak</b>
                     : engel ? <b>Tükendi</b>
                       : ekmekStok(k) != null && <i className="son-adet">Son {ekmekStok(k)} adet</i>}
+                  </span>
                 </button>
               );
             })}

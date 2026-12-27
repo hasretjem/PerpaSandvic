@@ -40,7 +40,7 @@ export function Gorsel({ src: ham, ad, yuvarlak, dekupe, zemin, className = '', 
   const ton = TONLAR[[...(ad || 'x')].reduce((t, c) => t + c.charCodeAt(0), 0) % TONLAR.length];
   if (src && !hata) {
     const st = zemin ? { background: zemin, ...style } : style;
-    return <img className={`gorsel ${yuvarlak ? 'yuvarlak' : ''} ${dekupe || zemin ? 'dekupe' : ''} ${className}`} src={src} alt={ad || ''} loading="lazy" onError={() => setHata(true)} style={st} />;
+    return <img className={`gorsel ${yuvarlak ? 'yuvarlak' : ''} ${dekupe || zemin ? 'dekupe' : ''} ${className}`} src={src} alt={ad || ''} loading="lazy" decoding="async" onError={() => setHata(true)} style={st} />;
   }
   return (
     <div className={`gorsel bos ${yuvarlak ? 'yuvarlak' : ''} ${className}`} style={{ background: ton, ...style }} role="img" aria-label={ad || ''}>

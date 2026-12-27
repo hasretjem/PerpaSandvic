@@ -40,6 +40,9 @@ export default function SandvicYigin({ ekmek, secim, kapali }) {
   const ustBos = kutu.h - 10 - dizim.yukseklik * olcek;
   const gizle = olcek ? Math.max(0, Math.min(kutu.h - 70, ustBos - 6)) : 0;
 
+  // Sayfa da bilsin: liste, üst alan kısaldıkça aynı miktarda boşluk bırakır
+  useLayoutEffect(() => { kutuRef.current?.closest('.yap-sayfa')?.style.setProperty('--gizle', `${Math.round(gizle)}px`); }, [gizle]);
+
   useEffect(() => {
     const c = cizerYap(tuvalRef.current);
     cizerRef.current = c;
