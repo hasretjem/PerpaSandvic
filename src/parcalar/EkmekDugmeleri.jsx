@@ -6,7 +6,8 @@ import { ekmekEngelli, ekmekStok, kalanYazi, tukendiKalan } from '../mantik';
 const turOf = (k) => k.tur || (/kepek|tah[ıi]l|domates/i.test(`${k.kod} ${k.ad} ${k.kisa}`) ? 'kepek' : 'beyaz');
 // Gramajlar (Hasret, 21 Aralık): büyük beyaz 160 g, domatesli fesleğenli 130 g, küçükler 95 g
 export const ekmekGram = (k) => (k.boy === 'buyuk' ? (turOf(k) === 'kepek' ? 130 : 160) : 95);
-const tamAd = (k) => String(k.ad || k.kisa || '').replace(/\s*Ekme[ğg]i\s*$/i, '');
+// "Domatesli Fesleğenli" → iki satır: son kelime alta iner, dört kartta satırlar aynı hizada durur
+export const ikiSatir = (ad) => { const p = String(ad || '').trim().split(/\s+/); const son = p.pop(); return [p.join(' '), son]; };
 
 export default function EkmekDugmeleri({ kartlar, secili, sec, dolu }) {
   const [uyari, setUyari] = useState(null);
@@ -30,14 +31,16 @@ export default function EkmekDugmeleri({ kartlar, secili, sec, dolu }) {
               const engel = ekmekEngelli(k);
               const on = !engel && secili === k.kod;
               const kalan = tukendiKalan(k);
+              const [ust, alt] = ikiSatir(k.kisa || k.ad);
               return (
                 <button
                   type="button" key={k.kod} role="radio" aria-checked={on} aria-disabled={engel}
+                  aria-label={`${k.ad}, ${ekmekGram(k)} gram${kalan != null ? `, ${kalanYazi(kalan)} dakika sonra fırından çıkıyor` : engel ? ', tükendi' : ''}`}
                   className={`${on ? 'on' : ''} ${engel ? 'tukendi' : ''}`}
                   onClick={() => (engel ? setUyari(k.kod) : on ? null : sec(k))}
                 >
-                  <span className="ekmek-4-ad">{tamAd(k)}</span>
-                  <small>({ekmekGram(k)} g)</small>
+                  <span className="ekmek-4-ad">{ust && <>{ust}<br /></>}{alt}</span>
+                  <small>{ekmekGram(k)} gram</small>
                   {kalan != null ? <b className="sure">{kalanYazi(kalan)} dk</b>
                     : engel ? <b>Tükendi</b>
                       : ekmekStok(k) != null && <i className="son-adet">Son {ekmekStok(k)} adet</i>}

@@ -1,14 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ekmekEngelli, ekmekStok, kalanYazi, tukendiKalan, tukendiMi } from '../mantik';
 import { Gorsel, Ikon } from './parcalar';
-import { ekmekGram } from './EkmekDugmeleri';
+import { ekmekGram, ikiSatir } from './EkmekDugmeleri';
 
 // Zemini silinmiş dik ekmekler (gölgesi fotoğrafın kendi gölgesi; dördü aynı ölçekte: küçükler büyüklerin 2/3'ü).
 // Hippos'ta 27 Aralık'ta yüklenen fotoğrafların (my5tk…) aynı ekmekleri. Hippos'tan yeni fotoğraf yüklenirse o görünür.
 const DIK = ['buyuk-beyaz', 'buyuk-kepek', 'normal-beyaz', 'normal-kepek'];
 const dikFoto = (k) => (DIK.includes(k.kod) && (!k.foto || /\/my5tk/.test(k.foto)) ? `/ekmek/${k.kod}.webp?v=1` : null);
-// "Domatesli Fesleğenli" → iki satır: son kelime alta iner, dört kartta satırlar aynı hizada durur
-const ikiSatir = (ad) => { const p = String(ad || '').trim().split(/\s+/); const son = p.pop(); return [p.join(' '), son]; };
 
 // Ekmek kartları (sandviç sayfası + Kendi Sandviçini Yap). Tükenen ekmek seçilemez. Kasada süre verildiyse
 // "9:32 sonra sıcak 🙂" geri sayımı görünür; o ekmek seçilebilir, sipariş ekmek fırından çıkınca gönderilir.
@@ -33,6 +31,10 @@ export default function EkmekSecici({ kartlar, secili, sec, fiyat, dolu }) {
   const uyariKart = kartlar.find((k) => k.kod === uyari && ekmekEngelli(k));
   const secKart = kartlar.find((k) => k.kod === secili);
   const secKalan = secKart ? tukendiKalan(secKart) : null;
+  // Açıklama kartların altında çıkar: alttaki sepet çubuğunun arkasında kalmasın diye sayfa kendiliğinden ona kayar
+  const not = useRef(null);
+  const notVar = secKalan != null ? `f${secili}` : uyariKart ? `u${uyari}` : dolu ? `d${secili}` : '';
+  useEffect(() => { if (notVar) not.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, [notVar]);
   return (
     <>
       <div className={"ekmek-kartlari tasan"} role="radiogroup" aria-label="Ekmek">
@@ -56,25 +58,25 @@ export default function EkmekSecici({ kartlar, secili, sec, fiyat, dolu }) {
                 {dik ? <img className="ekmek-dik" src={dik} alt="" draggable="false" />
                   : k.foto ? <Gorsel src={k.foto} ad={k.ad} className="dekupe" /> : <Ikon ad="sandvic" boyut={30} renk="#B4693A" kalinlik={1.6} />}
                 {tk && (kalan != null
-                  ? <span className="ekmek-tk sure"><small>Taze çıkıyor 🙂</small><b>{kalanYazi(kalan)} dk</b></span>
+                  ? <span className="ekmek-tk sure"><small>Fırında 🙂</small><b>{kalanYazi(kalan)} dk</b></span>
                   : <span className="ekmek-tk">Tükendi</span>)}
                 {son != null && <span className="ekmek-son"><i className="son-adet">Son {son} adet</i></span>}
               </span>
               <span className="ekmek-kart-ad">{ust && <>{ust}<br /></>}{alt}</span>
               {fiyat && <b>{fiyat(k)}</b>}
-              <small className="ekmek-gram">{ekmekGram(k)} g</small>
+              <small className="ekmek-gram">{ekmekGram(k)} gram</small>
             </button>
           );
         })}
       </div>
       {secKalan != null ? (
-        <p className="ekmek-uyari" role="status">
+        <p className="ekmek-uyari" role="status" ref={not}>
           {secKart.kisa} <b>{kalanYazi(secKalan)}</b> dk sonra sıcak sıcak çıkıyor 🙂 Siparişin ekmek fırından çıkınca hazırlanıp gönderilir.
         </p>
       ) : dolu && secKart ? (
-        <p className="ekmek-uyari tk" role="status">Kalan son {secKart.kisa} ekmek zaten sepetinde 🙂 Bir tane daha için diğer ekmeklerden seçebilirsin.</p>
+        <p className="ekmek-uyari tk" role="status" ref={not}>Kalan son {secKart.kisa} ekmek zaten sepetinde 🙂 Bir tane daha için diğer ekmeklerden seçebilirsin.</p>
       ) : uyariKart && (
-        <p className="ekmek-uyari tk" role="status">{uyariKart.kisa} şu an tükendi, diğer ekmeklerden seçebilirsin.</p>
+        <p className="ekmek-uyari tk" role="status" ref={not}>{uyariKart.kisa} şu an tükendi, diğer ekmeklerden seçebilirsin.</p>
       )}
     </>
   );
