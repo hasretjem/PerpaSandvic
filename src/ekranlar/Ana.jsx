@@ -39,8 +39,33 @@ export default function Ana({ menu, menuHata, sepetAdet, sepetTutar, musteri, ge
     if (!menuVar) return undefined;
     const kok = document.documentElement;
     window.scrollTo(0, 0);
-    kok.classList.add('ana-kilit');
-    return () => kok.classList.remove('ana-kilit');
+    // Yükseklik CSS'te 100svh: adres çubuğu AÇIKKEN görünen alan. (100dvh, çubuk açıkken de kapalı sanılıp uzun kalabiliyor;
+    // son siparişler ekranın altında kalmıştı.) Yine de görünen alan daha küçükse ölçülen değer kullanılır.
+    // Yan tutulan / çok kısa ekranda sığmaz: kilit açılır, sayfa kayar.
+    const gv = window.visualViewport;
+    const olc = () => {
+      if (/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || '')) return; // klavye açık
+      const gorunen = Math.floor(Math.min(window.innerHeight, gv ? gv.height * gv.scale : Infinity));
+      const kisa = gorunen < 480;
+      kok.classList.toggle('ana-kisa', kisa);
+      kok.classList.toggle('ana-kilit', !kisa);
+      kok.style.removeProperty('--ekran');
+      const ana = document.querySelector('.ana');
+      if (!kisa && ana && ana.offsetHeight > gorunen + 1) kok.style.setProperty('--ekran', `${gorunen}px`);
+    };
+    olc();
+    const sayac = [150, 600, 1500].map((ms) => setTimeout(olc, ms)); // adres çubuğu yerine oturunca bir daha
+    gv?.addEventListener('resize', olc);
+    window.addEventListener('resize', olc);
+    window.addEventListener('pageshow', olc);
+    return () => {
+      sayac.forEach(clearTimeout);
+      gv?.removeEventListener('resize', olc);
+      window.removeEventListener('resize', olc);
+      window.removeEventListener('pageshow', olc);
+      kok.classList.remove('ana-kilit', 'ana-kisa');
+      kok.style.removeProperty('--ekran');
+    };
   }, [menuVar]);
   const durum = siparisDurumu(SITE, ACILIS, KAPANIS);
   const acik = durum.acik;

@@ -609,6 +609,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .ana { height: 100dvh; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 0; padding: 0 0 calc(8px + env(safe-area-inset-bottom)); }
 html.yenileme-yok { overscroll-behavior-y: contain; }
 html.ana-kilit { overflow: hidden; overscroll-behavior: none; }
+html.ana-kilit #kok { min-height: var(--ekran, 100svh); }
+html.ana-kilit .ana { height: var(--ekran, 100svh); }
+html.ana-kisa .ana { height: 660px; }
 html.ana-kilit .pencere-icerik { overscroll-behavior: contain; }
 .ana-bas { flex: none; padding: calc(8px + env(safe-area-inset-top)) 10px 8px; gap: 0; }
 .adres-hap { min-height: 50px; padding: 5px 10px 5px 5px; box-shadow: none; }
@@ -1183,7 +1186,7 @@ button.yap-kart2:active { transform: scale(.985); }
 .kk-buyuk.kk-sicak .kk-yazi b { white-space: normal; max-width: 5.4em; }
 .kk-buyuk.yiginli .kk-yazi { max-width: 44%; }
 .kk-orta.yiginli .kk-yazi b { font-size: clamp(15px, 2.3dvh, 18px); white-space: nowrap; }
-.kk-serit .kg-foto { right: 14px; bottom: 5px; width: auto; height: 122%; }
+.kk-serit .kg-foto { right: 0; bottom: 0; width: auto; height: 130%; }
 .sicak-yok-dugmeler { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 16px; }
 .sicak-yok-dugmeler button { min-height: 48px; padding: 0 18px; border-radius: 14px; background: var(--turuncu); color: #fff; font-family: var(--baslik); font-weight: 700; font-size: 17px; }
 
