@@ -1296,3 +1296,14 @@ button.yap-kart2:active { transform: scale(.985); }
 }
 @keyframes salata-don { from { transform: translateY(0) rotate(0deg); } to { transform: translateY(-50%) rotate(150deg); } }
 @keyframes salata-ters { from { transform: rotate(0deg); } to { transform: rotate(-150deg); } }
+
+/* Yana kayma olmasın: ekmek fotoğrafının görünmez payı, uzun ad/not/link ve dar telefon sayfayı genişletmesin */
+.sandvic-sayfa .urun-bilgi, .urun-sayfa.secenekli .urun-bilgi { overflow: visible; overflow-x: clip; }
+.ss-ek-satir { grid-template-columns: minmax(0, 1fr) auto; }
+.malzeme-izgara { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.malzeme-izgara .malzeme { min-width: 0; overflow-wrap: anywhere; }
+.si-satir { grid-template-columns: auto minmax(0, 1fr) auto; }
+.si-isim, .sepet-satir-yazi, .urun-baslik h1, .urun-not { overflow-wrap: anywhere; min-width: 0; }
+.urun-alt-ust .son-adet { flex: none; white-space: nowrap; }
+@media (max-width: 400px) { .urun-alt-ust { gap: 6px; } .urun-alt-ust .ikinci-dugme { padding: 0 10px; font-size: 16px; } .urun-alt-ust .son-adet { margin-right: 0; padding: 3px 7px; } .urun-alt-ust .sayac.buyuk button { width: 46px; } }
+@media (max-width: 379px) { .odeme-izgara { gap: 8px; } .odeme { gap: 7px; padding: 8px 7px; font-size: 14.5px; } .odeme .odeme-logo { width: 34px; height: 34px; } }
