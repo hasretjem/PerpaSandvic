@@ -24,7 +24,7 @@ export const sepeteGit = () => (TABLET ? hipposaYolla('sepeteGit') : git('/sepet
 
 // Basılı tutma süresi kasadaki satış ekranıyla aynı: 1 sn
 const BASILI = 1000;
-function basiliTutmaKur(acikMi) {
+function basiliTutmaKur() {
   let z = null;
   let el = null;
   let bas = null;
@@ -32,8 +32,7 @@ function basiliTutmaKur(acikMi) {
   const birak = () => { clearTimeout(z); z = null; el?.classList.remove('tk-basili'); el = null; };
   const bas_ = (e) => {
     birak();
-    hipposaYolla('dokundu');
-    if (!acikMi() || e.button) return;
+    if (e.button) return;
     const h = e.target.closest?.('[data-tk]');
     if (!h || e.target.closest('.sayac, .malzeme-eksi')) return;
     el = h;
@@ -58,7 +57,6 @@ function basiliTutmaKur(acikMi) {
 
 export function useTablet({ sepet, setSepet, setMenu, govde, adetDegis }) {
   const [ek, setEk] = useState({ adet: 0, tutar: 0 }); // Hippos'un kendi listesinden eklenenler: sepet sayısına katılır
-  const tezgahtar = useRef(false);
   const son = useRef({});
   son.current = { setSepet, setMenu, adetDegis };
   const hazir = useRef(false);
@@ -75,16 +73,13 @@ export function useTablet({ sepet, setSepet, setMenu, govde, adetDegis }) {
       } else if (d.t === 'baslat') {
         hazir.current = true;
         son.current.setSepet(Array.isArray(d.sepet) ? d.sepet : []);
-      } else if (d.t === 'kip') {
-        tezgahtar.current = !!d.tezgahtar;
-        document.documentElement.classList.toggle('tablet-tezgahtar', !!d.tezgahtar);
       } else if (d.t === 'ek') setEk({ adet: d.adet || 0, tutar: d.tutar || 0 });
       else if (d.t === 'adet') son.current.adetDegis(d.uid, d.fark);
       else if (d.t === 'temizle') son.current.setSepet([]);
       else if (d.t === 'git') git(d.yol, { degistir: true });
     };
     window.addEventListener('message', f);
-    const kaldir = basiliTutmaKur(() => tezgahtar.current);
+    const kaldir = basiliTutmaKur();
     hipposaYolla('hazir');
     return () => { window.removeEventListener('message', f); kaldir(); };
   }, []);
@@ -101,11 +96,4 @@ export function hipposSirala(liste, menu, idOf) {
   if (!s) return liste;
   const r = (m) => s[idOf(m)] ?? 1e6;
   return [...liste].sort((a, b) => r(a) - r(b));
-}
-
-// Logo yerine duran ad: tezgahtar basılı tutunca Hippos şifre ekranını açar
-export function adBasili() {
-  let z = null;
-  const birak = () => clearTimeout(z);
-  return { onPointerDown: () => { birak(); z = setTimeout(() => hipposaYolla('sifre'), 700); }, onPointerUp: birak, onPointerLeave: birak, onPointerCancel: birak };
 }

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ACILIS, ISLETME, KAPANIS, SITE } from '../ayarlar';
 import { TL, siparisDurumu, sicakHazirMi, sicakYokGunu } from '../mantik';
 import { git } from '../yonlendirme';
-import { TABLET, adBasili, sepeteGit } from '../tablet';
+import { TABLET, sepeteGit } from '../tablet';
 import { Ikon, Pencere, fotoYolu } from '../parcalar/parcalar';
 import { GrupTanitim } from '../parcalar/GrupTanitim';
 import { KapaliSerit } from '../parcalar/KapaliSerit';
@@ -152,7 +152,7 @@ export default function Ana({ menu, menuHata, sepetAdet, sepetTutar, musteri, ge
     <div className="ana">
       {TABLET ? (
         <header className="ana-bas tablet-bas">
-          <b {...adBasili()}>{ISLETME}</b>
+          <b>{ISLETME}</b>
           {sepetAdet > 0 && (
             <button type="button" className="ust-git" onClick={sepeteGit} aria-label={`Sepete git, ${sepetAdet} ürün, ${TL(sepetTutar)}`}>
               <span className="ust-git-ikon"><Ikon ad="sepet" renk="#2B1D14" boyut={26} /><span className="rozet" key={sepetAdet}>{sepetAdet}</span></span>
