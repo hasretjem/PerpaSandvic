@@ -29,3 +29,8 @@
 .tablet .yemek-satiri:not(.yemek-tasan):not(.yemek-kart):has(.gorsel.bos) { grid-template-columns: 1fr; padding: 12px 14px; }
 .tablet .yemek-satiri:not(.yemek-tasan):not(.yemek-kart):has(.gorsel.bos) .yemek-foto { display: none; }
 .tablet .yemek-liste:has(.gorsel.bos):not(:has(.yemek-tasan)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+/* Sıcak yemekler dışındaki bütün listeler üçlü */
+.tablet .urun-izgara { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.tablet .urun-izgara .kisa, .tablet .urun-izgara .yemek-kisa { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tablet .yemek-kart:has(.gorsel.bos) .yemek-foto { display: none; }

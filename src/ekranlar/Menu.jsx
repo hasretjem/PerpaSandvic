@@ -113,8 +113,8 @@ export default function Menu({ menu, katKey, sepet, ekle, azalt, sepetAdet, sepe
               <div className="urun-izgara">
                 {g.urunler.map((u) => <SandvicKarti key={u.key} u={u} sepet={sepet} menu={menu} genis={genis} />)}
               </div>
-            ) : g.urunler[0]?.tip === 'yemek' && kat?.key === 'salata' ? (
-              // Salatalar: sandviçteki gibi 2 sütun, büyük fotoğraf, altında küçük/büyük düğmeleri
+            ) : g.urunler[0]?.tip === 'yemek' && (kat?.key === 'salata' || (TABLET && kat?.key !== 'sicak')) ? (
+              // Salatalar: sandviçteki gibi 2 sütun, büyük fotoğraf, altında küçük/büyük düğmeleri (tablette sıcak yemek dışında hepsi böyle, 3 sütun)
               <div className="urun-izgara">
                 {g.urunler.map((u) => <YemekSatiri key={u.key} u={u} sepet={sepet} ekle={ekle} azalt={azalt} kart />)}
               </div>

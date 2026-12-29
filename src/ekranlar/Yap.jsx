@@ -3,7 +3,7 @@ import { TL, byoFiyat, byoKalemi, ekmekEklenebilir, ekmekKartlari, ekmekEngelli,
 import { useEkmekSayaci } from '../parcalar/EkmekSecici';
 import EkmekDugmeleri from '../parcalar/EkmekDugmeleri';
 import { git, geri } from '../yonlendirme';
-import { EKLE, EKLENDI, TABLET, hipposSirala, sepeteGit, eklenince } from '../tablet';
+import { EKLE, EKLENDI, TABLET, hipposKutulari, hipposSirala, sepeteGit, eklenince } from '../tablet';
 import { Ikon, NotPenceresi } from '../parcalar/parcalar';
 import MalzemeKart from '../parcalar/MalzemeKart';
 import SandvicYigin from '../parcalar/SandvicYigin';
@@ -50,6 +50,7 @@ export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepet, sepetAdet
   const boy = kart?.boy || boyBaslangic || 'buyuk';
   const seciliEkmek = kart?.ekmekKey || null;
   const malzemeler = useMemo(() => hipposSirala((byo?.malzemeler || []).filter((m) => m.fiyat?.[boy] != null), menu, (m) => m.id?.[boy]), [byo, boy, menu]);
+  const kutular = useMemo(() => hipposKutulari(malzemeler, menu, (m) => m.id?.[boy]), [malzemeler, boy, menu]);
   // Seçilmiş malzeme sonradan tükenirse seçimden çıkar
   const tukenenSecili = Object.keys(secim).filter((k) => tukendiMi(byo?.malzemeler?.find((m) => m.key === k)));
   useEffect(() => {
@@ -118,7 +119,7 @@ export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepet, sepetAdet
         </div>
 
         <div className="malzeme-izgara">
-          {malzemeler.map((m, i) => <MalzemeKart key={m.key} m={m} sira={i} tk={`${m.key}|${boy}`} adet={secim[m.key] || 0} fiyat={m.fiyat[boy]} degis={degistir} />)}
+          {malzemeler.map((m, i) => <MalzemeKart key={m.key} m={m} sira={i} kutu={kutular?.[i]} tk={`${m.key}|${boy}`} adet={secim[m.key] || 0} fiyat={m.fiyat[boy]} degis={degistir} />)}
         </div>
       </div>
 
