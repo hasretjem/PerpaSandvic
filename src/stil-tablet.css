@@ -16,3 +16,16 @@
 /* Tezgahtar: ürüne 1 sn basılı tutunca tükendi. Kapalı düğme de basmayı yutmasın ki tekrar açılabilsin */
 .tablet [data-tk] button:disabled { pointer-events: none; }
 .tablet .tk-basili { transform: scale(.94); opacity: .55; transition: transform 1s linear, opacity 1s linear; }
+
+/* Sepet yok: ürünün üstündeki sepet düğmeleri görünmez, altta tek çubuk siparişi bitirir */
+.tablet .ust-sepet, .tablet .yuzen-sepet { display: none; }
+.tablet-kisi { flex: none; max-width: 45%; min-height: 54px; padding: 0 22px; border-radius: 27px; background: #fff; color: var(--kahve); font-family: var(--baslik); font-weight: 800; font-size: 22px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tablet-cubuk { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; height: 84px; padding: 0 22px; display: flex; align-items: center; gap: 16px; background: var(--turuncu); color: #fff; text-align: left; font-family: var(--baslik); font-weight: 800; box-shadow: 0 -6px 18px rgba(43, 29, 20, .18); }
+.tablet-cubuk b { min-width: 48px; height: 48px; padding: 0 8px; border-radius: 15px; display: grid; place-items: center; background: #fff; color: var(--turuncu); font-size: 26px; }
+.tablet-cubuk span { flex: 1; font-size: 25px; }
+.tablet-cubuk strong { font-size: 31px; letter-spacing: -.02em; }
+.tablet-dolu .ana { padding-bottom: 88px; }
+/* Kasadaki sıcak/tatlı sandviç, börek gibi fotoğrafı olmayan ürünler: boş kutu yerine düz satır */
+.tablet .yemek-satiri:not(.yemek-tasan):not(.yemek-kart):has(.gorsel.bos) { grid-template-columns: 1fr; padding: 12px 14px; }
+.tablet .yemek-satiri:not(.yemek-tasan):not(.yemek-kart):has(.gorsel.bos) .yemek-foto { display: none; }
+.tablet .yemek-liste:has(.gorsel.bos):not(:has(.yemek-tasan)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }

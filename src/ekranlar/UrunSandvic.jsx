@@ -3,7 +3,7 @@ import { TL, ekmekEklenebilir, ekmekEngelli, ekmekKartlari, ekmekYokMu, sandvicK
 import EkmekSecici, { useEkmekSayaci } from '../parcalar/EkmekSecici';
 import MalzemeKart from '../parcalar/MalzemeKart';
 import { git, geri } from '../yonlendirme';
-import { sepeteGit } from '../tablet';
+import { EKLE, sepeteGit, eklenince } from '../tablet';
 import { FotoAd, FotoBuyuk, Gorsel, Ikon, NotPenceresi, Pencere, Sayac, adGorseldeMi } from '../parcalar/parcalar';
 
 const HAP_RENK = ['#FDE9D6', '#E9F1DF', '#FCEFC9', '#F6DDD2', '#E6EEF6', '#F3E3EE'];
@@ -91,7 +91,7 @@ export default function UrunSandvic({ menu, urunKey, boyBaslangic, sepeteKoySand
     if (dolu) return;
     sepeteKoySandvic(kalem, adet);
     setEklendi(true);
-    setTimeout(() => geri(), 650);
+    setTimeout(() => { eklenince(false); geri(); }, 650);
   }
 
   return (
@@ -173,7 +173,7 @@ export default function UrunSandvic({ menu, urunKey, boyBaslangic, sepeteKoySand
       <footer className="urun-alt urun-alt-tek">
         <Sayac adet={adet} buyuk artiPasif={adet >= enCok} onArti={() => setAdet(Math.min(Math.max(1, enCok), adet + 1))} onEksi={() => setAdet(Math.max(1, adet - 1))} />
         <button type="button" className={`ana-dugme ${eklendi ? 'tamam' : ''} ${boy && musait && !dolu ? '' : 'pasif'}`} onClick={ekle} disabled={eklendi || !musait || dolu}>
-          {eklendi ? <><Ikon ad="tik" /> Eklendi</> : !musait ? <>Tükendi</> : dolu ? <>Başka ekmek seçin</> : boy ? <>Sepete ekle · {TL(toplam)}</> : <>Önce ekmek seçin</>}
+          {eklendi ? <><Ikon ad="tik" /> Eklendi</> : !musait ? <>Tükendi</> : dolu ? <>Başka ekmek seçin</> : boy ? <>{EKLE} · {TL(toplam)}</> : <>Önce ekmek seçin</>}
         </button>
       </footer>
 

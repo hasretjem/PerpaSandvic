@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { TL, tabakFiyat, tabakKalemi, tukendiMi } from '../mantik';
 import { git, geri } from '../yonlendirme';
-import { TABLET, hipposSirala, sepeteGit } from '../tablet';
+import { EKLE, EKLENDI, TABLET, hipposSirala, sepeteGit, eklenince } from '../tablet';
 import { Gorsel, Ikon, NotPenceresi } from '../parcalar/parcalar';
 
 // Kendi kahvaltı tabağını yap: Kahvaltı çeşitlerinden dilediğini seç.
@@ -27,7 +27,7 @@ export default function Tabak({ menu, sepeteKoyByo, sepetAdet }) {
   function ekle() {
     sepeteKoyByo(tabakKalemi(tabak, secim, not));
     setEklendi(true);
-    setTimeout(() => { setEklendi(false); setSecim({}); setNot(''); }, 1200);
+    setTimeout(() => { setEklendi(false); setSecim({}); setNot(''); eklenince(); }, TABLET ? 500 : 1200);
   }
 
   return (
@@ -86,7 +86,7 @@ export default function Tabak({ menu, sepeteKoyByo, sepetAdet }) {
             <div className="yap-alt-satir">
               <button type="button" className="ikinci-dugme" onClick={() => setNotAcik(true)}><Ikon ad="not" boyut={20} /> {not ? 'Not ✓' : 'Not ekle'}</button>
               <button type="button" className={`ana-dugme ${eklendi ? 'tamam' : ''} ${secilenler.length ? '' : 'pasif'}`} onClick={ekle} disabled={eklendi || !secilenler.length}>
-                {eklendi ? <><Ikon ad="tik" /> Sepete eklendi</> : <>Sepete ekle · {TL(fiyat)}</>}
+                {eklendi ? <><Ikon ad="tik" /> {EKLENDI}</> : <>{EKLE} · {TL(fiyat)}</>}
               </button>
             </div>
           </footer>

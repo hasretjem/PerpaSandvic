@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ACILIS, ISLETME, KAPANIS, SITE } from '../ayarlar';
 import { TL, siparisDurumu, sicakHazirMi, sicakYokGunu } from '../mantik';
 import { git } from '../yonlendirme';
-import { TABLET, sepeteGit } from '../tablet';
+import { TABLET, kisiAc } from '../tablet';
 import { Ikon, Pencere, fotoYolu } from '../parcalar/parcalar';
 import { GrupTanitim } from '../parcalar/GrupTanitim';
 import { KapaliSerit } from '../parcalar/KapaliSerit';
@@ -24,7 +24,7 @@ export function oneCikanKey(menu) {
 const KART_YAZISI = { sandvic: 'Kendin yap!', kahvalti: 'Tabağını kendin kur', sahanda: 'Menemen de var', salata: 'Kendin yap!', icecek: 'Yanına bir içecek?' };
 
 // Ana sayfa (Getir düzeni): kırmızı üst şerit + adres hapı, tam genişlik kampanya, kategori kartları, son siparişler.
-export default function Ana({ menu, menuHata, sepetAdet, sepetTutar, musteri, gecmis, tekrarla }) {
+export default function Ana({ menu, menuHata, sepetAdet, sepetTutar, musteri, gecmis, tekrarla, kisi }) {
   const [acikSiparis, setAcikSiparis] = useState(null);
   const [kampanya, setKampanya] = useState(0);
   const [grupAcik, setGrupAcik] = useState(false);
@@ -153,12 +153,7 @@ export default function Ana({ menu, menuHata, sepetAdet, sepetTutar, musteri, ge
       {TABLET ? (
         <header className="ana-bas tablet-bas">
           <b>{ISLETME}</b>
-          {sepetAdet > 0 && (
-            <button type="button" className="ust-git" onClick={sepeteGit} aria-label={`Sepete git, ${sepetAdet} ürün, ${TL(sepetTutar)}`}>
-              <span className="ust-git-ikon"><Ikon ad="sepet" renk="#2B1D14" boyut={26} /><span className="rozet" key={sepetAdet}>{sepetAdet}</span></span>
-              <span className="ust-git-yazi"><b>Sepete git</b><small>{TL(sepetTutar)}</small></span>
-            </button>
-          )}
+          {kisi && <button type="button" className="tablet-kisi" onClick={kisiAc}>{kisi}</button>}
         </header>
       ) : (<>
       <header className="ana-bas">

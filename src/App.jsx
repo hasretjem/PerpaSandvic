@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { menuGetir } from './api';
 import { siteAyarUygula } from './ayarlar';
 import { gecmiseEkle, gecmisOku, grupOku, grupYaz, musteriOku, musteriYaz, sepetOku, sepetYaz } from './depo';
-import { adetDegistir, eklenebilir, menudenAzalt, sepetAdet, sepetToplam, sepeteEkle, kalemGovdesi, sepeteSandvicKoy, sepetiTazele, yeniUid } from './mantik';
+import { TL, adetDegistir, eklenebilir, menudenAzalt, sepetAdet, sepetToplam, sepeteEkle, kalemGovdesi, sepeteSandvicKoy, sepetiTazele, yeniUid } from './mantik';
 import { BOS_GRUP } from './grup';
 import { BOS_TERCIH } from './tercih';
 import { git, useRota } from './yonlendirme';
@@ -20,7 +20,7 @@ import Gecmis from './ekranlar/Gecmis';
 import MasaAna from './ekranlar/MasaAna';
 import { MasaKabuk } from './parcalar/Masa';
 import { useGenis } from './genis';
-import { TABLET, useTablet } from './tablet';
+import { TABLET, sepeteGit, useTablet } from './tablet';
 
 function ozetle(sepet) {
   const adlar = sepet.map((k) => (k.adet > 1 ? `${k.adet}× ${k.ad}` : k.ad));
@@ -112,7 +112,8 @@ export default function App() {
   }
 
   const ek = useTablet({ sepet, setSepet, setMenu, govde: kalemGovdesi, adetDegis });
-  const ortak = { menu, sepet, sepetAdet: sepetAdet(sepet) + ek.adet, sepetTutar: sepetToplam(sepet) + ek.tutar, bildir: setBildirim };
+  const ortak = { menu, sepet, sepetAdet: sepetAdet(sepet) + ek.adet, sepetTutar: sepetToplam(sepet) + ek.tutar, kisi: ek.kisi, bildir: setBildirim };
+  useEffect(() => { document.documentElement.classList.toggle('tablet-dolu', TABLET && ortak.sepetAdet > 0); }, [ortak.sepetAdet]);
   let ekran;
   switch (rota.ad) {
     case 'menu':
@@ -153,6 +154,9 @@ export default function App() {
     <>
       {menu?.eski && rota.ad !== 'tamam' && <div className="cevrimdisi">Bağlantı zayıf, son kaydedilen menü gösteriliyor</div>}
       {ekran}
+      {TABLET && ortak.sepetAdet > 0 && (rota.ad === 'ana' || rota.ad === 'menu') && (
+        <button type="button" className="tablet-cubuk" onClick={sepeteGit}><b>{ortak.sepetAdet}</b><span>Siparişi bitir</span><strong>{TL(ortak.sepetTutar)}</strong></button>
+      )}
       {bildirim && <div className="bildirim" role="status">{bildirim}</div>}
     </>
   );

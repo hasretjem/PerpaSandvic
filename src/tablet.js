@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { hazirSalataFoto, malzemeFotoPaylas } from './api';
 import { siteAyarUygula } from './ayarlar';
 import { sepetiTazele } from './mantik';
-import { git } from './yonlendirme';
+import { geri, gecmisiUnut, git } from './yonlendirme';
 
 const HIPPOS = ['https://hippos.perpasandvic.com', 'https://hippos-sepia.vercel.app'];
 const izinli = (k) => HIPPOS.includes(k) || (/^http:\/\/localhost(:\d+)?$/.test(k) && location.hostname === 'localhost');
@@ -19,8 +19,13 @@ export const TABLET = !!kaynak;
 if (TABLET) document.documentElement.classList.add('tablet');
 
 export const hipposaYolla = (t, veri = {}) => { if (TABLET) window.parent.postMessage({ perpa: 1, t, ...veri }, kaynak); };
-// Sepet düğmelerinin hepsi buradan geçer: tablette sepet ekranı Hippos'ta
+// Tablette sepet yoktur: ürün eklenince Hippos'un sipariş ekranı açılır (içecek, paket mi burada mı, kasaya gönder)
 export const sepeteGit = () => (TABLET ? hipposaYolla('sepeteGit') : git('/sepet'));
+export const EKLE = TABLET ? 'Siparişe ekle' : 'Sepete ekle';
+export const EKLENDI = TABLET ? 'Eklendi' : 'Sepete eklendi';
+// Kendin yap sayfaları eklemeden sonra sıfırlanır; tablette ayrıca menüye dönülür ve sipariş ekranı açılır
+export const eklenince = (don = true) => { if (!TABLET) return; hipposaYolla('sepeteGit'); if (don) geri(); };
+export const kisiAc = () => hipposaYolla('kisi');
 
 // Basılı tutma süresi kasadaki satış ekranıyla aynı: 1 sn
 const BASILI = 1000;
@@ -56,6 +61,7 @@ function basiliTutmaKur() {
 }
 
 export function useTablet({ sepet, setSepet, setMenu, govde, adetDegis }) {
+  const [kisi, setKisi] = useState('');
   const [ek, setEk] = useState({ adet: 0, tutar: 0 }); // Hippos'un kendi listesinden eklenenler: sepet sayısına katılır
   const son = useRef({});
   son.current = { setSepet, setMenu, adetDegis };
@@ -76,7 +82,8 @@ export function useTablet({ sepet, setSepet, setMenu, govde, adetDegis }) {
       } else if (d.t === 'ek') setEk({ adet: d.adet || 0, tutar: d.tutar || 0 });
       else if (d.t === 'adet') son.current.adetDegis(d.uid, d.fark);
       else if (d.t === 'temizle') son.current.setSepet([]);
-      else if (d.t === 'git') git(d.yol, { degistir: true });
+      else if (d.t === 'kisi') setKisi(String(d.ad || ''));
+      else if (d.t === 'git') { gecmisiUnut(); git(d.yol, { degistir: true }); }
     };
     window.addEventListener('message', f);
     const kaldir = basiliTutmaKur();
@@ -87,7 +94,7 @@ export function useTablet({ sepet, setSepet, setMenu, govde, adetDegis }) {
   useEffect(() => {
     if (hazir.current) hipposaYolla('sepet', { sepet, kalemler: govde(sepet) });
   }, [sepet]); // eslint-disable-line react-hooks/exhaustive-deps
-  return ek;
+  return { ...ek, kisi };
 }
 
 // Malzemeler kasadaki satış ekranının sırasıyla (küçük ve büyük tarafın sırası ayrı)

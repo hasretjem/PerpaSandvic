@@ -38,6 +38,9 @@ export function geri() {
   } else git('/', { degistir: true });
 }
 
+// Tablet: yeni siparişte önceki müşterinin sayfalarına geri dönülmesin
+export const gecmisiUnut = () => { icDerinlik = 0; };
+
 export function useRota() {
   const [rota, setRota] = useState(() => rotaCoz(location.hash));
   useEffect(() => {

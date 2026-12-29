@@ -3,7 +3,7 @@ import { TL, byoFiyat, byoKalemi, ekmekEklenebilir, ekmekKartlari, ekmekEngelli,
 import { useEkmekSayaci } from '../parcalar/EkmekSecici';
 import EkmekDugmeleri from '../parcalar/EkmekDugmeleri';
 import { git, geri } from '../yonlendirme';
-import { hipposSirala, sepeteGit } from '../tablet';
+import { EKLE, EKLENDI, TABLET, hipposSirala, sepeteGit, eklenince } from '../tablet';
 import { Ikon, NotPenceresi } from '../parcalar/parcalar';
 import MalzemeKart from '../parcalar/MalzemeKart';
 import SandvicYigin from '../parcalar/SandvicYigin';
@@ -87,7 +87,8 @@ export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepet, sepetAdet
       setKapali(false);
       setSecim({});
       setNot('');
-    }, 1700);
+      eklenince();
+    }, TABLET ? 900 : 1700);
   }
 
   if (!byo) {
@@ -126,7 +127,7 @@ export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepet, sepetAdet
         <div className="yap-alt-satir">
           <button type="button" className="ikinci-dugme" onClick={() => setNotAcik(true)}><Ikon ad="not" boyut={20} /> {not ? 'Not ✓' : 'Not ekle'}</button>
           <button type="button" className={`ana-dugme ${eklendi ? 'tamam' : ''}`} onClick={ekle} disabled={eklendi || !seciliEkmek || dolu}>
-            {eklendi ? <><Ikon ad="tik" /> Sepete eklendi</> : !seciliEkmek && kartlar.length ? <>Ekmek tükendi</> : dolu ? <>Başka ekmek seçin</> : <>Sepete ekle · {TL(fiyat)}</>}
+            {eklendi ? <><Ikon ad="tik" /> {EKLENDI}</> : !seciliEkmek && kartlar.length ? <>Ekmek tükendi</> : dolu ? <>Başka ekmek seçin</> : <>{EKLE} · {TL(fiyat)}</>}
           </button>
         </div>
       </footer>

@@ -3,7 +3,7 @@ import { TL, musaitMi, eklenebilir, porsiyonYok, stokKullanimi, tukendiMi } from
 import { katSirasi, salataFiyat, salataKalemi, salataTabani, sosListe, ucretliListe, ucretsizListe } from '../salata';
 import { KAYAN_CSS } from '../kayan';
 import { git, geri } from '../yonlendirme';
-import { sepeteGit } from '../tablet';
+import { EKLE, EKLENDI, TABLET, sepeteGit, eklenince } from '../tablet';
 import { Gorsel, Ikon, NotPenceresi } from '../parcalar/parcalar';
 
 // Kendi salatanı yap: üstte kase (seçilenler içine oturur, kaydırınca küçülür ama kaybolmaz),
@@ -93,7 +93,8 @@ export default function Salata({ menu, sepet, boyBaslangic, sepeteKoyKalem, sepe
       setEklendi(false);
       setUcretsiz([]); setUcretli([]); setSoslar([]); setAdetler({}); setNot('');
       kaydirRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
-    }, 1300);
+      eklenince();
+    }, TABLET ? 700 : 1300);
   }
 
   const ust = (
@@ -246,7 +247,7 @@ export default function Salata({ menu, sepet, boyBaslangic, sepeteKoyKalem, sepe
 
       <footer className="yap-alt">
         <button type="button" className={`ana-dugme ${eklendi ? 'tamam' : ''} ${ucretsiz.length ? '' : 'pasif'}`} onClick={ekle} disabled={eklendi}>
-          {eklendi ? <><Ikon ad="tik" /> Sepete eklendi</> : ucretsiz.length ? <>Sepete ekle · {TL(fiyat)}</> : <>Önce malzeme seç</>}
+          {eklendi ? <><Ikon ad="tik" /> {EKLENDI}</> : ucretsiz.length ? <>{EKLE} · {TL(fiyat)}</> : <>Önce malzeme seç</>}
         </button>
       </footer>
 

@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { TL, adetliMi, eklenebilir, kalanRozeti, musaitMi, porsiyonYok, stokKalan, tukendiMi, grupSayisi, kuralYazisi, porsiyonBul, secimHatalari, seciliEkler, urunBirim, urunKalemi } from '../mantik';
 import { git, geri } from '../yonlendirme';
-import { sepeteGit } from '../tablet';
+import { EKLE, EKLENDI, sepeteGit, eklenince } from '../tablet';
 import { FotoAd, FotoBuyuk, Gorsel, Ikon, NotPenceresi, Sayac, UrunAdi, adGorseldeMi } from '../parcalar/parcalar';
 
 const HAP_RENK = ['#FDE9D6', '#E9F1DF', '#FCEFC9', '#F6DDD2', '#E6EEF6', '#F3E3EE'];
@@ -73,7 +73,7 @@ export default function Urun({ menu, sepet, urunKey, porsiyonBaslangic, sepeteKo
     if (gruplar.length) sepeteKoyKalem(urunKalemi(u, porsiyon, secim, adet, not));
     else sepeteKoy(u, porsiyon, adet, not);
     setEklendi(true);
-    setTimeout(() => geri(), 650);
+    setTimeout(() => { eklenince(false); geri(); }, 650);
   }
 
   return (
@@ -166,7 +166,7 @@ export default function Urun({ menu, sepet, urunKey, porsiyonBaslangic, sepeteKo
           <Sayac adet={adet} etiket={adetli ? 'adet' : ''} buyuk artiPasif={adet >= enCok} onArti={() => setAdet((a) => Math.max(1, Math.min(enCok, a + 1)))} onEksi={() => setAdet((a) => Math.max(1, a - 1))} />
         </div>
         <button type="button" className={`ana-dugme ${eklendi ? 'tamam' : ''} ${musait ? '' : 'pasif'}`} onClick={ekle} disabled={eklendi || !musait}>
-          {eklendi ? <><Ikon ad="tik" /> Sepete eklendi</> : !musait ? <>{tukendiMi(u) || porsiyonYok(u, porsiyon) ? 'Tükendi' : porsiyonBitti ? 'Sepetinde kalan adedin hepsi var' : 'Bugünün yemekleri henüz hazır değil'}</> : <>Sepete ekle · {adetli ? `${adet} adet · ` : ''}{TL(birim * adet)}</>}
+          {eklendi ? <><Ikon ad="tik" /> {EKLENDI}</> : !musait ? <>{tukendiMi(u) || porsiyonYok(u, porsiyon) ? 'Tükendi' : porsiyonBitti ? 'Sepetinde kalan adedin hepsi var' : 'Bugünün yemekleri henüz hazır değil'}</> : <>{EKLE} · {adetli ? `${adet} adet · ` : ''}{TL(birim * adet)}</>}
         </button>
       </footer>
 
