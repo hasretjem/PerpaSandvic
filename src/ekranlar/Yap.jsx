@@ -3,6 +3,7 @@ import { TL, byoFiyat, byoKalemi, ekmekEklenebilir, ekmekKartlari, ekmekEngelli,
 import { useEkmekSayaci } from '../parcalar/EkmekSecici';
 import EkmekDugmeleri from '../parcalar/EkmekDugmeleri';
 import { git, geri } from '../yonlendirme';
+import { hipposSirala, sepeteGit } from '../tablet';
 import { Ikon, NotPenceresi } from '../parcalar/parcalar';
 import MalzemeKart from '../parcalar/MalzemeKart';
 import SandvicYigin from '../parcalar/SandvicYigin';
@@ -48,7 +49,7 @@ export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepet, sepetAdet
   const dolu = !!kart && ekmekEklenebilir(sepet, menu, kart) <= 0;
   const boy = kart?.boy || boyBaslangic || 'buyuk';
   const seciliEkmek = kart?.ekmekKey || null;
-  const malzemeler = useMemo(() => (byo?.malzemeler || []).filter((m) => m.fiyat?.[boy] != null), [byo, boy]);
+  const malzemeler = useMemo(() => hipposSirala((byo?.malzemeler || []).filter((m) => m.fiyat?.[boy] != null), menu, (m) => m.id?.[boy]), [byo, boy, menu]);
   // Seçilmiş malzeme sonradan tükenirse seçimden çıkar
   const tukenenSecili = Object.keys(secim).filter((k) => tukendiMi(byo?.malzemeler?.find((m) => m.key === k)));
   useEffect(() => {
@@ -116,7 +117,7 @@ export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepet, sepetAdet
         </div>
 
         <div className="malzeme-izgara">
-          {malzemeler.map((m, i) => <MalzemeKart key={m.key} m={m} sira={i} adet={secim[m.key] || 0} fiyat={m.fiyat[boy]} degis={degistir} />)}
+          {malzemeler.map((m, i) => <MalzemeKart key={m.key} m={m} sira={i} tk={`${m.key}|${boy}`} adet={secim[m.key] || 0} fiyat={m.fiyat[boy]} degis={degistir} />)}
         </div>
       </div>
 
@@ -142,7 +143,7 @@ function UstSatir({ sepetAdet }) {
       <h1>Kendi sandviçini yap</h1>
       <div className="ust-sag">
         {sepetAdet > 0 && (
-          <button type="button" className="ust-sepet" onClick={() => git('/sepet')} aria-label="Sepete git">
+          <button type="button" className="ust-sepet" onClick={() => sepeteGit()} aria-label="Sepete git">
             <Ikon ad="sepet" /><span className="rozet">{sepetAdet}</span>
           </button>
         )}

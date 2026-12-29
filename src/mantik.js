@@ -284,6 +284,13 @@ export function formHatalari(m) {
 }
 
 // ---- Sunucuya gidecek sipariş ----
+export const kalemGovdesi = (sepet) => sepet.map((k) => ({ ...(k.tip === 'sandvic'
+      ? { tip: 'sandvic', key: k.key, ad: k.ad, boy: k.boy, ekmek: k.ekmek || null, secimler: k.secimler || [], ekstralar: k.ekstralar || [], adet: k.adet, birim: k.birim, not: k.not }
+      : k.tip === 'tabak'
+      ? { tip: 'tabak', ad: k.ad, malzemeler: k.malzemeler, adet: k.adet, birim: k.birim, not: k.not }
+      : k.tip === 'byo'
+      ? { tip: 'byo', ad: k.ad, boy: k.boy, ekmek: k.ekmek, malzemeler: k.malzemeler, adet: k.adet, birim: k.birim, not: k.not }
+      : { tip: 'urun', key: k.key, ad: k.ad, porsiyon: k.porsiyon, ekler: (k.ekler || []).map(({ grup, id, ad, urunId, adet, porsiyon }) => ({ grup, id, ad, urunId, adet, ...(porsiyon ? { porsiyon } : {}) })), ...(k.salata ? { salata: true } : {}), adet: k.adet, birim: k.birim, not: k.not }), ...(k.kime?.length ? { kime: k.kime } : {}) }));
 export function siparisGovdesi(sepet, musteri, odeme, not) {
   return {
     musteri: {
@@ -296,13 +303,7 @@ export function siparisGovdesi(sepet, musteri, odeme, not) {
     odeme,
     not: (not || '').trim(),
     toplam: sepetToplam(sepet),
-    kalemler: sepet.map((k) => ({ ...(k.tip === 'sandvic'
-      ? { tip: 'sandvic', key: k.key, ad: k.ad, boy: k.boy, ekmek: k.ekmek || null, secimler: k.secimler || [], ekstralar: k.ekstralar || [], adet: k.adet, birim: k.birim, not: k.not }
-      : k.tip === 'tabak'
-      ? { tip: 'tabak', ad: k.ad, malzemeler: k.malzemeler, adet: k.adet, birim: k.birim, not: k.not }
-      : k.tip === 'byo'
-      ? { tip: 'byo', ad: k.ad, boy: k.boy, ekmek: k.ekmek, malzemeler: k.malzemeler, adet: k.adet, birim: k.birim, not: k.not }
-      : { tip: 'urun', key: k.key, ad: k.ad, porsiyon: k.porsiyon, ekler: (k.ekler || []).map(({ grup, id, ad, urunId, adet, porsiyon }) => ({ grup, id, ad, urunId, adet, ...(porsiyon ? { porsiyon } : {}) })), ...(k.salata ? { salata: true } : {}), adet: k.adet, birim: k.birim, not: k.not }), ...(k.kime?.length ? { kime: k.kime } : {}) })),
+    kalemler: kalemGovdesi(sepet),
   };
 }
 

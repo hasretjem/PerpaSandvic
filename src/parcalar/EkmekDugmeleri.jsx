@@ -37,6 +37,7 @@ export default function EkmekDugmeleri({ kartlar, secili, sec, dolu }) {
                   type="button" key={k.kod} role="radio" aria-checked={on} aria-disabled={engel}
                   aria-label={`${k.ad}, ${ekmekGram(k)} gram${kalan != null ? `, ${kalanDk(kalan)} dakika sonra fırından çıkıyor` : engel ? ', tükendi' : ''}`}
                   className={`${on ? 'on' : ''} ${engel ? 'tukendi' : ''}`}
+                  data-tk={`${k.ekmekKey}|${k.boy}`}
                   onClick={() => (engel ? setUyari(k.kod) : on ? null : sec(k))}
                 >
                   <i className="ekmek-4-zemin z1" /><i className="ekmek-4-zemin z2" /><i className="ekmek-4-zemin z3" />

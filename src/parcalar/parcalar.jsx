@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { TL } from '../mantik';
 import { geri, git, useKatman } from '../yonlendirme';
+import { sepeteGit } from '../tablet';
 
 // ---- İkonlar (çizgi ikonlar, emoji yok) ----
 const ikonYol = {
@@ -74,7 +75,7 @@ export function UstSerit({ baslik, sag, geriYol }) {
 export function SepetDugmesi({ adet, toplam }) {
   if (!adet) return null;
   return (
-    <button type="button" className="sepet-dugmesi" onClick={() => git('/sepet')}>
+    <button type="button" className="sepet-dugmesi" onClick={() => sepeteGit()}>
       <span className="sepet-dugmesi-ikon" key={adet}>
         <Ikon ad="sepet" renk="#fff" />
         <span className="rozet" key={adet}>{adet}</span>

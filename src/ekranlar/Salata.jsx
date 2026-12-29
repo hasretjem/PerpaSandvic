@@ -3,6 +3,7 @@ import { TL, musaitMi, eklenebilir, porsiyonYok, stokKullanimi, tukendiMi } from
 import { katSirasi, salataFiyat, salataKalemi, salataTabani, sosListe, ucretliListe, ucretsizListe } from '../salata';
 import { KAYAN_CSS } from '../kayan';
 import { git, geri } from '../yonlendirme';
+import { sepeteGit } from '../tablet';
 import { Gorsel, Ikon, NotPenceresi } from '../parcalar/parcalar';
 
 // Kendi salatanı yap: üstte kase (seçilenler içine oturur, kaydırınca küçülür ama kaybolmaz),
@@ -101,7 +102,7 @@ export default function Salata({ menu, sepet, boyBaslangic, sepeteKoyKalem, sepe
       <h1>Kendi salatanı yap</h1>
       <div className="ust-sag">
         {sepetAdet > 0 && (
-          <button type="button" className="ust-sepet" onClick={() => git('/sepet')} aria-label="Sepete git">
+          <button type="button" className="ust-sepet" onClick={() => sepeteGit()} aria-label="Sepete git">
             <Ikon ad="sepet" /><span className="rozet">{sepetAdet}</span>
           </button>
         )}

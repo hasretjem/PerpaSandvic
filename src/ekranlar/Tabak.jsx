@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { TL, tabakFiyat, tabakKalemi, tukendiMi } from '../mantik';
 import { git, geri } from '../yonlendirme';
+import { TABLET, hipposSirala, sepeteGit } from '../tablet';
 import { Gorsel, Ikon, NotPenceresi } from '../parcalar/parcalar';
 
 // Kendi kahvaltı tabağını yap: Kahvaltı çeşitlerinden dilediğini seç.
@@ -10,8 +11,8 @@ export default function Tabak({ menu, sepeteKoyByo, sepetAdet }) {
   const [not, setNot] = useState('');
   const [notAcik, setNotAcik] = useState(false);
   const [eklendi, setEklendi] = useState(false);
-  // Tükenenler listenin sonuna
-  const malzemeler = [...(tabak?.malzemeler || [])].map((m, i) => [m, i]).sort((x, y) => (tukendiMi(x[0]) - tukendiMi(y[0])) || x[1] - y[1]).map(([m]) => m);
+  // Tükenenler listenin sonuna (tablette yerinde kalır: basılı tutunca kart kaymasın)
+  const malzemeler = hipposSirala([...(tabak?.malzemeler || [])], menu, (m) => m.id).map((m, i) => [m, i]).sort((x, y) => (!TABLET && tukendiMi(x[0]) - tukendiMi(y[0])) || x[1] - y[1]).map(([m]) => m);
   const fiyat = tabakFiyat(tabak, secim);
   const secilenler = Object.entries(secim).filter(([, a]) => a > 0);
 
@@ -36,7 +37,7 @@ export default function Tabak({ menu, sepeteKoyByo, sepetAdet }) {
         <h1>Kendi tabağını yap</h1>
         <div className="ust-sag">
           {sepetAdet > 0 && (
-            <button type="button" className="ust-sepet" onClick={() => git('/sepet')} aria-label="Sepete git">
+            <button type="button" className="ust-sepet" onClick={() => sepeteGit()} aria-label="Sepete git">
               <Ikon ad="sepet" /><span className="rozet">{sepetAdet}</span>
             </button>
           )}
@@ -63,7 +64,7 @@ export default function Tabak({ menu, sepeteKoyByo, sepetAdet }) {
               const a = secim[m.key] || 0;
               const tk = tukendiMi(m);
               return (
-                <div key={m.key} className={`malzeme ${a ? 'secili' : ''} ${tk ? 'tukendi' : ''}`} style={{ '--sira': i }}>
+                <div key={m.key} className={`malzeme ${a ? 'secili' : ''} ${tk ? 'tukendi' : ''}`} style={{ '--sira': i }} data-tk={m.key}>
                   <button type="button" className="malzeme-dugme" onClick={() => { if (!tk) degistir(m.key, 1); }} aria-label={`${m.ad} ekle`} disabled={tk}>
                     <Gorsel src={m.foto} ad={m.ad} yuvarlak dekupe={m.dekupe} zemin={m.dekupe ? m.zemin : undefined} />
                     <span className="malzeme-isim">{m.ad}</span>

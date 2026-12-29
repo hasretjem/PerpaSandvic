@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { TL, adetliMi, eklenebilir, kalanRozeti, musaitMi, porsiyonYok, stokKalan, tukendiMi, grupSayisi, kuralYazisi, porsiyonBul, secimHatalari, seciliEkler, urunBirim, urunKalemi } from '../mantik';
 import { git, geri } from '../yonlendirme';
+import { sepeteGit } from '../tablet';
 import { FotoAd, FotoBuyuk, Gorsel, Ikon, NotPenceresi, Sayac, UrunAdi, adGorseldeMi } from '../parcalar/parcalar';
 
 const HAP_RENK = ['#FDE9D6', '#E9F1DF', '#FCEFC9', '#F6DDD2', '#E6EEF6', '#F3E3EE'];
@@ -86,7 +87,7 @@ export default function Urun({ menu, sepet, urunKey, porsiyonBaslangic, sepeteKo
         </button>
         <button type="button" className="yuzen-geri" onClick={geri}><Ikon ad="geri" /> Geri</button>
         {sepetAdet > 0 && (
-          <button type="button" className="yuzen-sepet" onClick={() => git('/sepet')}>
+          <button type="button" className="yuzen-sepet" onClick={() => sepeteGit()}>
             <Ikon ad="sepet" /> <span className="rozet">{sepetAdet}</span>
           </button>
         )}

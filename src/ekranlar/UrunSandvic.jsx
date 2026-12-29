@@ -3,6 +3,7 @@ import { TL, ekmekEklenebilir, ekmekEngelli, ekmekKartlari, ekmekYokMu, sandvicK
 import EkmekSecici, { useEkmekSayaci } from '../parcalar/EkmekSecici';
 import MalzemeKart from '../parcalar/MalzemeKart';
 import { git, geri } from '../yonlendirme';
+import { sepeteGit } from '../tablet';
 import { FotoAd, FotoBuyuk, Gorsel, Ikon, NotPenceresi, Pencere, Sayac, adGorseldeMi } from '../parcalar/parcalar';
 
 const HAP_RENK = ['#FDE9D6', '#E9F1DF', '#FCEFC9', '#F6DDD2', '#E6EEF6', '#F3E3EE'];
@@ -103,7 +104,7 @@ export default function UrunSandvic({ menu, urunKey, boyBaslangic, sepeteKoySand
         </button>
         <button type="button" className="yuzen-geri" onClick={geri}><Ikon ad="geri" /> Geri</button>
         {sepetAdet > 0 && (
-          <button type="button" className="yuzen-sepet" onClick={() => git('/sepet')}>
+          <button type="button" className="yuzen-sepet" onClick={() => sepeteGit()}>
             <Ikon ad="sepet" /> <span className="rozet">{sepetAdet}</span>
           </button>
         )}
@@ -184,7 +185,7 @@ export default function UrunSandvic({ menu, urunKey, boyBaslangic, sepeteKoySand
       >
         {!boy && <p className="aciklama-kucuk">Fiyatlar büyük ekmeğe göre; küçük ekmek seçince değişir.</p>}
         <div className="malzeme-izgara ss-izgara">
-          {ekstraListe.map((m, i) => <MalzemeKart key={m.key} m={m} sira={i} adet={ekstra[m.key] || 0} fiyat={ekstraFiyat(m)} degis={degis} />)}
+          {ekstraListe.map((m, i) => <MalzemeKart key={m.key} m={m} sira={i} tk={`${m.key}|${boy || 'buyuk'}`} adet={ekstra[m.key] || 0} fiyat={ekstraFiyat(m)} degis={degis} />)}
         </div>
       </Pencere>
       <NotPenceresi acik={notAcik} kapat={() => setNotAcik(false)} deger={not} kaydet={setNot} baslik={`${u.ad} için not`} />

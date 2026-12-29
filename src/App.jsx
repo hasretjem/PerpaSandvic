@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { menuGetir } from './api';
 import { siteAyarUygula } from './ayarlar';
 import { gecmiseEkle, gecmisOku, grupOku, grupYaz, musteriOku, musteriYaz, sepetOku, sepetYaz } from './depo';
-import { adetDegistir, eklenebilir, menudenAzalt, sepetAdet, sepetToplam, sepeteEkle, sepeteSandvicKoy, sepetiTazele, yeniUid } from './mantik';
+import { adetDegistir, eklenebilir, menudenAzalt, sepetAdet, sepetToplam, sepeteEkle, kalemGovdesi, sepeteSandvicKoy, sepetiTazele, yeniUid } from './mantik';
 import { BOS_GRUP } from './grup';
 import { BOS_TERCIH } from './tercih';
 import { git, useRota } from './yonlendirme';
@@ -20,6 +20,7 @@ import Gecmis from './ekranlar/Gecmis';
 import MasaAna from './ekranlar/MasaAna';
 import { MasaKabuk } from './parcalar/Masa';
 import { useGenis } from './genis';
+import { TABLET, useTablet } from './tablet';
 
 function ozetle(sepet) {
   const adlar = sepet.map((k) => (k.adet > 1 ? `${k.adet}× ${k.ad}` : k.ad));
@@ -28,12 +29,12 @@ function ozetle(sepet) {
 
 export default function App() {
   const rota = useRota();
-  const genis = useGenis(); // bilgisayar görünümü
+  const genis = useGenis() && !TABLET; // bilgisayar görünümü
   const [menu, setMenu] = useState(null);
   const [menuHata, setMenuHata] = useState(false);
-  const [sepet, setSepetHam] = useState(sepetOku);
-  const [musteri, setMusteriHam] = useState(musteriOku);
-  const [gecmis, setGecmis] = useState(gecmisOku);
+  const [sepet, setSepetHam] = useState(TABLET ? [] : sepetOku);
+  const [musteri, setMusteriHam] = useState(TABLET ? {} : musteriOku);
+  const [gecmis, setGecmis] = useState(TABLET ? [] : gecmisOku);
   const [grup, setGrup] = useState(() => ({ ...BOS_GRUP, ...grupOku() }));
   const [tercih, setTercih] = useState(BOS_TERCIH); // çatal/ekmek hapları + not; her siparişte boş başlar
   const [bildirim, setBildirim] = useState('');
@@ -42,7 +43,7 @@ export default function App() {
   const setSepet = useCallback((f) => {
     setSepetHam((s) => {
       const yeni = typeof f === 'function' ? f(s) : f;
-      sepetYaz(yeni);
+      if (!TABLET) sepetYaz(yeni); // tablette sepeti Hippos saklar
       return yeni;
     });
   }, []);
@@ -60,6 +61,7 @@ export default function App() {
     return m;
   }, [setSepet]);
   useEffect(() => {
+    if (TABLET) return undefined; // menü Hippos'tan gelir
     menuTazele().catch(() => setMenuHata(true));
     const gorunur = () => { if (document.visibilityState === 'visible') menuTazele().catch(() => {}); };
     document.addEventListener('visibilitychange', gorunur);
@@ -109,7 +111,8 @@ export default function App() {
     setGecmis(g);
   }
 
-  const ortak = { menu, sepet, sepetAdet: sepetAdet(sepet), sepetTutar: sepetToplam(sepet), bildir: setBildirim };
+  const ek = useTablet({ sepet, setSepet, setMenu, govde: kalemGovdesi, adetDegis });
+  const ortak = { menu, sepet, sepetAdet: sepetAdet(sepet) + ek.adet, sepetTutar: sepetToplam(sepet) + ek.tutar, bildir: setBildirim };
   let ekran;
   switch (rota.ad) {
     case 'menu':

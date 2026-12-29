@@ -51,6 +51,7 @@ export default function EkmekSecici({ kartlar, secili, sec, fiyat, dolu }) {
             <button
               type="button" key={k.kod} role="radio" aria-checked={on} aria-disabled={engel}
               className={`ekmek-kart ${on ? 'on' : ''} ${engel ? 'tukendi' : ''} ${kalan != null ? 'firinda' : ''}`}
+              data-tk={`${k.ekmekKey}|${k.boy}`}
               onClick={() => (engel ? setUyari(k.kod) : sec(k))}
               aria-label={tk ? `${k.ad}, ${kalan != null ? `${kalanDk(kalan)} dakika sonra fırından çıkıyor` : 'tükendi'}` : `${k.ad}${son != null ? `, son ${son} adet` : ''}${fiyat ? `, ${fiyat(k)}` : ''}, ${ekmekGram(k)} gram`}
             >

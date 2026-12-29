@@ -1,0 +1,18 @@
+/* Tezgah tableti (Hippos'un içinde, ?tablet=1): telefondaki görünüm ekranın tamamına yayılır. */
+.tablet #kok { max-width: none; }
+.tablet, .tablet body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; }
+.tablet textarea, .tablet input { -webkit-user-select: text; user-select: text; }
+.tablet img { -webkit-user-drag: none; }
+.tablet .pencere { max-width: none; }
+.tablet .ana-bas.tablet-bas { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 14px; min-height: 84px; padding: 12px 18px; }
+.tablet-bas > b { font-family: var(--baslik); font-weight: 800; font-size: 34px; letter-spacing: -.02em; line-height: 1; color: #fff; padding: 12px 0; touch-action: none; }
+
+/* Kendi sandviçini / tabağını yap: kasadaki satış ekranı gibi dörtlü */
+.tablet .yap-sayfa .malzeme-izgara { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 10px; }
+.tablet .yap-sayfa .malzeme-dugme .gorsel { width: 96px; height: 96px; }
+.tablet .yap-sayfa .malzeme-rozet { right: calc(50% - 56px); }
+.tablet .yap-sayfa .malzeme-eksi { left: calc(50% - 56px); }
+
+/* Tezgahtar: ürüne 1 sn basılı tutunca tükendi. Kapalı düğme de basmayı yutmasın ki tekrar açılabilsin */
+.tablet-tezgahtar [data-tk] button:disabled { pointer-events: none; }
+.tablet-tezgahtar .tk-basili { transform: scale(.94); opacity: .55; transition: transform 1s linear, opacity 1s linear; }

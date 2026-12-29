@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ACILIS, ISLETME, KAPANIS, SITE } from '../ayarlar';
 import { TL, eklenebilir, ekmekEklenebilir, kalemEkmekKarti, kalemSatirlari, musaitMi, sepetSorunlari, siparisDurumu } from '../mantik';
 import { git } from '../yonlendirme';
+import { sepeteGit } from '../tablet';
 import { Gorsel, Ikon, Sayac } from './parcalar';
 
 // Bilgisayar görünümünün ortak parçaları: üst şerit, solda kategoriler, sağda hep açık sepet.
@@ -29,7 +30,7 @@ export function MasaBas({ musteri, gecmis, sepetAdet, sepetTutar, sepetGoster = 
   return (
     <header className="masa-bas">
       <button type="button" className="masa-logo" onClick={() => git('/')} aria-label={`${ISLETME}, ana sayfa`}>{ISLETME}</button>
-      <button type="button" className="masa-adres" onClick={() => git('/sepet')}>
+      <button type="button" className="masa-adres" onClick={() => sepeteGit()}>
         <Ikon ad="bina" renk="#9E2A2B" boyut={20} />
         <span>{adresYazisi(musteri) || 'Perpa içine teslimat'}</span>
       </button>
@@ -38,7 +39,7 @@ export function MasaBas({ musteri, gecmis, sepetAdet, sepetTutar, sepetGoster = 
       {gecmis.length > 0 && <button type="button" className="masa-bag" onClick={() => git('/gecmis')}>Siparişlerim</button>}
       {children}
       {sepetGoster && (
-        <button type="button" className="masa-sepet-ac" onClick={() => git('/sepet')}>
+        <button type="button" className="masa-sepet-ac" onClick={() => sepeteGit()}>
           <Ikon ad="sepet" renk="#fff" boyut={20} /> Sepetim{sepetAdet > 0 && <b key={sepetAdet}>{TL(sepetTutar)}</b>}
         </button>
       )}
@@ -102,7 +103,7 @@ function MasaSepet({ menu, sepet, sepetTutar, ekle, adetDegis }) {
       <div className="masa-sepet-alt">
         {!durum.acik && <p className="masa-kapali">{durum.mesaj}</p>}
         <div className="masa-toplam"><span>Toplam</span><b>{TL(sepetTutar)}</b></div>
-        <button type="button" className="masa-tamamla" disabled={!sepet.length} onClick={() => git('/sepet')}>Siparişi tamamla</button>
+        <button type="button" className="masa-tamamla" disabled={!sepet.length} onClick={() => sepeteGit()}>Siparişi tamamla</button>
       </div>
     </aside>
   );

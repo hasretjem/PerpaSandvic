@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ACILIS, ISLETME, KAPANIS, SITE } from '../ayarlar';
 import { TL, siparisDurumu, sicakHazirMi, sicakYokGunu } from '../mantik';
 import { git } from '../yonlendirme';
+import { TABLET, adBasili, sepeteGit } from '../tablet';
 import { Ikon, Pencere, fotoYolu } from '../parcalar/parcalar';
 import { GrupTanitim } from '../parcalar/GrupTanitim';
 import { KapaliSerit } from '../parcalar/KapaliSerit';
@@ -85,7 +86,7 @@ export default function Ana({ menu, menuHata, sepetAdet, sepetTutar, musteri, ge
   if (!kampanyalar.length) kampanyalar.push({ tip: 'yap', etiket: '', baslik: 'Menümüze göz atın', alt: 'Perpa Sandviç', kisa: '', git: '/menu' });
   // 5 sn'de bir kendiliğinden kayar; parmakla sağa/sola sürüklenince de değişir (süre baştan başlar)
   useEffect(() => {
-    if (grupAcik || balikAcik) return undefined;
+    if (grupAcik || balikAcik || TABLET) return undefined;
     const id = setTimeout(() => { setYon('ileri'); setKampanya((k) => (k + 1) % kampanyalar.length); }, 5000);
     return () => clearTimeout(id);
   }, [kampanya, kampanyalar.length, grupAcik, balikAcik]);
@@ -149,6 +150,17 @@ export default function Ana({ menu, menuHata, sepetAdet, sepetTutar, musteri, ge
 
   return (
     <div className="ana">
+      {TABLET ? (
+        <header className="ana-bas tablet-bas">
+          <b {...adBasili()}>{ISLETME}</b>
+          {sepetAdet > 0 && (
+            <button type="button" className="ust-git" onClick={sepeteGit} aria-label={`Sepete git, ${sepetAdet} ürün, ${TL(sepetTutar)}`}>
+              <span className="ust-git-ikon"><Ikon ad="sepet" renk="#2B1D14" boyut={26} /><span className="rozet" key={sepetAdet}>{sepetAdet}</span></span>
+              <span className="ust-git-yazi"><b>Sepete git</b><small>{TL(sepetTutar)}</small></span>
+            </button>
+          )}
+        </header>
+      ) : (<>
       <header className="ana-bas">
         {/* Sepet doluyken hapın sağ ucu sarı "Sepete git" olur; altta yer kaplayan buton kalktı, kategori kartları büyük kalır */}
         <div className={`adres-hap ${sepetAdet > 0 ? 'dolu' : ''}`}>
@@ -201,6 +213,7 @@ export default function Ana({ menu, menuHata, sepetAdet, sepetTutar, musteri, ge
       <GrupTanitim acik={grupAcik} kapat={grupKapat} sepetDolu={sepetAdet > 0} foto={SITE.grup?.foto} />
 
       <KapaliSerit durum={durum} />
+      </>)}
       {menuHata && !menu && <p className="uyari">Menü yüklenemedi. İnternet bağlantınızı kontrol edip sayfayı yenileyin.</p>}
 
       <nav className="kk-izgara" aria-label="Kategoriler" style={menu ? { gridTemplateRows: satirlar.join(' ') } : undefined}>

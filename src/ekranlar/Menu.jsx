@@ -3,6 +3,7 @@ import { TL, adetliMi, eklenebilir, ekmekEngelli, ekmekKartlari, ekmekYokMu, kal
 import { SITE } from '../ayarlar';
 import { salataTabani } from '../salata';
 import { git, geri } from '../yonlendirme';
+import { TABLET } from '../tablet';
 import { FotoAd, Gorsel, Ikon, SepetDugmesi, Sayac, Yukleniyor, adGorseldeMi, fotoYolu, UrunAdi } from '../parcalar/parcalar';
 
 // Menü: üstte ana kategori şeridi, altında alt kategori hapları. Aşağı kaydırılır.
@@ -32,7 +33,7 @@ export default function Menu({ menu, katKey, sepet, ekle, azalt, sepetAdet, sepe
       .map((a) => ({ ...a, urunler: a.key === 'yap' ? [] : urunler
         .filter((u) => (altlar.length === 1 && a.key === '_') || u.alt === a.key)
         // Tükenenler kendi alt kategorisinin sonuna
-        .map((u, i) => [u, i]).sort((x, y) => (hepsiYok(x[0]) - hepsiYok(y[0])) || x[1] - y[1]).map(([u]) => u) }))
+        .map((u, i) => [u, i]).sort((x, y) => (!TABLET && hepsiYok(x[0]) - hepsiYok(y[0])) || x[1] - y[1]).map(([u]) => u) }))
       .filter((g) => g.key === 'yap' || g.urunler.length > 0);
   }, [kat, menu]);
 
@@ -321,7 +322,7 @@ function UrunKarti({ u, sepet, ekle: ekleDogrudan, azalt }) {
   const dolu = eklenebilir(sepet, u, 'tam') <= 0;
   const rozet = kalanRozeti(u);
   return (
-    <div className={`urun-karti ${tk ? 'tukendi' : ''}`}>
+    <div className={`urun-karti ${tk ? 'tukendi' : ''}`} data-tk={u.key}>
       <div className="urun-karti-ust">
         <button type="button" className="urun-karti-foto" onClick={() => git(`/urun/${encodeURIComponent(u.key)}`)} aria-label={`${u.ad} ayrıntısı`}>
           <Gorsel src={u.foto} ad={u.ad} />
@@ -376,7 +377,7 @@ function YemekSatiri({ u, sepet, ekle, azalt, kart = false, tasan = false }) {
   const ekleVeyaSor = (p) => (u.secenekler?.length ? git(`/urun/${encodeURIComponent(u.key)}/${p}`) : ekle(u, p));
   const tk = hepsiYok(u);
   return (
-    <div className={`yemek-satiri ${kart ? 'yemek-kart' : ''} ${tasan ? 'yemek-tasan' : ''} ${tk ? 'tukendi' : ''}`}>
+    <div className={`yemek-satiri ${kart ? 'yemek-kart' : ''} ${tasan ? 'yemek-tasan' : ''} ${tk ? 'tukendi' : ''}`} data-tk={u.key}>
       <button type="button" className="yemek-foto" onLoadCapture={tasan ? zeminiBeyazlat : undefined} onClick={() => git(`/urun/${encodeURIComponent(u.key)}`)} aria-label={`${u.ad} ayrıntısı`}>
         <Gorsel src={u.foto} ad={u.ad} />
         {rozet && <span className="adet-rozet">{rozet}</span>}
@@ -394,7 +395,7 @@ function YemekSatiri({ u, sepet, ekle, azalt, kart = false, tasan = false }) {
             const kalan = sandvic || rozet ? null : stokKalan(u, p); // hap fotoğraftaysa burada tekrar yazmaz
             if (yok && !adet) {
               return (
-                <div key={p} className="porsiyon">
+                <div key={p} className="porsiyon" data-tk={`${u.key}|${p}`}>
                   <button type="button" className="porsiyon-hap porsiyon-yok" disabled>
                     <span>{ad}</span>
                     <b>Tükendi</b>
@@ -403,7 +404,7 @@ function YemekSatiri({ u, sepet, ekle, azalt, kart = false, tasan = false }) {
               );
             }
             return (
-              <div key={p} className={`porsiyon ${adet ? 'secili' : ''}`}>
+              <div key={p} className={`porsiyon ${adet ? 'secili' : ''}`} data-tk={`${u.key}|${p}`}>
                 {adet > 0 ? (
                   <Sayac adet={adet} artiPasif={!sandvic && eklenebilir(sepet, u, p) <= 0} onArti={() => ekleVeyaSor(p)} onEksi={() => azalt(u.key, p)} />
                 ) : (
