@@ -35,6 +35,17 @@ const w = M.whatsappMesaji({ kod: 7, sepet: s, musteri: mus, odemeAd: 'Nakit', n
 assert.ok(w.startsWith('Merhaba Perpa Sandviç, ') && w.includes('*Sipariş No: 7*') && w.includes('*Adres:* A5 ') && w.endsWith('Teşekkürler'));
 assert.ok(!/\p{Extended_Pictographic}/u.test(w), 'mesajda emoji yok');
 assert.equal(new URL(M.whatsappLinki('905510086248', w)).searchParams.get('text'), w, 'link mesajı aynen taşır');
+{
+  const bm = M.bilgisayarMesaji(w);
+  const tek = bm.replace(/\s+/g, ' '); // WhatsApp satırları birleştirirse
+  assert.ok(tek.includes('verdim. | *Sipariş No: 7* | *') && tek.includes('→ Not: acısız | ') && tek.includes(' | *Ödeme:* Nakit | *Adres:* A5 ') && tek.endsWith(' | Teşekkürler'), tek);
+  assert.ok(!tek.includes('•') && !/\p{Extended_Pictographic}/u.test(tek));
+  assert.equal(new URL(M.whatsappLinki('905510086248', w, true)).searchParams.get('text'), bm);
+  const mi = (userAgent, maxTouchPoints = 0) => M.bilgisayarMi({ userAgent, maxTouchPoints });
+  assert.ok(mi('Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/140') && mi('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Safari'));
+  assert.ok(!mi('Mozilla/5.0 (Linux; Android 15) Chrome/140 Mobile') && !mi('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0)') && !mi('Mozilla/5.0 (Macintosh)', 5) && !M.bilgisayarMi(undefined));
+  console.log(tek);
+}
 assert.ok(w.includes('Francala, Kaşar ×2, Domates') && w.includes('Not: acısız'));
 assert.ok(M.acikMi(new Date(Date.UTC(2026, 0, 1, 6)), '08:00', '17:00') && !M.acikMi(new Date(Date.UTC(2026, 0, 1, 14, 5)), '08:00', '17:00'));
 // Çalışma saati: İstanbul saatiyle (UTC+3), noktalı yazım, elle kapatma

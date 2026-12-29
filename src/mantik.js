@@ -352,7 +352,25 @@ export function whatsappMesaji({ kod, sepet, musteri, odemeAd, not }) {
   ].join('\n');
 }
 // wa.me kısa linki yönlendirirken emojileri bozuyor (müşteri notundakiler dahil); doğrudan asıl adres kullanılır
-export const whatsappLinki = (no, mesaj) => `https://api.whatsapp.com/send?phone=${no}&text=${encodeURIComponent(mesaj)}`;
+export const whatsappLinki = (no, mesaj, bilgisayar = bilgisayarMi()) => `https://api.whatsapp.com/send?phone=${no}&text=${encodeURIComponent(bilgisayar ? bilgisayarMesaji(mesaj) : mesaj)}`;
+
+// Bilgisayardaki WhatsApp satır sonlarını silebiliyor: bölümler | ile, ürün ayrıntıları → ile ayrılır (tek paragraf olsa da okunur).
+// Satır sonu da \r\n gider; koruyan WhatsApp'larda her bölüm kendi satırında kalır. Telefondaki mesaj değişmez.
+export function bilgisayarMesaji(mesaj) {
+  let urunde = false; // "• ürün" satırından sonraki boş satıra kadar olanlar o ürünün ayrıntısı
+  return mesaj.split(/\r?\n/).flatMap((satir) => {
+    const s = satir.trim();
+    if (!s) { urunde = false; return []; }
+    if (s.startsWith('• ')) { urunde = true; return [`| ${s.slice(2)}`]; }
+    return [`${urunde ? '→' : '|'} ${s}`];
+  }).join('\r\n').replace(/^\| /, '');
+}
+export function bilgisayarMi(n = globalThis.navigator) {
+  const ua = n?.userAgent || '';
+  if (/Android|iPhone|iPad|iPod|Mobile/i.test(ua)) return false;
+  if (/Macintosh/.test(ua) && n.maxTouchPoints > 1) return false; // iPad kendini Mac gibi tanıtır
+  return /Windows NT|Macintosh|X11|CrOS/.test(ua);
+}
 
 // ---- Çalışma saati (her zaman İstanbul saatiyle; müşterinin telefon saati / saat dilimi önemli değil) ----
 // "15:30", "15.30", "15,30", "1530", "15" gibi yazımları dakikaya çevirir; okunamazsa null
