@@ -71,12 +71,12 @@ const ORTUCU_SINIR = 13;
 
 // Sarkan dilimler (kaşar, çedar): görselin üstünde ince bir dilim bandı, altında sarkan üçgen uçlar var.
 // Bandın alt kenarı (px) altındaki kata (ya da alt ekmeğin kabuğuna) oturur, uçlar alttakinin üstüne sarkar.
-const SARKAN = { kasar: 13, cedar: 13 }; // bant ince: ekmeğin içinde kalan düz gövde az görünsün (Hasret, 21 Aralık)
+const SARKAN = { kasar: 13, cedar: 13, mozzarella: 100 }; // mozzarella: erimiş, damlaları alttaki katın üstüne akar (Hasret, 30 Aralık) // bant ince: ekmeğin içinde kalan düz gövde az görünsün (Hasret, 21 Aralık)
 
 // Köfte animasyonda hep tek kat: ikinci kat ya da arkaya dolgu kopyası çizilmez (Hasret, 30 Aralık)
-const TEK_KAT = { kofte: true };
+const TEK_KAT = { kofte: true, mozzarella: true };
 
-const gorselYolu = (ad) => `/sandvic/kat/${ad}.webp?v=11`;
+const gorselYolu = (ad) => `/sandvic/kat/${ad}.webp?v=12`;
 
 // Katların yerini hesaplar. secim: [{ key, ad, adet }]. Dönen: { katlar: [{ key, src, x, alt, w, h, z }], yukseklik }
 export function sandvicDiz(ekmek, secim, mod = 'acik') {
