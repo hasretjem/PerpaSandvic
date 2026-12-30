@@ -123,7 +123,9 @@ export default function App() {
       break;
     case 'urun':
       ekran = menu?.urunler.find((x) => x.key === rota.key)?.tip === 'sandvic'
-        ? <UrunSandvic key={`${rota.key}-${rota.boy}`} {...ortak} urunKey={rota.key} boyBaslangic={rota.boy} sepeteKoySandvic={sepeteKoySandvic} />
+        ? (menu?.urunler?.find((x) => x.key === rota.key)?.yapla
+          ? <Yap key={`s-${rota.key}`} {...ortak} boyBaslangic={rota.boy} sablon={menu.urunler.find((x) => x.key === rota.key)} sepeteKoySandvic={sepeteKoySandvic} />
+          : <UrunSandvic key={`${rota.key}-${rota.boy}`} {...ortak} urunKey={rota.key} boyBaslangic={rota.boy} sepeteKoySandvic={sepeteKoySandvic} />)
         : <Urun key={`${rota.key}-${rota.boy}`} {...ortak} urunKey={rota.key} porsiyonBaslangic={rota.boy} sepeteKoy={ekle} sepeteKoyKalem={sepeteKoyByo} />;
       break;
     case 'yap':
