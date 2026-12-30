@@ -1307,3 +1307,8 @@ button.yap-kart2:active { transform: scale(.985); }
 .urun-alt-ust .son-adet { flex: none; white-space: nowrap; }
 @media (max-width: 400px) { .urun-alt-ust { gap: 6px; } .urun-alt-ust .ikinci-dugme { padding: 0 10px; font-size: 16px; } .urun-alt-ust .son-adet { margin-right: 0; padding: 3px 7px; } .urun-alt-ust .sayac.buyuk button { width: 46px; } }
 @media (max-width: 379px) { .odeme-izgara { gap: 8px; } .odeme { gap: 7px; padding: 8px 7px; font-size: 14.5px; } .odeme .odeme-logo { width: 34px; height: 34px; } }
+
+/* Hazır sandviçte malzemeye dokununca çıkar (üstü çizili, soluk); fiyat düşmez (Hasret, 30 Aralık) */
+.hap-dugme { border: 0; font-family: inherit; font-weight: 600; color: var(--kahve); cursor: pointer; }
+.hap-dugme.cikti { text-decoration: line-through; opacity: .45; filter: grayscale(1); }
+.haplar-ipucu { font-size: 13px; color: var(--soluk, #8a7a6a); margin: -2px 0 6px; }

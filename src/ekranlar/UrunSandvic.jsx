@@ -15,6 +15,7 @@ export default function UrunSandvic({ menu, urunKey, boyBaslangic, sepeteKoySand
   const [ekmekKod, setEkmekKod] = useState(() => (boyBaslangic && u && ekmekKartlari(menu, u).find((k) => k.boy === boyBaslangic && !ekmekEngelli(k))?.kod) || null);
   const [secim, setSecim] = useState({});
   const [ekstra, setEkstra] = useState({});
+  const [cikar, setCikar] = useState([]); // dokunulan malzeme çıkarılır (fiyat düşmez), tekrar dokununca geri gelir
   const [adetSec, setAdet] = useState(1);
   const [not, setNot] = useState('');
   const [notAcik, setNotAcik] = useState(false);
@@ -70,7 +71,7 @@ export default function UrunSandvic({ menu, urunKey, boyBaslangic, sepeteKoySand
   const secilenEkstra = Object.entries(ekstra).filter(([, a]) => a > 0);
   const ekstraFiyat = (m) => m.fiyat?.[boy || 'buyuk'] ?? m.fiyat?.normal;
   const ekstraTutar = secilenEkstra.reduce((t, [k, a]) => { const m = ekstraListe.find((x) => x.key === k); return t + (m ? (Number(ekstraFiyat(m)) || 0) * a : 0); }, 0);
-  const kalem = boy ? sandvicKalemi(u, boy, secim, ekstra, menu.byo, not, ekmek) : null;
+  const kalem = boy ? sandvicKalemi(u, boy, secim, ekstra, menu.byo, not, ekmek, (u.malzemeler || []).filter((m) => cikar.includes(m))) : null;
   const toplam = kalem ? kalem.birim * adet : 0;
   const musait = !tukendiMi(u) && !ekmekYokMu(menu, u);
   const adFotoda = adGorseldeMi(u);
@@ -117,20 +118,24 @@ export default function UrunSandvic({ menu, urunKey, boyBaslangic, sepeteKoySand
             <h1>{u.ad}</h1>
           </div>
         )}
+        {u.malzemeler?.length > 0 && <div className="haplar-ipucu">İstemediğin malzemeye dokun, çıkaralım.</div>}
         {u.malzemeler?.length > 0 && (
           <div className="haplar" ref={haplarRef}>
             {u.malzemeler.map((m, i) => {
               const renk = { background: HAP_RENK[i % HAP_RENK.length] };
+              const yok = cikar.includes(m);
+              const dokun = () => setCikar((c) => (c.includes(m) ? c.filter((x) => x !== m) : [...c, m]));
+              const hap = <button type="button" className={`hap hap-dugme ${yok ? 'cikti' : ''}`} style={renk} onClick={dokun} aria-pressed={yok} title={yok ? 'Geri ekle' : 'Çıkar'}>{m}</button>;
               // Ekmek boyunda iki kez konan malzeme: çerçeve içinde "2×" + tek hap
               const n = (u.haplarBoy?.[boy || 'normal'] || {})[m] || 0;
-              if (n >= 2) {
+              if (n >= 2 && !yok) {
                 return (
                   <span key={`${m}-${boy}`} className="hap-cift" aria-label={`${n} porsiyon ${m}`}>
-                    <b>{n}×</b><span className="hap" style={renk}>{m}</span>
+                    <b>{n}×</b>{hap}
                   </span>
                 );
               }
-              return <span key={m} className="hap" style={renk}>{m}</span>;
+              return <span key={m}>{hap}</span>;
             })}
           </div>
         )}

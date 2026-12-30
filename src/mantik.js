@@ -113,7 +113,8 @@ export function ekmekKartlari(menu, urun) {
 }
 
 // Online sandviç: soru cevapları ve ekstra malzemelerle; ekmek: seçilen ekmek kartı
-export function sandvicKalemi(urun, boy, secimler, ekstralar, byo, not, ekmek) {
+// cikar: müşterinin çıkardığı malzeme adları (fiyat düşmez); mutfak görsün diye nota da yazılır
+export function sandvicKalemi(urun, boy, secimler, ekstralar, byo, not, ekmek, cikar = []) {
   const ek = Object.entries(ekstralar || {}).filter(([, a]) => a > 0).map(([key, adet]) => {
     const m = (byo?.malzemeler || []).find((x) => x.key === key);
     return { key, ad: m?.ad || key, adet, fiyat: Number(m?.fiyat?.[boy]) || 0 };
@@ -128,7 +129,9 @@ export function sandvicKalemi(urun, boy, secimler, ekstralar, byo, not, ekmek) {
       return { index: q.index, soru: q.soru, id: sec.id, ad: sec.ad };
     }),
     ekstralar: ek.map(({ key, ad, adet }) => ({ key, ad, adet })),
-    birim: Math.round(birim * 100) / 100, adet: 1, not: (not || '').trim(),
+    ...(cikar.length ? { cikar: [...cikar] } : {}),
+    birim: Math.round(birim * 100) / 100, adet: 1,
+    not: [cikar.length ? `Çıkar: ${cikar.join(', ')}` : '', (not || '').trim()].filter(Boolean).join(' · '),
   };
 }
 
