@@ -73,6 +73,9 @@ const ORTUCU_SINIR = 13;
 // Bandın alt kenarı (px) altındaki kata (ya da alt ekmeğin kabuğuna) oturur, uçlar alttakinin üstüne sarkar.
 const SARKAN = { kasar: 13, cedar: 13 }; // bant ince: ekmeğin içinde kalan düz gövde az görünsün (Hasret, 21 Aralık)
 
+// Köfte animasyonda hep tek kat: ikinci kat ya da arkaya dolgu kopyası çizilmez (Hasret, 30 Aralık)
+const TEK_KAT = { kofte: true };
+
 const gorselYolu = (ad) => `/sandvic/kat/${ad}.webp?v=11`;
 
 // Katların yerini hesaplar. secim: [{ key, ad, adet }]. Dönen: { katlar: [{ key, src, x, alt, w, h, z }], yukseklik }
@@ -81,13 +84,13 @@ export function sandvicDiz(ekmek, secim, mod = 'acik') {
   const on = ekmek.kucuk ? 'k' : 'b';
   const altAd = `ekmek-${ekmek.ad}-alt`;
   // Sarkan dilimler (kaşar, çedar) kabuğa oturur, alttan iç yüz zaten çizilmez: örtücü sayılır, yerinde kalır
-  const ortu = (gorsel) => (SARKAN[gorsel] ? [0, 0] : ORTU[`${ekmek.ad}|${gorsel}`] || [0, 999]);
+  const ortu = (gorsel) => (SARKAN[gorsel] || TEK_KAT[gorsel] ? [0, 0] : ORTU[`${ekmek.ad}|${gorsel}`] || [0, 999]);
   const ustAd = `ekmek-${ekmek.ad}-ust`;
   const malz = [];
   secim.forEach((s) => {
     const k = malzemeKati(s.ad);
     if (!k || !KAT_OLCU[`${on}-${k.gorsel}`]) return;
-    const tekrar = k.sira < SUREN_SIRA ? 1 : Math.min(2, s.adet || 1);
+    const tekrar = k.sira < SUREN_SIRA || TEK_KAT[k.gorsel] ? 1 : Math.min(2, s.adet || 1);
     for (let i = 0; i < tekrar; i += 1) malz.push({ key: i ? `${s.key}#${i}` : s.key, ad: `${on}-${k.gorsel}`, gorsel: k.gorsel, sira: k.sira + i * 0.01, kalinlik: k.kalinlik });
   });
   malz.sort((a, b) => a.sira - b.sira);
