@@ -32,6 +32,7 @@ const KATLAR = [
   [/salatal[ıi]k/, 'salatalik', 51, 24],
   [/biber/, 'tatli-biber', 52, 26], // tezgahtaki gibi 3-4 bütün sivri biber, boylamasına
   [/havu[çc]/, 'havuc', 53, 26],
+  [/m[ıi]s[ıi]r/, 'misir', 55, 18],
   [/lahana/, 'kirmizi-lahana', 54, 26],
   [/[çc]ekirdekli/, 'cekirdekli-siyah-zeytin', 60, 30],
   [/siyah.*zeytin|zeytin.*siyah/, 'kesik-siyah-zeytin', 60, 18],
