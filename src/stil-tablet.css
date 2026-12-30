@@ -34,3 +34,21 @@
 .tablet .urun-izgara { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .tablet .urun-izgara .kisa, .tablet .urun-izgara .yemek-kisa { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .tablet .yemek-kart:has(.gorsel.bos) .yemek-foto { display: none; }
+
+/* Ekmek seçimi: fotoğrafsız ince şerit (Hasret, 30 Aralık). Kendin yapta sayfa baştan sitedeki kaydırılmış hâlde açılır */
+.tablet .yap-sayfa { --yarim: 0px; }
+.tablet .fotosuz .ekmek-4 { gap: 8px; }
+.tablet .fotosuz .ekmek-4-grup { gap: 6px; padding: 0; background: none; }
+.tablet .fotosuz .ekmek-4-grup button, .tablet .fotosuz .ekmek-4-grup button.on { min-height: 0; padding: 0; background: none; box-shadow: none; }
+.tablet .fotosuz .ekmek-4-alt { min-height: 58px; padding: 6px 4px; gap: 2px; border-radius: 12px; }
+.tablet .fotosuz .ekmek-4-ad { font-size: 17px; line-height: 1.05; }
+.tablet .fotosuz .ekmek-4-grup button small { font-size: 13px; }
+.tablet .fotosuz .ekmek-4-fiyat { font-size: 15px; font-weight: 800; color: inherit; }
+.tablet .ekmek-sec .ekmek-secim2.fotosuz { margin-top: 2px; }
+
+/* Hazır sandviç kartları: fiyat tek satırda, malzemeler kesilmeden alt alta (tezgahtar içine girmeden sayabilsin) */
+.tablet .sandvic-fiyat { white-space: nowrap; font-size: 18px; }
+.tablet .sandvic-fiyat small { margin: 0 1px; }
+.tablet .urun-izgara .kisa.malzeme-alt { display: flex; flex-direction: column; gap: 1px; -webkit-line-clamp: unset; overflow: visible; font-size: 15px; line-height: 1.25; color: var(--kahve); }
+.tablet .malzeme-alt > span { display: block; }
+.tablet .malzeme-alt .iki-kat { margin-left: 4px; margin-right: 0; }

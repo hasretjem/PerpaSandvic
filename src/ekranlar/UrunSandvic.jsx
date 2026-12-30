@@ -3,7 +3,8 @@ import { TL, ekmekEklenebilir, ekmekEngelli, ekmekKartlari, ekmekYokMu, sandvicK
 import EkmekSecici, { useEkmekSayaci } from '../parcalar/EkmekSecici';
 import MalzemeKart from '../parcalar/MalzemeKart';
 import { git, geri } from '../yonlendirme';
-import { EKLE, sepeteGit, eklenince } from '../tablet';
+import { EKLE, TABLET, sepeteGit, eklenince } from '../tablet';
+import EkmekDugmeleri from '../parcalar/EkmekDugmeleri';
 import { FotoAd, FotoBuyuk, Gorsel, Ikon, NotPenceresi, Pencere, Sayac, adGorseldeMi } from '../parcalar/parcalar';
 
 const HAP_RENK = ['#FDE9D6', '#E9F1DF', '#FCEFC9', '#F6DDD2', '#E6EEF6', '#F3E3EE'];
@@ -136,7 +137,10 @@ export default function UrunSandvic({ menu, urunKey, boyBaslangic, sepeteKoySand
 
         <div className={`ekmek-sec ${titre ? 'titre' : ''}`} key={titre}>
           <span className={`ekmek-sec-baslik ${ekmek ? 'secili' : ''}`}>{ekmek ? ekmek.ad : 'Ekmeğinizi seçin'}</span>
-          <EkmekSecici kartlar={kartlar} secili={ekmek?.kod} sec={(k) => setEkmekKod(k.kod)} fiyat={(k) => TL(u.boylar[k.boy].fiyat)} dolu={dolu} />
+          {/* Tezgah tabletinde ekmek fotoğrafları yok: dört ekmek ince bir şeritte, fiyatıyla */}
+          {TABLET
+            ? <EkmekDugmeleri kartlar={kartlar} secili={ekmek?.kod} sec={(k) => setEkmekKod(k.kod)} fiyat={(k) => TL(u.boylar[k.boy].fiyat)} dolu={dolu} fotosuz />
+            : <EkmekSecici kartlar={kartlar} secili={ekmek?.kod} sec={(k) => setEkmekKod(k.kod)} fiyat={(k) => TL(u.boylar[k.boy].fiyat)} dolu={dolu} />}
         </div>
 
         {(u.sorular || []).map((q) => (

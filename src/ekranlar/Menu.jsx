@@ -295,7 +295,9 @@ function SandvicKarti({ u, sepet, menu, genis }) {
       </button>
       <button type="button" className="sandvic-karti-alt sandvic-karti-yazi" onClick={ac}>
         {!adFotoda && <span className="isim">{u.ad}</span>}
-        {(u.kisa || u.malzemeler?.length > 0) && <span className="kisa">{u.kisa || <MalzemeYazisi u={u} />}</span>}
+        {TABLET && u.malzemeler?.length > 0
+          ? <span className="kisa malzeme-alt"><MalzemeListesi u={u} /></span>
+          : (u.kisa || u.malzemeler?.length > 0) && <span className="kisa">{u.kisa || <MalzemeYazisi u={u} />}</span>}
         {tk ? <span className="tukendi-serit">Tükendi</span> : fiyatlar.length > 0 && !genis && (
           <span className="sandvic-fiyat">{enAz === enCok ? TL(enAz) : <>{TL(enAz)} <small>–</small> {TL(enCok)}</>}</span>
         )}
@@ -433,4 +435,18 @@ function MalzemeYazisi({ u }) {
       {m}
     </span>
   ));
+}
+
+// Tezgah tableti: malzemeler alt alta, her biri tam adıyla; iki kez konan "×2" (yalnız bir ekmek boyundaysa hangisi olduğu da yazar)
+function MalzemeListesi({ u }) {
+  const kat = (m) => {
+    const k = u.haplarBoy?.normal?.[m] || 0;
+    const b = u.haplarBoy?.buyuk?.[m] || 0;
+    if (k < 2 && b < 2) return null;
+    if (k === b) return `×${k}`;
+    if (b < 2) return `×${k} küçükte`;
+    if (k < 2) return `×${b} büyükte`;
+    return `×${k} küçük, ×${b} büyük`;
+  };
+  return u.malzemeler.map((m) => <span key={m}>{m}{kat(m) && <b className="iki-kat">{kat(m)}</b>}</span>);
 }

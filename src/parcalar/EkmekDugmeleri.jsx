@@ -10,7 +10,8 @@ export const ekmekGram = (k) => (k.boy === 'buyuk' ? (turOf(k) === 'kepek' ? 130
 // "Domatesli Fesleğenli" → iki satır: son kelime alta iner, dört kartta satırlar aynı hizada durur
 export const ikiSatir = (ad) => { const p = String(ad || '').trim().split(/\s+/); const son = p.pop(); return [p.join(' '), son]; };
 
-export default function EkmekDugmeleri({ kartlar, secili, sec, dolu }) {
+// fotosuz (tezgah tableti): ekmek fotoğrafları yok, dört ekmek üstte ince bir şerit; fiyat verilirse kartta yazar
+export default function EkmekDugmeleri({ kartlar, secili, sec, dolu, fotosuz = false, fiyat = null }) {
   const [uyari, setUyari] = useState(null);
   useEffect(() => {
     if (!uyari) return undefined;
@@ -23,7 +24,7 @@ export default function EkmekDugmeleri({ kartlar, secili, sec, dolu }) {
   const uyariKart = kartlar.find((k) => k.kod === uyari);
 
   return (
-    <div className="ekmek-secim2">
+    <div className={`ekmek-secim2 ${fotosuz ? 'fotosuz' : ''}`}>
       <div className="ekmek-4" role="radiogroup" aria-label="Ekmek">
         {gruplar.map((g) => (
           <div className="ekmek-4-grup" key={g[0].boy}>
@@ -40,11 +41,11 @@ export default function EkmekDugmeleri({ kartlar, secili, sec, dolu }) {
                   data-tk={`${k.ekmekKey}|${k.boy}`}
                   onClick={() => (engel ? setUyari(k.kod) : on ? null : sec(k))}
                 >
-                  <i className="ekmek-4-zemin z1" /><i className="ekmek-4-zemin z2" /><i className="ekmek-4-zemin z3" />
-                  <span className="ekmek-yarim" aria-hidden="true"><img src={`/ekmek/${k.kod}.webp?v=2`} alt="" draggable="false" /></span>
+                  {!fotosuz && <><i className="ekmek-4-zemin z1" /><i className="ekmek-4-zemin z2" /><i className="ekmek-4-zemin z3" />
+                  <span className="ekmek-yarim" aria-hidden="true"><img src={`/ekmek/${k.kod}.webp?v=2`} alt="" draggable="false" /></span></>}
                   <span className="ekmek-4-alt">
                   <span className="ekmek-4-ad">{ust && <>{ust}<br /></>}{alt}</span>
-                  <small>{ekmekGram(k)} gram</small>
+                  {fiyat ? <small><b className="ekmek-4-fiyat">{fiyat(k)}</b> · {ekmekGram(k)} g</small> : <small>{ekmekGram(k)} gram</small>}
                   {kalan != null ? <b className="sure">{kalanDk(kalan)} dk'ya sıcak</b>
                     : engel ? <b>Tükendi</b>
                       : ekmekStok(k) != null && <i className="son-adet">Son {ekmekStok(k)} adet</i>}

@@ -19,12 +19,22 @@ export const TABLET = !!kaynak;
 if (TABLET) document.documentElement.classList.add('tablet');
 
 export const hipposaYolla = (t, veri = {}) => { if (TABLET) window.parent.postMessage({ perpa: 1, t, ...veri }, kaynak); };
+// En son girilen bölüm: sipariş ekranındaki "+ Ürün ekle" oraya döner (sandviçten geldiyse sandviç, yemekse yemek…)
+const BOLUM = { yap: '/menu/sandvic', tabak: '/menu/kahvalti', salata: '/menu/salata' };
+let sonBolum = '/';
+const bolumBul = () => {
+  const p = location.hash.replace(/^#/, '').split('/').filter(Boolean);
+  if (p[0] === 'menu' && p[1]) sonBolum = `/menu/${p[1]}`;
+  else if (BOLUM[p[0]]) sonBolum = BOLUM[p[0]];
+  else if (!p.length) sonBolum = '/';
+};
+if (TABLET) { bolumBul(); window.addEventListener('hashchange', bolumBul); }
 // Tablette sepet yoktur: ürün eklenince Hippos'un sipariş ekranı açılır (içecek, paket mi burada mı, kasaya gönder)
-export const sepeteGit = () => (TABLET ? hipposaYolla('sepeteGit') : git('/sepet'));
+export const sepeteGit = () => (TABLET ? hipposaYolla('sepeteGit', { yol: sonBolum }) : git('/sepet'));
 export const EKLE = TABLET ? 'Siparişe ekle' : 'Sepete ekle';
 export const EKLENDI = TABLET ? 'Eklendi' : 'Sepete eklendi';
 // Kendin yap sayfaları eklemeden sonra sıfırlanır; tablette ayrıca menüye dönülür ve sipariş ekranı açılır
-export const eklenince = (don = true) => { if (!TABLET) return; hipposaYolla('sepeteGit'); if (don) geri(); };
+export const eklenince = (don = true) => { if (!TABLET) return; hipposaYolla('sepeteGit', { yol: sonBolum }); if (don) geri(); };
 export const kisiAc = () => hipposaYolla('kisi');
 
 // Basılı tutma süresi kasadaki satış ekranıyla aynı: 1 sn

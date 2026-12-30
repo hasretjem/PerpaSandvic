@@ -108,8 +108,9 @@ export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepet, sepetAdet
       <div className="yap-kayan" onScroll={kaydir}>
         <div className="yap-ust">
           <SandvicYigin ekmek={ekmek} secim={yiginSecim} kapali={kapali} />
-          <div className="yap-secim yarimli">
-            <EkmekDugmeleri kartlar={kartlar} secili={kart?.kod} sec={(k) => setEkmekKod(k.kod)} dolu={dolu && !eklendi} />
+          {/* Tezgah tabletinde ekmek fotoğrafları yok: ekmek seçimi baştan ince şerit (sitedeki kaydırılmış hâli) */}
+          <div className={`yap-secim ${TABLET ? 'fotosuz' : 'yarimli'}`}>
+            <EkmekDugmeleri kartlar={kartlar} secili={kart?.kod} sec={(k) => setEkmekKod(k.kod)} dolu={dolu && !eklendi} fotosuz={TABLET} />
           </div>
         </div>
 
