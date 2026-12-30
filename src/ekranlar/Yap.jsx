@@ -74,7 +74,18 @@ export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepeteKoySandvic
   const boy = kart?.boy || boyBaslangic || 'buyuk';
   const seciliEkmek = kart?.ekmekKey || null;
   const malzemeler = useMemo(() => hipposSirala((byo?.malzemeler || []).filter((m) => m.fiyat?.[boy] != null), menu, (m) => m.id?.[boy]), [byo, boy, menu]);
-  const kutular = useMemo(() => hipposKutulari(malzemeler, menu, (m) => m.id?.[boy]), [malzemeler, boy, menu]);
+  // Bal Kaymak açılınca çikolata kasadaki ilk boş kutuya (mozzarellanın yanı) gelir; başka yerde o kutu boş kalır (Hasret, 30 Aralık)
+  const balKaymak = !!sablon && /bal.*kaymak/i.test(sade(sablon.ad));
+  const kutuMenu = useMemo(() => {
+    const s = menu?.hipposSira;
+    const cik = balKaymak && s && malzemeler.find((m) => /[çc]ikolata|[çc]okokrem/i.test(m.ad));
+    if (!cik) return menu;
+    const dolu = new Set(malzemeler.filter((m) => m !== cik).map((m) => s[m.id?.[boy]]).filter((x) => x != null));
+    let y = 0;
+    while (dolu.has(y)) y += 1;
+    return { ...menu, hipposSira: { ...s, [cik.id[boy]]: y } };
+  }, [menu, malzemeler, balKaymak, boy]);
+  const kutular = useMemo(() => hipposKutulari(malzemeler, kutuMenu, (m) => m.id?.[boy]), [malzemeler, boy, kutuMenu]);
   // Seçilmiş malzeme sonradan tükenirse seçimden çıkar
   const tukenenSecili = Object.keys(secim).filter((k) => tukendiMi(byo?.malzemeler?.find((m) => m.key === k)));
   useEffect(() => {
