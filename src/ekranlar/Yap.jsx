@@ -80,6 +80,9 @@ export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepeteKoySandvic
     const s = menu?.hipposSira;
     const cik = balKaymak && s && malzemeler.find((m) => /[çc]ikolata|[çc]okokrem/i.test(m.ad));
     if (!cik) return menu;
+    // Mozzarellanın yanında köfte varsa (tablet) Bal Kaymak'ta yer değiştirirler: çikolata yanına, köfte çikolatanın yerine
+    const kofte = malzemeler.find((m) => /k[öo]fte/i.test(m.ad) && s[m.id?.[boy]] != null);
+    if (kofte) return { ...menu, hipposSira: { ...s, [cik.id[boy]]: s[kofte.id[boy]], [kofte.id[boy]]: s[cik.id[boy]] } };
     const dolu = new Set(malzemeler.filter((m) => m !== cik).map((m) => s[m.id?.[boy]]).filter((x) => x != null));
     let y = 0;
     while (dolu.has(y)) y += 1;
