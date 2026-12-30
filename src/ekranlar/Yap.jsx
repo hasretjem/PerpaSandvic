@@ -13,11 +13,13 @@ import { ekmekKati, malzemeGorseli } from '../sandvic';
 // Kendi sandviçini yap: Kahvaltı ve Sandviç'te aynı ekran. Üstte seçilen ekmekle yandan kesit sandviç:
 // dokunulan malzeme düşüp yerine oturur, sepete eklenince sandviç sıkıca kapanır. Malzemeler aşağı kaydırılınca sandviç
 // küçülmeden yukarı kayar (üst ekmek başlığın altına girer), yukarı dönünce tam görünür. Ekmek: boy + tür düğmeleri.
-export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepet, sepetAdet }) {
+export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepet, sepetAdet, duzenle = null }) {
   const byo = menu?.byo;
-  const [ekmekKod, setEkmekKod] = useState(null);
-  const [secim, setSecim] = useState({});
-  const [not, setNot] = useState('');
+  // Tablet: siparişteki sandviç düzenleniyor; seçimleriyle açılır, kaydedince aynı satır güncellenir
+  const eski = duzenle ? (sepet || []).find((x) => x.uid === duzenle && x.tip === 'byo') : null;
+  const [ekmekKod, setEkmekKod] = useState(() => (eski ? ekmekKartlari(menu).find((k) => k.ekmekKey === eski.ekmek?.key && k.boy === eski.boy)?.kod || null : null));
+  const [secim, setSecim] = useState(() => (eski ? Object.fromEntries((eski.malzemeler || []).map((m) => [m.key, m.adet])) : {}));
+  const [not, setNot] = useState(() => eski?.not || '');
   const [notAcik, setNotAcik] = useState(false);
   const [eklendi, setEklendi] = useState(false);
   const [kapali, setKapali] = useState(false);
@@ -80,7 +82,7 @@ export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepet, sepetAdet
 
   function ekle() {
     if (dolu) return;
-    sepeteKoyByo(byoKalemi(byo, boy, seciliEkmek, secim, not));
+    sepeteKoyByo({ ...byoKalemi(byo, boy, seciliEkmek, secim, not), ...(eski ? { uid: eski.uid } : {}) });
     setEklendi(true);
     setKapali(true);
     setTimeout(() => {
@@ -129,7 +131,7 @@ export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepet, sepetAdet
         <div className="yap-alt-satir">
           <button type="button" className="ikinci-dugme" onClick={() => setNotAcik(true)}><Ikon ad="not" boyut={20} /> {not ? 'Not ✓' : 'Not ekle'}</button>
           <button type="button" className={`ana-dugme ${eklendi ? 'tamam' : ''}`} onClick={ekle} disabled={eklendi || !seciliEkmek || dolu}>
-            {eklendi ? <><Ikon ad="tik" /> {EKLENDI}</> : !seciliEkmek && kartlar.length ? <>Ekmek tükendi</> : dolu ? <>Başka ekmek seçin</> : <>{EKLE} · {TL(fiyat)}</>}
+            {eklendi ? <><Ikon ad="tik" /> {EKLENDI}</> : !seciliEkmek && kartlar.length ? <>Ekmek tükendi</> : dolu ? <>Başka ekmek seçin</> : <>{eski ? 'Kaydet' : EKLE} · {TL(fiyat)}</>}
           </button>
         </div>
       </footer>

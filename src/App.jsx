@@ -89,6 +89,8 @@ export default function App() {
   const azalt = (key, porsiyon) => setSepet((s) => menudenAzalt(s, key, porsiyon));
   const adetDegis = (uid, fark) => setSepet((s) => adetDegistir(s, uid, fark));
   const sepeteKoyByo = (kalem) => setSepet((s) => [...s, kalem]);
+  // Tablette siparişteki sandviç düzenlenir: aynı satır yerinde güncellenir (adedi korunur)
+  const sepetteDegistir = (kalem) => setSepet((s) => (s.some((x) => x.uid === kalem.uid) ? s.map((x) => (x.uid === kalem.uid ? { ...kalem, adet: x.adet } : x)) : [...s, kalem]));
   const sepeteKoySandvic = (kalem, adet) => setSepet((s) => sepeteSandvicKoy(s, kalem, adet));
 
   function tekrarla(siparis) {
@@ -125,7 +127,7 @@ export default function App() {
         : <Urun key={`${rota.key}-${rota.boy}`} {...ortak} urunKey={rota.key} porsiyonBaslangic={rota.boy} sepeteKoy={ekle} sepeteKoyKalem={sepeteKoyByo} />;
       break;
     case 'yap':
-      ekran = <Yap {...ortak} boyBaslangic={rota.boy} sepeteKoyByo={sepeteKoyByo} />;
+      ekran = <Yap key={rota.duz || 'yeni'} {...ortak} boyBaslangic={rota.boy} duzenle={rota.duz} sepeteKoyByo={rota.duz ? sepetteDegistir : sepeteKoyByo} />;
       break;
     case 'tabak':
       ekran = <Tabak {...ortak} sepeteKoyByo={sepeteKoyByo} />;
