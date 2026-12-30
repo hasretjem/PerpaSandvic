@@ -16,7 +16,7 @@ const KATLAR = [
   [/[çc]edd?ar|burger/, 'cedar', 21, 20],
   [/ka[şs]ar/, 'kasar', 20, 20],
   [/beyaz\s*peynir/, 'beyaz-peynir', 22, 26],
-  [/mozzarella/, 'mozzarella', 23, 28], // küçük küp mozzarella (Hasret, 30 Aralık)
+  [/mozzarella/, 'mozzarella', 31, 28], // küçük küp mozzarella; köftenin ve etlerin üstünde (Hasret, 30 Aralık)
   [/kavurma/, 'kavurma', 30, 30],
   [/k[öo]fte/, 'kofte', 30, 30],
   [/ton\s*bal[ıi]/, 'ton-baligi', 29, 30],
