@@ -1249,9 +1249,7 @@ button.yap-kart2:active { transform: scale(.985); }
 .yap-sayfa { --sahne: clamp(150px, 25dvh, 240px); }
 .yap-sayfa .ust-serit { position: relative; z-index: 3; }
 .yap-kayan { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scroll-timeline: --yap block; }
-.yap-kayan .malzeme-izgara { overflow: visible; transition: opacity .3s; }
-.yap-kayan .malzeme-izgara.bekliyor { opacity: .5; }
-.yap-kayan .yap-secim, .yap-kayan .malzeme-izgara { position: relative; z-index: 1; background: var(--krem); }
+.yap-kayan .yap-secim, .yap-kayan .malzeme-bolumlu { position: relative; z-index: 1; background: var(--krem); }
 .yap-ust { position: sticky; top: 0; z-index: 0; pointer-events: none; }
 .yap-ust .sv-sahne { height: var(--sahne); border-bottom: 0; }
 .sv-ic { position: absolute; inset: 0; transform-origin: 50% 0; transform: scale(calc(1 - var(--p, 0))); will-change: transform; }
@@ -1333,3 +1331,27 @@ html:not(.tablet) .not-dugme.var { background: var(--yesil-a); border-color: var
 .urun-sayfa.yanli .urun-foto-alan { flex-basis: 27dvh; }
 .yan-kahvalti h2 { margin: 2px 0 4px; font-size: 21px; color: #7F1D1D; }
 .yan-kahvalti .malzeme-izgara { overflow: visible; padding: 10px 0 16px; }
+
+/* Malzeme bölümleri: düğmeler sayfa kayınca en üstte sabit, yana kaymaz (Hasret, 31 Aralık) */
+.tabak-kayan { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.malzeme-bolumlu .malzeme-izgara { overflow: visible; }
+.malzeme-bolumlu .malzeme { transition: opacity .3s; }
+/* Ekmek seçilmeden yalnız malzemeler soluk; zemin saydamlaşırsa arkadaki kırmızı perde görünür */
+.malzeme-bolumlu.bekliyor .malzeme { opacity: .5; }
+.bolum-cubuk { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 10px; background: var(--krem); border-bottom: 1px solid var(--cizgi); }
+.bolum-cubuk button { flex: 1 1 min(104px, 30%); min-height: 42px; padding: 0 6px; border-radius: 13px; background: #E9DFD0; color: #2A1712; font-weight: 800; font-size: 15.5px; white-space: nowrap; }
+.bolum-cubuk button.on { background: #7F1D1D; color: #fff; }
+.bolum-ad { margin: 0; padding: 14px 14px 0; font-size: 20px; color: #7F1D1D; }
+.yan-kahvalti .bolum-cubuk { margin: 0 -16px; }
+.yan-kahvalti .bolum-ad { padding-left: 0; }
+.yan-kahvalti .malzeme-izgara { padding-bottom: 8px; }
+
+/* Bal Kaymak: "Çikolata ister misiniz?" */
+.cikolata-sor { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 11px; width: 100%; padding: 6px 10px 6px 7px; border-radius: 18px; background: var(--kart); border: 2px solid var(--cizgi); text-align: left; transition: border-color .2s, background .2s; }
+.cikolata-sor .gorsel { width: 50px; height: 50px; }
+.cikolata-sor span { display: flex; flex-direction: column; line-height: 1.2; }
+.cikolata-sor b { font-size: 16.5px; }
+.cikolata-sor small { font-size: 15px; font-weight: 700; color: var(--turuncu-k); }
+.cikolata-sor i { display: inline-flex; align-items: center; gap: 4px; min-height: 38px; padding: 0 12px; border-radius: 12px; background: #7F1D1D; color: #fff; font-style: normal; font-weight: 800; font-size: 15px; }
+.cikolata-sor.on { border-color: var(--yesil-k); background: var(--yesil-a); }
+.cikolata-sor.on i { background: var(--yesil-k); }

@@ -7,6 +7,7 @@ import { EKLE, EKLENDI, TABLET, hipposKutulari, hipposSirala, eklenince } from '
 import { Ikon, NotPenceresi, SiparisBitir } from '../parcalar/parcalar';
 import { SOS_NOTLARI } from '../tercih';
 import MalzemeKart from '../parcalar/MalzemeKart';
+import MalzemeListesi from '../parcalar/MalzemeListesi';
 import SandvicYigin from '../parcalar/SandvicYigin';
 import { KAYAN_CSS } from '../kayan';
 import { ekmekKati, malzemeGorseli } from '../sandvic';
@@ -192,9 +193,10 @@ export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepeteKoySandvic
           {kart?.ad}{secilenler.length ? `: ${secilenler.map(([key, a]) => `${malzemeler.find((x) => x.key === key)?.ad || ''}${a > 1 ? ` ×${a}` : ''}`).join(', ')}` : ''}
         </div>
 
-        <div className={`malzeme-izgara ${ekmekBekliyor ? 'bekliyor' : ''}`}>
-          {malzemeler.map((m, i) => <MalzemeKart key={m.key} m={m} sira={i} kutu={kutular?.[i]} tk={`${m.key}|${boy}`} adet={secim[m.key] || 0} fiyat={m.fiyat[boy]} degis={degistir} />)}
-        </div>
+        <MalzemeListesi
+          liste={malzemeler} kutular={kutular} bekliyor={ekmekBekliyor}
+          kart={(m, i) => <MalzemeKart m={m} sira={i} tk={`${m.key}|${boy}`} adet={secim[m.key] || 0} fiyat={m.fiyat[boy]} degis={degistir} />}
+        />
       </div>
 
       <footer className="yap-alt">

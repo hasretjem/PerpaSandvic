@@ -75,6 +75,7 @@ export default function UrunSandvic({ menu, urunKey, boyBaslangic, sepeteKoySand
   const ekstraListe = (menu.byo?.malzemeler || []).filter((m) => (boy ? m.fiyat?.[boy] != null : m.fiyat?.buyuk != null || m.fiyat?.normal != null));
   const secilenEkstra = Object.entries(ekstra).filter(([, a]) => a > 0);
   const ekstraFiyat = (m) => m.fiyat?.[boy || 'buyuk'] ?? m.fiyat?.normal;
+  const cikolata = /bal.*kaymak/i.test(u.ad) ? ekstraListe.find((m) => /[çc]ikolata|[çc]okokrem|nutella/i.test(m.ad) && !tukendiMi(m) && !(u.malzemeler || []).includes(m.ad)) : null;
   const ekstraTutar = secilenEkstra.reduce((t, [k, a]) => { const m = ekstraListe.find((x) => x.key === k); return t + (m ? (Number(ekstraFiyat(m)) || 0) * a : 0); }, 0);
   const kalem = boy ? sandvicKalemi(u, boy, secim, ekstra, menu.byo, not, ekmek, (u.malzemeler || []).filter((m) => cikar.includes(m))) : null;
   const toplam = kalem ? kalem.birim * adet : 0;
@@ -162,6 +163,15 @@ export default function UrunSandvic({ menu, urunKey, boyBaslangic, sepeteKoySand
             ? <EkmekDugmeleri kartlar={kartlar} secili={ekmek?.kod} sec={(k) => setEkmekKod(k.kod)} fiyat={(k) => TL(u.boylar[k.boy].fiyat)} dolu={dolu} fotosuz />
             : <EkmekSecici kartlar={kartlar} secili={ekmek?.kod} sec={(k) => setEkmekKod(k.kod)} fiyat={(k) => TL(u.boylar[k.boy].fiyat)} dolu={dolu} />}
         </div>
+
+        {/* Bal Kaymak: ekmeğin altında çikolata önerisi; tutarı ekstra malzemedeki fiyatı (Hasret, 31 Aralık) */}
+        {cikolata && (
+          <button type="button" className={`cikolata-sor ${ekstra[cikolata.key] ? 'on' : ''}`} aria-pressed={!!ekstra[cikolata.key]} onClick={() => degis(cikolata.key, ekstra[cikolata.key] ? -5 : 1)}>
+            <Gorsel src={cikolata.foto} ad={cikolata.ad} yuvarlak dekupe={cikolata.dekupe} zemin={cikolata.dekupe ? cikolata.zemin : undefined} />
+            <span><b>Çikolata ister misiniz?</b><small>+{TL(ekstraFiyat(cikolata))}</small></span>
+            <i>{ekstra[cikolata.key] ? <><Ikon ad="tik" boyut={18} renk="#fff" /> Eklendi</> : <><Ikon ad="arti" boyut={18} renk="#fff" /> Ekle</>}</i>
+          </button>
+        )}
 
         {(u.sorular || []).map((q) => (
           <div key={q.index} className="sandvic-soru" data-soru={q.index}>

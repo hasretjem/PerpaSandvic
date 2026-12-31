@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { TL, tabakFiyat, tabakKalemi } from '../mantik';
 import { git, geri } from '../yonlendirme';
 import { EKLE, EKLENDI } from '../tablet';
@@ -12,6 +12,7 @@ export default function Tabak({ menu, sepeteKoyByo, sepetAdet }) {
   const [not, setNot] = useState('');
   const [notAcik, setNotAcik] = useState(false);
   const [eklendi, setEklendi] = useState(false);
+  const kayanRef = useRef(null);
   const malzemeler = tabak?.malzemeler || [];
   const fiyat = tabakFiyat(tabak, secim);
   const secilenler = Object.entries(secim).filter(([, a]) => a > 0);
@@ -22,7 +23,7 @@ export default function Tabak({ menu, sepeteKoyByo, sepetAdet }) {
   function ekle() {
     sepeteKoyByo(tabakKalemi(tabak, secim, not));
     setEklendi(true);
-    setTimeout(() => { setEklendi(false); setSecim({}); setNot(''); }, 1200);
+    setTimeout(() => { setEklendi(false); setSecim({}); setNot(''); kayanRef.current?.scrollTo({ top: 0, behavior: 'smooth' }); }, 1200);
   }
 
   return (
@@ -52,7 +53,7 @@ export default function Tabak({ menu, sepeteKoyByo, sepetAdet }) {
               })}
           </div>
 
-          <Kahvaltiliklar menu={menu} secim={secim} degis={degistir} arti="" />
+          <div className="tabak-kayan" ref={kayanRef}><Kahvaltiliklar menu={menu} secim={secim} degis={degistir} arti="" /></div>
 
           <footer className="yap-alt">
             {not && <p className="urun-not">Notun: {not}</p>}

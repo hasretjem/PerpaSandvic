@@ -354,3 +354,11 @@ console.log('kalan hapı testleri geçti ✓');
   assert.deepEqual(Object.keys(t(menu.tabak, { 't:1': 2, 't:2': 1 })), ['t:1']);
   console.log('yanında kahvaltı testleri geçti ✓');
 }
+{
+  const { malzemeGrubu: g, malzemeBolumleri: b } = await import('../src/malzemeGrup.js');
+  const bek = { 'Zeytin Ezmesi': 'surme', 'Kesik Siyah Zeytin': 'sebze', 'Krem Peynir': 'surme', 'Beyaz Peynir': 'peynir', 'Eski Kaşar': 'peynir', 'Amerikan Salatası': 'surme', Bal: 'tatli', Kaymak: 'tatli', 'Çikolata': 'tatli',
+    'Ton Balığı': 'et', 'Dana Jambon': 'et', 'Köfte': 'et', 'Soya Soslu Tavuk': 'et', 'Sosis Patates Biber': 'et', 'Haşlanmış Yumurta': 'et', 'Tatlı Biber': 'sebze', 'Mısır': 'sebze', 'KIVIRCIK': 'sebze', 'Çedar': 'peynir', 'Tereyağı': 'surme', 'Simit': 'diger' };
+  Object.entries(bek).forEach(([ad, k]) => assert.equal(g({ ad }), k, ad));
+  assert.deepEqual(b([{ ad: 'Bal' }, { ad: 'Roka' }, { ad: 'Domates' }]).map((x) => [x.key, x.uyeler.length]), [['sebze', 2], ['tatli', 1]]);
+  console.log('malzeme bölümü testleri geçti ✓');
+}

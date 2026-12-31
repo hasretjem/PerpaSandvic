@@ -13,6 +13,8 @@
 .tablet .yap-sayfa .malzeme-rozet, .tablet .yan-kahvalti .malzeme-rozet { right: calc(50% - 56px); }
 .tablet .yap-sayfa .malzeme-eksi, .tablet .yan-kahvalti .malzeme-eksi { left: calc(50% - 56px); }
 
+.tablet .bolum-cubuk button { min-height: 50px; font-size: 19px; }
+
 /* Tezgahtar: ürüne 1 sn basılı tutunca tükendi. Kapalı düğme de basmayı yutmasın ki tekrar açılabilsin */
 .tablet [data-tk] button:disabled { pointer-events: none; }
 .tablet .tk-basili { transform: scale(.94); opacity: .55; transition: transform 1s linear, opacity 1s linear; }

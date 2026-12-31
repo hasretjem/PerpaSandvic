@@ -1,4 +1,5 @@
 import MalzemeKart from './MalzemeKart';
+import MalzemeListesi from './MalzemeListesi';
 import { tukendiMi } from '../mantik';
 import { TABLET, hipposKutulari, hipposSirala } from '../tablet';
 
@@ -9,9 +10,10 @@ export default function Kahvaltiliklar({ menu, secim, degis, arti }) {
     .sort((x, y) => (!TABLET && tukendiMi(x[0]) - tukendiMi(y[0])) || x[1] - y[1]).map(([m]) => m);
   const kutular = hipposKutulari(liste, menu, (m) => m.id);
   return (
-    <div className="malzeme-izgara">
-      {liste.map((m, i) => <MalzemeKart key={m.key} m={m} sira={i} kutu={kutular?.[i]} tk={m.key} adet={secim[m.key] || 0} fiyat={m.fiyat} degis={degis} arti={arti} />)}
-    </div>
+    <MalzemeListesi
+      liste={liste} kutular={kutular}
+      kart={(m, i) => <MalzemeKart m={m} sira={i} tk={m.key} adet={secim[m.key] || 0} fiyat={m.fiyat} degis={degis} arti={arti} />}
+    />
   );
 }
 // Seçim: en çok 5 adet, sıfıra inen çıkar
