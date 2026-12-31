@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { TL } from '../mantik';
 import { geri, git, useKatman } from '../yonlendirme';
 import { TABLET, sepeteGit } from '../tablet';
+import { hazirNotDegis, hazirNotVar } from '../tercih';
 
 // ---- İkonlar (çizgi ikonlar, emoji yok) ----
 const ikonYol = {
@@ -107,7 +108,29 @@ export function Pencere({ acik, kapat, baslik, children, alt }) {
   );
 }
 
-export function NotPenceresi({ acik, kapat, deger, kaydet, baslik = 'Not ekle' }) {
+// Dokununca nota eklenen / çıkan hazır kısa notlar; tezgah tabletinde yok
+export function HazirNotlar({ liste, not, degis, enUzun }) {
+  if (TABLET || !liste?.length) return null;
+  return (
+    <div className="hazir-notlar">
+      {liste.map((ad) => {
+        const on = hazirNotVar(not, ad);
+        return <button type="button" key={ad} className={`tercih-hap ${on ? 'on' : ''}`} aria-pressed={on} onClick={() => degis(hazirNotDegis(not, ad, enUzun))}>{ad}</button>;
+      })}
+    </div>
+  );
+}
+
+// Kendin yap sayfalarının sağ üstü: sitede sepet, tezgah tabletinde sipariş ekranını açan düğme
+export function SiparisBitir({ adet }) {
+  return (
+    <button type="button" className={TABLET ? 'tablet-bitir' : 'ust-sepet'} onClick={() => sepeteGit()} aria-label={TABLET ? 'Siparişi bitir' : 'Sepete git'}>
+      {TABLET ? <>Siparişi bitir <b key={adet}>{adet}</b></> : <><Ikon ad="sepet" /><span className="rozet">{adet}</span></>}
+    </button>
+  );
+}
+
+export function NotPenceresi({ acik, kapat, deger, kaydet, baslik = 'Not ekle', hazir = null }) {
   const [metin, setMetin] = useState(deger || '');
   return (
     <Pencere
@@ -116,7 +139,8 @@ export function NotPenceresi({ acik, kapat, deger, kaydet, baslik = 'Not ekle' }
       baslik={baslik}
       alt={<button type="button" className="ana-dugme" onClick={() => { kaydet(metin.trim()); kapat(); }}>Notu kaydet</button>}
     >
-      <textarea className="alan" rows={3} maxLength={200} autoFocus value={metin} onChange={(e) => setMetin(e.target.value)} placeholder="Örn. az acılı olsun, domates olmasın" />
+      <HazirNotlar liste={hazir} not={metin} degis={setMetin} enUzun={200} />
+      <textarea className="alan" rows={3} maxLength={200} autoFocus={!hazir || TABLET} value={metin} onChange={(e) => setMetin(e.target.value)} placeholder="Örn. az acılı olsun, domates olmasın" />
     </Pencere>
   );
 }

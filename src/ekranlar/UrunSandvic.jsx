@@ -4,6 +4,7 @@ import EkmekSecici, { useEkmekSayaci } from '../parcalar/EkmekSecici';
 import MalzemeKart from '../parcalar/MalzemeKart';
 import { git, geri } from '../yonlendirme';
 import { EKLE, TABLET, sepeteGit, eklenince } from '../tablet';
+import { SANDVIC_NOTLARI } from '../tercih';
 import EkmekDugmeleri from '../parcalar/EkmekDugmeleri';
 import { FotoAd, FotoBuyuk, Gorsel, Ikon, NotPenceresi, Pencere, Sayac, adGorseldeMi } from '../parcalar/parcalar';
 
@@ -171,7 +172,7 @@ export default function UrunSandvic({ menu, urunKey, boyBaslangic, sepeteKoySand
               <Ikon ad={secilenEkstra.length ? 'not' : 'arti'} boyut={18} />
             </button>
           )}
-          <button type="button" className="ss-ekstra-ac ss-not-ac" onClick={() => setNotAcik(true)}>
+          <button type="button" className={`ss-ekstra-ac ss-not-ac not-dugme ${not ? 'var' : ''}`} onClick={() => setNotAcik(true)}>
             <span>{not ? 'Notu düzenle' : 'Not ekle'}</span>
             <Ikon ad="not" boyut={18} />
           </button>
@@ -197,7 +198,7 @@ export default function UrunSandvic({ menu, urunKey, boyBaslangic, sepeteKoySand
           {ekstraListe.map((m, i) => <MalzemeKart key={m.key} m={m} sira={i} tk={`${m.key}|${boy || 'buyuk'}`} adet={ekstra[m.key] || 0} fiyat={ekstraFiyat(m)} degis={degis} />)}
         </div>
       </Pencere>
-      <NotPenceresi acik={notAcik} kapat={() => setNotAcik(false)} deger={not} kaydet={setNot} baslik={`${u.ad} için not`} />
+      <NotPenceresi acik={notAcik} kapat={() => setNotAcik(false)} deger={not} kaydet={setNot} baslik={`${u.ad} için not`} hazir={/kaymak|çikolata/i.test(u.ad) ? null : SANDVIC_NOTLARI} />
       <FotoBuyuk acik={fotoAcik} kapat={() => setFotoAcik(false)} src={u.foto} ad={u.ad} />
     </div>
   );

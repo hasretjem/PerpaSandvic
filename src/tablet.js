@@ -32,8 +32,9 @@ if (TABLET) { bolumBul(); window.addEventListener('hashchange', bolumBul); }
 // Tablette sepet yoktur: ürün eklenince Hippos'un sipariş ekranı açılır (içecek, paket mi burada mı, kasaya gönder)
 export const sepeteGit = () => (TABLET ? hipposaYolla('sepeteGit', { yol: sonBolum }) : git('/sepet'));
 export const EKLE = TABLET ? 'Siparişe ekle' : 'Sepete ekle';
-export const EKLENDI = TABLET ? 'Eklendi' : 'Sepete eklendi';
-// Kendin yap sayfaları eklemeden sonra sıfırlanır; tablette ayrıca menüye dönülür ve sipariş ekranı açılır
+export const EKLENDI = 'Sepete eklendi';
+// Hazır ürün eklenince (ve siparişteki sandviç düzenlenince) tablette sipariş ekranı açılır.
+// Kendin yap sayfaları sitedeki gibi aynı ekranda kalır, sipariş üstteki "Siparişi bitir" ile açılır (Hasret, 31 Aralık)
 export const eklenince = (don = true) => { if (!TABLET) return; hipposaYolla('sepeteGit', { yol: sonBolum }); if (don) geri(); };
 export const kisiAc = () => hipposaYolla('kisi');
 

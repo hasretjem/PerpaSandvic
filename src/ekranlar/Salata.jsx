@@ -3,8 +3,8 @@ import { TL, musaitMi, eklenebilir, porsiyonYok, stokKullanimi, tukendiMi } from
 import { katSirasi, salataFiyat, salataKalemi, salataTabani, sosListe, ucretliListe, ucretsizListe } from '../salata';
 import { KAYAN_CSS } from '../kayan';
 import { git, geri } from '../yonlendirme';
-import { EKLE, EKLENDI, TABLET, sepeteGit, eklenince } from '../tablet';
-import { Gorsel, Ikon, NotPenceresi } from '../parcalar/parcalar';
+import { EKLE, EKLENDI, TABLET } from '../tablet';
+import { Gorsel, Ikon, NotPenceresi, SiparisBitir } from '../parcalar/parcalar';
 
 // Kendi salatanı yap: üstte kase (seçilenler içine oturur, kaydırınca küçülür ama kaybolmaz),
 // altta boy → ücretsiz malzemeler → not → ücretli ekstralar → soslar → yanına iyi gider.
@@ -93,8 +93,7 @@ export default function Salata({ menu, sepet, boyBaslangic, sepeteKoyKalem, sepe
       setEklendi(false);
       setUcretsiz([]); setUcretli([]); setSoslar([]); setAdetler({}); setNot('');
       kaydirRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
-      eklenince();
-    }, TABLET ? 700 : 1300);
+    }, 1300);
   }
 
   const ust = (
@@ -103,9 +102,7 @@ export default function Salata({ menu, sepet, boyBaslangic, sepeteKoyKalem, sepe
       <h1>Kendi salatanı yap</h1>
       <div className="ust-sag">
         {sepetAdet > 0 && (
-          <button type="button" className="ust-sepet" onClick={() => sepeteGit()} aria-label="Sepete git">
-            <Ikon ad="sepet" /><span className="rozet">{sepetAdet}</span>
-          </button>
+          <SiparisBitir adet={sepetAdet} />
         )}
       </div>
     </header>

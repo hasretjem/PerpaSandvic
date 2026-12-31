@@ -17,6 +17,10 @@
 .tablet [data-tk] button:disabled { pointer-events: none; }
 .tablet .tk-basili { transform: scale(.94); opacity: .55; transition: transform 1s linear, opacity 1s linear; }
 
+/* Kendin yap sayfaları eklemeden sonra açık kalır; sipariş ekranı sağ üstten açılır */
+.tablet-bitir { display: inline-flex; align-items: center; gap: 10px; min-height: 54px; padding: 0 10px 0 18px; border-radius: 16px; background: var(--turuncu); color: #fff; font-family: var(--baslik); font-weight: 800; font-size: 20px; white-space: nowrap; }
+.tablet-bitir b { min-width: 34px; height: 34px; padding: 0 6px; border-radius: 11px; display: grid; place-items: center; background: #fff; color: var(--turuncu); }
+
 /* Sepet yok: ürünün üstündeki sepet düğmeleri görünmez, altta tek çubuk siparişi bitirir */
 .tablet .ust-sepet, .tablet .yuzen-sepet { display: none; }
 .tablet-kisi { flex: none; max-width: 45%; min-height: 54px; padding: 0 22px; border-radius: 27px; background: #fff; color: var(--kahve); font-family: var(--baslik); font-weight: 800; font-size: 22px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -37,7 +41,7 @@
 
 /* Ekmek seçimi: fotoğrafsız ince şerit (Hasret, 30 Aralık). Kendin yapta sayfa baştan sitedeki kaydırılmış hâlde açılır */
 .tablet .yap-sayfa { --yarim: 0px; }
-.tablet .fotosuz .ekmek-4 { gap: 8px; position: relative; pointer-events: auto; } /* üst alan dokunmayı geçirmez (.yap-ust), şerit dokunulabilir olsun */
+.tablet .fotosuz .ekmek-4 { gap: 8px; position: relative; }
 .tablet .fotosuz .ekmek-4-grup { gap: 6px; padding: 0; background: none; }
 .tablet .fotosuz .ekmek-4-grup button, .tablet .fotosuz .ekmek-4-grup button.on { min-height: 0; padding: 0; background: none; box-shadow: none; }
 .tablet .fotosuz .ekmek-4-alt { min-height: 58px; padding: 6px 4px; gap: 2px; border-radius: 12px; }

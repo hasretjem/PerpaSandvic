@@ -123,7 +123,8 @@ export default function App() {
       break;
     case 'urun':
       ekran = menu?.urunler.find((x) => x.key === rota.key)?.tip === 'sandvic'
-        ? (menu?.urunler?.find((x) => x.key === rota.key)?.yapla
+        // Hazır sandviç kendin yap ekranında yalnız tezgah tabletinde açılır; müşteri görsel + malzemeler + ekmek seçimi görür (Hasret, 31 Aralık)
+        ? (TABLET && menu?.urunler?.find((x) => x.key === rota.key)?.yapla
           ? <Yap key={`s-${rota.key}`} {...ortak} boyBaslangic={rota.boy} sablon={menu.urunler.find((x) => x.key === rota.key)} sepeteKoySandvic={sepeteKoySandvic} />
           : <UrunSandvic key={`${rota.key}-${rota.boy}`} {...ortak} urunKey={rota.key} boyBaslangic={rota.boy} sepeteKoySandvic={sepeteKoySandvic} />)
         : <Urun key={`${rota.key}-${rota.boy}`} {...ortak} urunKey={rota.key} porsiyonBaslangic={rota.boy} sepeteKoy={ekle} sepeteKoyKalem={sepeteKoyByo} />;

@@ -161,7 +161,7 @@ export default function Urun({ menu, sepet, urunKey, porsiyonBaslangic, sepeteKo
 
       <footer className="urun-alt">
         <div className="urun-alt-ust">
-          <button type="button" className="ikinci-dugme" onClick={() => setNotAcik(true)}><Ikon ad="not" boyut={20} /> {not ? 'Notu düzenle' : 'Not ekle'}</button>
+          <button type="button" className={`ikinci-dugme not-dugme ${not ? 'var' : ''}`} onClick={() => setNotAcik(true)}><Ikon ad="not" boyut={20} /> {not ? 'Notu düzenle' : 'Not ekle'}</button>
           {!rozet && kalanAdet != null && !porsiyonBitti && <span className="son-adet">Son {kalanAdet}</span>}
           <Sayac adet={adet} etiket={adetli ? 'adet' : ''} buyuk artiPasif={adet >= enCok} onArti={() => setAdet((a) => Math.max(1, Math.min(enCok, a + 1)))} onEksi={() => setAdet((a) => Math.max(1, a - 1))} />
         </div>

@@ -56,6 +56,7 @@ export default function SandvicYigin({ ekmek, secim, kapali }) {
     <div className={`sv-sahne ${kapali ? 'kapali' : ''}`} ref={kutuRef} aria-hidden="true"
       style={kutu.h ? { '--svH': `${kutu.h}px`, '--gizle': `${Math.round(gizle)}px` } : undefined}>
       {ekmek && olcek > 0 && <div className="sv-zemin" style={{ width: `${(SAHNE_G * olcek * (ekmek.kucuk ? 0.6 : 0.86))}px` }} />}
+      {!ekmek && <p className="sv-bos">Ekmeğini seç, sandviçin burada hazırlansın</p>}
       <canvas className="sv-tuval" ref={tuvalRef} style={{ width: kutu.w, height: kutu.h }} />
     </div>
   );

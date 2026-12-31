@@ -11,7 +11,7 @@ const KATLAR = [
   [/zeytin\s*ezme/, 'zeytin-ezmesi', 10, 14],
   [/(^|\s)bal(\s|$)/, 'bal', 11, 14],
   [/[çc]ikolata|nutella|f[ıi]nd[ıi]k\s*krem/, 'cikolata', 11, 16],
-  [/kaymak/, 'kaymak', 12, 22],
+  [/kaymak/, 'kaymak', 12, 11], // görünen kaymak yarıya indi (Hasret, 31 Aralık)
   [/eski\s*ka[şs]ar/, 'eski-kasar', 38, 30], // Esnaf İşi'ndeki gibi kavurmanın üstünde düz dilimler
   [/[çc]edd?ar|burger/, 'cedar', 21, 20],
   [/ka[şs]ar/, 'kasar', 20, 20],

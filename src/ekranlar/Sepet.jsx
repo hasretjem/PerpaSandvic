@@ -4,10 +4,10 @@ import { perpaDisiAcikMi, siparisVer } from '../api';
 import { TL, ekmekEklenebilir, formHatalari, kalemEkmekKarti, kalanYazi, kalemSatirlari, sepetBekleyenEkmekler, sepetSorunlari, sepetToplam, siparisDurumu, siparisGovdesi, telefonBicim, whatsappLinki, whatsappMesaji } from '../mantik';
 import { grupDurumu, kimeEkle } from '../grup';
 import { GrupBanner, KisiSec } from '../parcalar/Grupla';
-import { NOT_UZUN, gorunenTercihler, tercihDegis, tercihNotu } from '../tercih';
+import { NOT_UZUN, SANDVIC_NOTLARI, gorunenTercihler, tercihDegis, tercihNotu } from '../tercih';
 import { sonTercihOku, sonTercihYaz } from '../depo';
 import { git, geri } from '../yonlendirme';
-import { Ikon, NotPenceresi, Pencere, Sayac } from '../parcalar/parcalar';
+import { HazirNotlar, Ikon, NotPenceresi, Pencere, Sayac } from '../parcalar/parcalar';
 
 // Sepet + teslimat formu + ödeme. Aşağı kaydırılır.
 export default function Sepet({ menu, menuTazele, sepet, setSepet, adetDegis, grup, setGrup, tercih, setTercih, musteri, setMusteri, siparisBitti }) {
@@ -56,9 +56,8 @@ export default function Sepet({ menu, menuTazele, sepet, setSepet, adetDegis, gr
   const [sonTercih] = useState(sonTercihOku);
   const hatirlat = (t) => sonTercih.includes(t.id) && !tercih.secili.includes(t.id) && !tercih.secili.includes(t.karsi);
   const notRef = useRef(null);
-  const [notAcik, setNotAcik] = useState(!!tercih.not);
   // Not yazıldıkça kutu satır satır uzar
-  useEffect(() => { const e = notRef.current; if (e) { e.style.height = 'auto'; e.style.height = `${e.scrollHeight + 4}px`; } }, [tercih.not, notAcik]);
+  useEffect(() => { const e = notRef.current; if (e) { e.style.height = 'auto'; e.style.height = `${e.scrollHeight + 4}px`; } }, [tercih.not]);
   const goster = (alan) => dokunuldu[alan] || dokunuldu._hepsi;
 
   const alan = (ad) => (e) => setM((x) => ({ ...x, [ad]: e.target.value }));
@@ -298,17 +297,18 @@ export default function Sepet({ menu, menuTazele, sepet, setSepet, adetDegis, gr
               </div>
             );
           })}
-          {notAcik ? (
-            <textarea
-              ref={notRef} className="tercih-not" rows={1} maxLength={NOT_UZUN} value={tercih.not} autoFocus={!tercih.not}
-              aria-label="Sipariş notunuz" placeholder="Notunuzu yazın…"
-              onChange={(e) => { const v = e.target.value; setTercih((x) => ({ ...x, not: v })); }}
-              onBlur={() => { if (!tercih.not.trim()) setNotAcik(false); }}
-            />
-          ) : (
-            <button type="button" className="tercih-hap bos" onClick={() => setNotAcik(true)}><span aria-hidden="true">✏️</span>Not yaz…</button>
-          )}
         </div>
+      </section>
+
+      {/* Müşteriler "Not ekle" düğmesini fark etmiyor: not kutusu ödemeden hemen önce açık durur (Hasret, 31 Aralık) */}
+      <section className="kart-bolum not-bolum">
+        <h2>Siparişinize eklemek istediğiniz bir not var mı?</h2>
+        <HazirNotlar liste={sepet.some((k) => k.tip === 'sandvic' || k.tip === 'byo') ? SANDVIC_NOTLARI : null} not={tercih.not} enUzun={NOT_UZUN} degis={(v) => setTercih((x) => ({ ...x, not: v }))} />
+        <textarea
+          ref={notRef} className="alan" rows={2} maxLength={NOT_UZUN} value={tercih.not}
+          aria-label="Sipariş notunuz" placeholder="Buraya yazabilirsiniz (isteğe bağlı)"
+          onChange={(e) => { const v = e.target.value; setTercih((x) => ({ ...x, not: v })); }}
+        />
       </section>
 
       <section className={`kart-bolum ${dokunuldu._hepsi && !odemeSecili ? 'hatali' : ''}`}>

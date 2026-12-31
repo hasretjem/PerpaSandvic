@@ -3,8 +3,9 @@ import { TL, byoFiyat, byoKalemi, ekmekEklenebilir, ekmekKartlari, ekmekEngelli,
 import { useEkmekSayaci } from '../parcalar/EkmekSecici';
 import EkmekDugmeleri from '../parcalar/EkmekDugmeleri';
 import { git, geri } from '../yonlendirme';
-import { EKLE, EKLENDI, TABLET, hipposKutulari, hipposSirala, sepeteGit, eklenince } from '../tablet';
-import { Ikon, NotPenceresi } from '../parcalar/parcalar';
+import { EKLE, EKLENDI, TABLET, hipposKutulari, hipposSirala, eklenince } from '../tablet';
+import { Ikon, NotPenceresi, SiparisBitir } from '../parcalar/parcalar';
+import { SOS_NOTLARI } from '../tercih';
 import MalzemeKart from '../parcalar/MalzemeKart';
 import SandvicYigin from '../parcalar/SandvicYigin';
 import { KAYAN_CSS } from '../kayan';
@@ -45,8 +46,10 @@ export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepeteKoySandvic
   const [notAcik, setNotAcik] = useState(false);
   const [eklendi, setEklendi] = useState(false);
   const [kapali, setKapali] = useState(false);
+  const [titre, setTitre] = useState(0);
   const sayfaRef = useRef(null);
-  // Ekmeklerin küçülmesi stil.css'te kaydırmaya bağlı animasyon: telefon kendisi yürütür, bu kod çalışmaz.
+  const kayanRef = useRef(null);
+  // Sandviç sahnesinin kısalması stil.css'te kaydırmaya bağlı animasyon: telefon kendisi yürütür, bu kod çalışmaz.
   // Desteklemeyen eski tarayıcıda --p (0 → 1) buradan verilir; orada da yalnız transform değişir, sayfa yeniden dizilmez.
   const kare = useRef(0);
   const kaydir = KAYAN_CSS ? undefined : (e) => {
@@ -56,19 +59,19 @@ export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepeteKoySandvic
       kare.current = 0;
       const s = sayfaRef.current;
       if (!s) return;
-      const boy = (parseFloat(s.style.getPropertyValue('--gizle')) || 0) + (s.querySelector('.ekmek-4-alt')?.offsetTop || 0);
-      s.style.setProperty('--p', Math.max(0, Math.min(1, el.scrollTop / Math.max(60, boy))).toFixed(4));
+      const boy = parseFloat(s.style.getPropertyValue('--gizle')) || 0;
+      s.style.setProperty('--p', Math.max(0, Math.min(1, el.scrollTop / Math.max(1, boy))).toFixed(4));
     });
   };
 
   // Sandviç sayfasındaki ekmek kartlarının aynısı (boy + ekmek tek seçimde), tek satırda
   const ekmekFiyat = (k) => byo?.ekmekler?.find((e) => e.key === k.ekmekKey)?.fiyat?.[k.boy];
   const kartlar = useMemo(() => (sablon ? ekmekKartlari(menu, sablon) : ekmekKartlari(menu).filter((k) => k.ekmekKey && ekmekFiyat(k) != null)), [menu, sablon]); // eslint-disable-line react-hooks/exhaustive-deps
-  // Tükenen ekmek seçilemez: seçili ekmek tükenirse ilk müsait ekmeğe geçer
+  // Tükenen ekmek seçilemez: seçili ekmek tükenirse seçim düşer
   useEkmekSayaci(kartlar);
   const musaitler = kartlar.filter((k) => !ekmekEngelli(k));
-  const kart = musaitler.find((k) => k.kod === ekmekKod)
-    || musaitler.find((k) => k.boy === (boyBaslangic || 'buyuk')) || musaitler[0] || null;
+  // Ekmek seçili gelmez, müşteri / tezgahtar kendisi seçer (Hasret, 31 Aralık)
+  const kart = musaitler.find((k) => k.kod === ekmekKod) || null;
   // Hippos'ta "N kaldı" verilen ekmek: sepettekiler düşülünce kalmadıysa bu ekmekle bir sandviç daha eklenemez
   const dolu = !!kart && ekmekEklenebilir(sepet, menu, kart) <= 0;
   const boy = kart?.boy || boyBaslangic || 'buyuk';
@@ -124,6 +127,11 @@ export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepeteKoySandvic
   }
 
   function ekle() {
+    if (!kart) { // ekmek seçilmedi: başa kay, ekmekleri salla
+      kayanRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+      setTitre((t) => t + 1);
+      return;
+    }
     if (dolu || bos) return;
     if (sablon) {
       sepeteKoySandvic(sandvicKalemi(sablon, boy, {}, ekstra, byo, not, kart, cikar), 1);
@@ -138,11 +146,16 @@ export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepeteKoySandvic
     setTimeout(() => {
       setEklendi(false);
       setKapali(false);
+      if (eski) { // siparişteki / sepetteki sandviç düzenlendi: geldiği yere dön
+        if (TABLET) eklenince(); else geri();
+        return;
+      }
+      // Aynı ekranda kalınır, sıradaki sandviç boş başlar
       setSecim({});
       setNot('');
-      if (eski && !TABLET) geri(); // sepetteki boş sandviçe malzeme eklendi: sepete dön
-      else eklenince();
-    }, TABLET ? 900 : 1700);
+      setEkmekKod(null);
+      kayanRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+    }, 1700);
   }
 
   if (!byo) {
@@ -158,13 +171,14 @@ export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepeteKoySandvic
     <div className="yap-sayfa" ref={sayfaRef}>
       <UstSatir sepetAdet={sepetAdet} baslik={sablon?.ad} />
 
-      <div className="yap-kayan" onScroll={kaydir}>
+      <div className="yap-kayan" ref={kayanRef} onScroll={kaydir}>
         <div className="yap-ust">
           <SandvicYigin ekmek={ekmek} secim={yiginSecim} kapali={kapali} />
-          {/* Tezgah tabletinde ekmek fotoğrafları yok: ekmek seçimi baştan ince şerit (sitedeki kaydırılmış hâli) */}
-          <div className={`yap-secim ${TABLET ? 'fotosuz' : 'yarimli'}`}>
-            <EkmekDugmeleri kartlar={kartlar} secili={kart?.kod} sec={(k) => setEkmekKod(k.kod)} dolu={dolu && !eklendi} fotosuz={TABLET} {...(sablon && TABLET ? { fiyat: (k) => TL(sablon.boylar[k.boy].fiyat) } : {})} />
-          </div>
+        </div>
+        {/* Ekmek seçimi sayfayla birlikte yukarı kayıp gider, ekranda asılı kalmaz (Hasret, 31 Aralık).
+            Tezgah tabletinde ekmek fotoğrafları yok: ekmek seçimi baştan ince şerit (fiyatsız) */}
+        <div className={`yap-secim ${TABLET ? 'fotosuz' : 'yarimli'} ${titre ? 'titre' : ''}`} key={titre}>
+          <EkmekDugmeleri kartlar={kartlar} secili={kart?.kod} sec={(k) => setEkmekKod(k.kod)} dolu={dolu && !eklendi} fotosuz={TABLET} {...(sablon && TABLET ? { fiyat: (k) => TL(sablon.boylar[k.boy].fiyat) } : {})} />
         </div>
 
         {/* Seçilenler artık sandviçte görünüyor; ekran okuyucu için yazılı özet */}
@@ -180,14 +194,14 @@ export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepeteKoySandvic
       <footer className="yap-alt">
         {not && <p className="urun-not">Notun: {not}</p>}
         <div className="yap-alt-satir">
-          <button type="button" className="ikinci-dugme" onClick={() => setNotAcik(true)}><Ikon ad="not" boyut={20} /> {not ? 'Not ✓' : 'Not ekle'}</button>
-          <button type="button" className={`ana-dugme ${eklendi ? 'tamam' : bos ? 'pasif' : ''}`} style={bos && !eklendi ? { color: '#3B2A20', opacity: 1 } : undefined} onClick={ekle} disabled={eklendi || !seciliEkmek || dolu || bos}>
-            {eklendi ? <><Ikon ad="tik" /> {EKLENDI}</> : !seciliEkmek && kartlar.length ? <>Ekmek tükendi</> : dolu ? <>Başka ekmek seçin</> : bos ? <>Malzeme seçin</> : <>{eski ? 'Kaydet' : EKLE} · {TL(fiyat)}</>}
+          <button type="button" className={`ikinci-dugme not-dugme ${not ? 'var' : ''}`} onClick={() => setNotAcik(true)}><Ikon ad="not" boyut={20} /> {not ? 'Not ✓' : 'Not ekle'}</button>
+          <button type="button" className={`ana-dugme ${eklendi ? 'tamam' : bos || !kart ? 'pasif' : ''}`} style={(bos || !kart) && !eklendi ? { color: '#3B2A20', opacity: 1 } : undefined} onClick={ekle} disabled={eklendi || !musaitler.length || dolu || (!!kart && (bos || !seciliEkmek))}>
+            {eklendi ? <><Ikon ad="tik" /> {EKLENDI}</> : !musaitler.length && kartlar.length ? <>Ekmek tükendi</> : !kart ? <>Önce ekmek seçin</> : dolu ? <>Başka ekmek seçin</> : bos ? <>Malzeme seçin</> : <>{eski ? 'Kaydet' : EKLE} · {TL(fiyat)}</>}
           </button>
         </div>
       </footer>
 
-      <NotPenceresi acik={notAcik} kapat={() => setNotAcik(false)} deger={not} kaydet={setNot} baslik={sablon ? `${sablon.ad} için not` : 'Sandviçin için not'} />
+      <NotPenceresi acik={notAcik} kapat={() => setNotAcik(false)} deger={not} kaydet={setNot} baslik={sablon ? `${sablon.ad} için not` : 'Sandviçin için not'} hazir={balKaymak ? null : SOS_NOTLARI} />
     </div>
   );
 }
@@ -199,9 +213,7 @@ function UstSatir({ sepetAdet, baslik }) {
       <h1>{baslik || 'Kendi sandviçini yap'}</h1>
       <div className="ust-sag">
         {sepetAdet > 0 && (
-          <button type="button" className="ust-sepet" onClick={() => sepeteGit()} aria-label="Sepete git">
-            <Ikon ad="sepet" /><span className="rozet">{sepetAdet}</span>
-          </button>
+          <SiparisBitir adet={sepetAdet} />
         )}
       </div>
     </header>

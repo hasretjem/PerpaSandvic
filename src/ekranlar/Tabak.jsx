@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { TL, tabakFiyat, tabakKalemi, tukendiMi } from '../mantik';
 import { git, geri } from '../yonlendirme';
-import { EKLE, EKLENDI, TABLET, hipposKutulari, hipposSirala, sepeteGit, eklenince } from '../tablet';
-import { Gorsel, Ikon, NotPenceresi } from '../parcalar/parcalar';
+import { EKLE, EKLENDI, TABLET, hipposKutulari, hipposSirala } from '../tablet';
+import { Gorsel, Ikon, NotPenceresi, SiparisBitir } from '../parcalar/parcalar';
 
 // Kendi kahvaltı tabağını yap: Kahvaltı çeşitlerinden dilediğini seç.
 export default function Tabak({ menu, sepeteKoyByo, sepetAdet }) {
@@ -28,7 +28,7 @@ export default function Tabak({ menu, sepeteKoyByo, sepetAdet }) {
   function ekle() {
     sepeteKoyByo(tabakKalemi(tabak, secim, not));
     setEklendi(true);
-    setTimeout(() => { setEklendi(false); setSecim({}); setNot(''); eklenince(); }, TABLET ? 500 : 1200);
+    setTimeout(() => { setEklendi(false); setSecim({}); setNot(''); }, 1200);
   }
 
   return (
@@ -38,9 +38,7 @@ export default function Tabak({ menu, sepeteKoyByo, sepetAdet }) {
         <h1>Kendi tabağını yap</h1>
         <div className="ust-sag">
           {sepetAdet > 0 && (
-            <button type="button" className="ust-sepet" onClick={() => sepeteGit()} aria-label="Sepete git">
-              <Ikon ad="sepet" /><span className="rozet">{sepetAdet}</span>
-            </button>
+            <SiparisBitir adet={sepetAdet} />
           )}
         </div>
       </header>
@@ -85,7 +83,7 @@ export default function Tabak({ menu, sepeteKoyByo, sepetAdet }) {
           <footer className="yap-alt">
             {not && <p className="urun-not">Notun: {not}</p>}
             <div className="yap-alt-satir">
-              <button type="button" className="ikinci-dugme" onClick={() => setNotAcik(true)}><Ikon ad="not" boyut={20} /> {not ? 'Not ✓' : 'Not ekle'}</button>
+              <button type="button" className={`ikinci-dugme not-dugme ${not ? 'var' : ''}`} onClick={() => setNotAcik(true)}><Ikon ad="not" boyut={20} /> {not ? 'Not ✓' : 'Not ekle'}</button>
               <button type="button" className={`ana-dugme ${eklendi ? 'tamam' : ''} ${secilenler.length ? '' : 'pasif'}`} onClick={ekle} disabled={eklendi || !secilenler.length}>
                 {eklendi ? <><Ikon ad="tik" /> {EKLENDI}</> : <>{EKLE} · {TL(fiyat)}</>}
               </button>

@@ -8,6 +8,18 @@ export const TERCIHLER = [
   { id: 'ekmeksiz', satir: 2, emoji: '🚫🥖', ad: 'Ekmek istemiyorum', sicak: true, karsi: 'kepek' },
   { id: 'kepek', satir: 2, emoji: '🍞', esmer: true, ad: 'Varsa kepek ekmek', sicak: true, karsi: 'ekmeksiz' },
 ];
+// Dokununca nota yazılan hazır kısa notlar (Hasret, 31 Aralık: müşteriler not yazmıyor, kolay olsun)
+export const SOS_NOTLARI = ['Az soslu', 'Bol soslu'];
+export const SANDVIC_NOTLARI = ['Turşusuz', ...SOS_NOTLARI];
+const KARSI_NOT = { 'Az soslu': 'Bol soslu', 'Bol soslu': 'Az soslu' };
+const parcala = (not) => String(not || '').split(',').map((x) => x.trim()).filter(Boolean);
+export const hazirNotVar = (not, ad) => parcala(not).includes(ad);
+// Nottaysa çıkarır, değilse sonuna ekler; müşterinin kendi yazdığına dokunmaz. Sığmıyorsa not olduğu gibi kalır.
+export function hazirNotDegis(not, ad, enUzun) {
+  const p = parcala(not);
+  const yeni = (p.includes(ad) ? p.filter((x) => x !== ad) : [...p.filter((x) => x !== KARSI_NOT[ad]), ad]).join(', ');
+  return enUzun && yeni.length > enUzun ? not : yeni;
+}
 // Ekmek hapları sıcak yemeğin yanındaki somun ekmek içindir; sandviç / tatlı / içecek siparişinde çıkmaz
 const sicakVar = (sepet, menu) => sepet.some((k) => {
   if (k.tip !== 'urun' || k.salata) return false;

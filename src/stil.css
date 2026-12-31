@@ -1246,46 +1246,42 @@ button.yap-kart2:active { transform: scale(.985); }
 .tasan .ekmek-tk.sicak { padding: 3px clamp(6px, 2.3cqw, 11px); background: var(--hardal); color: #3A1D08; }
 .ekmek-4-grup button b.sure, .ekmek-4-grup button.on b.sure { padding: 1px 6px; border-radius: 20px; background: var(--hardal); color: #3A1D08; font-size: 10.5px; white-space: nowrap; }
 
-/* Kendi Sandviçini Yap: sayfa açılınca ekmeklerin üst yarısı düğmelerden taşar; kaydırdıkça küçülüp düğmenin arkasına iner.
-   Kaydırırken hiçbir öğenin boyu değişmez, yalnız transform değişir: sayfa yeniden dizilmez, 120 Hz'de de akar.
-   --C: üst alanın toplam kısalması. Listeyle birebir gitsin diye C kadar kaydırınca biter. */
-.yap-sayfa { --yarim: clamp(92px, 17dvh, 150px); --C: calc(var(--gizle, 0px) + var(--yarim)); }
+/* Kendi Sandviçini Yap: üstte sandviç sahnesi durur, ekmek seçimi listeyle birlikte kayıp sahnenin arkasından gider
+   (Hasret, 31 Aralık: ekmek şeridi ekranda asılı kalmasın). Kaydırırken yalnız sahnenin transform'u değişir. */
+.yap-sayfa { --yarim: clamp(92px, 17dvh, 150px); }
 .yap-sayfa .ust-serit { position: relative; z-index: 3; }
 .yap-kayan { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scroll-timeline: --yap block; }
 .yap-kayan .malzeme-izgara { overflow: visible; }
 .yap-ust { position: sticky; top: 0; z-index: 2; pointer-events: none; }
-.yap-ust .sv-sahne { z-index: 2; height: var(--svH, clamp(150px, 25dvh, 240px)); transform: translateY(calc(var(--p, 0) * -1 * var(--gizle, 0px))); }
-.yap-ust .yap-secim { position: relative; z-index: 1; background: var(--krem); transform: translateY(calc(var(--p, 0) * -1 * var(--C))); }
-.yarimli .ekmek-4 { position: relative; isolation: isolate; pointer-events: auto; }
+.yap-ust .sv-sahne { height: var(--svH, clamp(150px, 25dvh, 240px)); transform: translateY(calc(var(--p, 0) * -1 * var(--gizle, 0px))); will-change: transform; }
+.sv-bos { position: absolute; left: 0; right: 0; bottom: 50%; transform: translateY(50%); margin: 0; padding: 0 24px; text-align: center; font-size: 18px; font-weight: 700; color: var(--kahve2); }
+.yap-secim.titre .ekmek-4 { animation: titre .45s ease; }
+.yarimli .ekmek-4 { position: relative; isolation: isolate; }
 .yarimli .ekmek-4-grup button, .yarimli .ekmek-4-grup button.on { position: relative; display: flex; justify-content: flex-start; gap: 0; padding: var(--yarim) 0 0; background: none; }
 .yarimli .ekmek-4-grup button:active { transform: none; }
 .ekmek-4-alt { position: relative; z-index: 3; flex: 1; width: 100%; min-height: 66px; padding: 5px 4px; border-radius: 14px; background: #E9DFD0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; transition: background .18s; }
-/* Kartın ekmeğin arkasındaki kısmı: üç parça, kaydırdıkça yazılı parçanın arkasına iner */
-.ekmek-4-zemin { position: absolute; left: 0; right: 0; height: 66px; border-radius: 14px; background: #E9DFD0; transition: background .18s; }
-.ekmek-4-zemin.z1 { z-index: 0; top: calc(var(--yarim) * .3); transform: translateY(calc(var(--p, 0) * var(--yarim) * .7)); }
-.ekmek-4-zemin.z2 { z-index: 0; top: calc(var(--yarim) * .53); transform: translateY(calc(var(--p, 0) * var(--yarim) * .47)); }
-.ekmek-4-zemin.z3 { z-index: 0; top: calc(var(--yarim) * .77); transform: translateY(calc(var(--p, 0) * var(--yarim) * .23)); }
+/* Kartın ekmeğin arkasındaki kısmı */
+.ekmek-4-zemin { position: absolute; z-index: 0; left: 0; right: 0; height: 66px; border-radius: 14px; background: #E9DFD0; transition: background .18s; }
+.ekmek-4-zemin.z1 { top: calc(var(--yarim) * .3); }
+.ekmek-4-zemin.z2 { top: calc(var(--yarim) * .53); }
+.ekmek-4-zemin.z3 { top: calc(var(--yarim) * .77); }
 .ekmek-4-grup button.on .ekmek-4-zemin, .ekmek-4-grup button.on .ekmek-4-alt { background: #7F1D1D; }
-.ekmek-yarim { position: absolute; z-index: 1; left: -6px; right: -6px; top: -10px; height: calc(var(--yarim) + 10px); overflow: hidden; pointer-events: none; transform-origin: 50% 100%; transform: translateY(calc(var(--p, 0) * var(--yarim) * .4)) scale(calc(1 - var(--p, 0) * .6)); }
+.ekmek-yarim { position: absolute; z-index: 1; left: -6px; right: -6px; top: -10px; height: calc(var(--yarim) + 10px); overflow: hidden; pointer-events: none; }
 /* Dört görselde de ekmeğin ortası görselin tam ortası: yalnız üst yarı görünür */
 .ekmek-yarim img { position: absolute; left: 50%; bottom: calc(var(--yarim) * -1.151); height: calc(var(--yarim) * 2.302); width: auto; max-width: none; transform: translateX(-50%); }
 .ekmek-4-grup button.tukendi .ekmek-yarim img { filter: grayscale(1); }
-.yap-ust .sv-sahne, .yap-ust .yap-secim, .ekmek-4-zemin, .ekmek-yarim { will-change: transform; }
 @supports (animation-timeline: scroll()) and (animation-range: 0px 100px) and (timeline-scope: --a) {
-  .yap-ust .sv-sahne { animation: yap-sahne linear both; }
-  .yap-ust .yap-secim { animation: yap-panel linear both; }
-  .ekmek-4-zemin.z1 { animation: yap-z1 linear both; }
-  .ekmek-4-zemin.z2 { animation: yap-z2 linear both; }
-  .ekmek-4-zemin.z3 { animation: yap-z3 linear both; }
-  .ekmek-yarim { animation: yap-ekmek linear both; }
-  .yap-ust .sv-sahne, .yap-ust .yap-secim, .yap-ust .ekmek-4-zemin, .yap-ust .ekmek-yarim { animation-timeline: --yap; animation-range: 0px var(--C); }
+  .yap-ust .sv-sahne { animation: yap-sahne linear both; animation-timeline: --yap; animation-range: 0px max(1px, var(--gizle, 1px)); }
 }
 @keyframes yap-sahne { from { transform: translateY(0); } to { transform: translateY(calc(-1 * var(--gizle, 0px))); } }
-@keyframes yap-panel { from { transform: translateY(0); } to { transform: translateY(calc(-1 * var(--C))); } }
-@keyframes yap-z1 { from { transform: translateY(0); } to { transform: translateY(calc(var(--yarim) * .7)); } }
-@keyframes yap-z2 { from { transform: translateY(0); } to { transform: translateY(calc(var(--yarim) * .47)); } }
-@keyframes yap-z3 { from { transform: translateY(0); } to { transform: translateY(calc(var(--yarim) * .23)); } }
-@keyframes yap-ekmek { from { transform: translateY(0) scale(1); } to { transform: translateY(calc(var(--yarim) * .4)) scale(.4); } }
+
+/* Not düğmesi göze çarpsın (sarı), not yazılınca yeşil; sepette not kutusu açık durur */
+html:not(.tablet) .not-dugme { background: #FFE7A8; border: 2px solid #E0A92E; color: #3A2414; }
+html:not(.tablet) .not-dugme.var { background: var(--yesil-a); border-color: var(--yesil-k); color: var(--yesil-k); }
+.hazir-notlar { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+.hazir-notlar .tercih-hap { padding: 0 16px; font-size: 16px; }
+.not-bolum { background: #FFF6DF; border-color: #E6C46A; }
+.not-bolum .alan { overflow: hidden; }
 
 /* Kendi salatanı yap: kasenin dönüşü de kaydırmaya bağlı animasyon (JavaScript'siz) */
 @supports (animation-timeline: scroll()) and (animation-range: 0px 100px) and (timeline-scope: --a) {

@@ -334,3 +334,13 @@ console.log('kalan hapı testleri geçti ✓');
   esit(['07:00', '09:00', '08:30', '08:15'].map(saatEki), ['de', 'da', 'da', 'te']);
   console.log('kapalı şeridi testleri geçti ✓');
 }
+{
+  const { hazirNotDegis: d, hazirNotVar: v } = await import('../src/tercih.js');
+  assert.equal(d('', 'Turşusuz'), 'Turşusuz');
+  assert.equal(d('ortadan kes', 'Az soslu'), 'ortadan kes, Az soslu');
+  assert.equal(d('Turşusuz, Az soslu', 'Bol soslu'), 'Turşusuz, Bol soslu'); // az ve bol birlikte olmaz
+  assert.equal(d('Turşusuz, ortadan kes', 'Turşusuz'), 'ortadan kes');
+  assert.equal(d('12345', 'Turşusuz', 8), '12345'); // sığmazsa müşterinin yazdığı kesilmez
+  assert.equal(v('Az soslu, x', 'Az soslu'), true);
+  console.log('hazır not testleri geçti ✓');
+}
