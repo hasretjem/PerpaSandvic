@@ -40,7 +40,6 @@
 .tablet .yemek-kart:has(.gorsel.bos) .yemek-foto { display: none; }
 
 /* Ekmek seçimi: fotoğrafsız ince şerit (Hasret, 30 Aralık). Kendin yapta sayfa baştan sitedeki kaydırılmış hâlde açılır */
-.tablet .yap-sayfa { --yarim: 0px; }
 .tablet .fotosuz .ekmek-4 { gap: 8px; position: relative; }
 .tablet .fotosuz .ekmek-4-grup { gap: 6px; padding: 0; background: none; }
 .tablet .fotosuz .ekmek-4-grup button, .tablet .fotosuz .ekmek-4-grup button.on { min-height: 0; padding: 0; background: none; box-shadow: none; }

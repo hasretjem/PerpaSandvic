@@ -12,8 +12,8 @@ import { KAYAN_CSS } from '../kayan';
 import { ekmekKati, malzemeGorseli } from '../sandvic';
 
 // Kendi sandviçini yap: Kahvaltı ve Sandviç'te aynı ekran. Üstte seçilen ekmekle yandan kesit sandviç:
-// dokunulan malzeme düşüp yerine oturur, sepete eklenince sandviç sıkıca kapanır. Malzemeler aşağı kaydırılınca sandviç
-// küçülmeden yukarı kayar (üst ekmek başlığın altına girer), yukarı dönünce tam görünür. Ekmek: boy + tür düğmeleri.
+// dokunulan malzeme düşüp yerine oturur, sepete eklenince sandviç sıkıca kapanır. Aşağı kaydırılınca sandviç
+// ve ekmekler küçülerek kaybolur, yukarı dönünce büyür. Ekmek: boy + tür düğmeleri.
 // Hazır sandviç (sablon: Ton Balıklı, tavuklular, Bal Kaymak): aynı ekran; içindekiler seçili açılır,
 // fiyat sandviçin sabit fiyatı + eklenen ekstralar; çıkarılan malzeme fiyatı düşürmez, mutfağa nota yazılır (Hasret, 30 Aralık)
 const sade = (s) => String(s || '').toLocaleLowerCase('tr-TR').replace(/[^a-zçğıöşü0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
@@ -49,7 +49,7 @@ export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepeteKoySandvic
   const [titre, setTitre] = useState(0);
   const sayfaRef = useRef(null);
   const kayanRef = useRef(null);
-  // Sandviç sahnesinin kısalması stil.css'te kaydırmaya bağlı animasyon: telefon kendisi yürütür, bu kod çalışmaz.
+  // Sandviçin ve ekmeklerin küçülüp kaybolması stil.css'te kaydırmaya bağlı animasyon: telefon kendisi yürütür, bu kod çalışmaz.
   // Desteklemeyen eski tarayıcıda --p (0 → 1) buradan verilir; orada da yalnız transform değişir, sayfa yeniden dizilmez.
   const kare = useRef(0);
   const kaydir = KAYAN_CSS ? undefined : (e) => {
@@ -59,8 +59,10 @@ export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepeteKoySandvic
       kare.current = 0;
       const s = sayfaRef.current;
       if (!s) return;
-      const boy = parseFloat(s.style.getPropertyValue('--gizle')) || 0;
-      s.style.setProperty('--p', Math.max(0, Math.min(1, el.scrollTop / Math.max(1, boy))).toFixed(4));
+      const h = s.querySelector('.sv-sahne')?.offsetHeight || 200;
+      const oran = (x) => Math.max(0, Math.min(1, x)).toFixed(4);
+      s.style.setProperty('--p', oran(el.scrollTop / h)); // sandviç
+      s.style.setProperty('--q', oran((el.scrollTop - h * 0.3) / (h * 0.7 + 20))); // ekmekler
     });
   };
 
@@ -115,8 +117,16 @@ export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepeteKoySandvic
     return () => clearTimeout(t);
   }, [ekmek, malzemeler]);
 
+  // Ekmek seçilmeden malzemeye ya da düğmeye dokunuldu: başa kay, ekmekleri salla
+  function ekmegeCagir() {
+    kayanRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+    setTitre((t) => t + 1);
+  }
+  const ekmekBekliyor = !kart && !sablon && musaitler.length > 0;
+
   function degistir(key, fark) {
     if (eklendi) return;
+    if (ekmekBekliyor && fark > 0) { ekmegeCagir(); return; }
     dokunuldu.current = true;
     setSecim((s) => {
       const yeni = Math.max(0, Math.min(5, (s[key] || 0) + fark));
@@ -127,11 +137,7 @@ export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepeteKoySandvic
   }
 
   function ekle() {
-    if (!kart) { // ekmek seçilmedi: başa kay, ekmekleri salla
-      kayanRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
-      setTitre((t) => t + 1);
-      return;
-    }
+    if (!kart) { ekmegeCagir(); return; }
     if (dolu || bos) return;
     if (sablon) {
       sepeteKoySandvic(sandvicKalemi(sablon, boy, {}, ekstra, byo, not, kart, cikar), 1);
@@ -186,7 +192,7 @@ export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepeteKoySandvic
           {kart?.ad}{secilenler.length ? `: ${secilenler.map(([key, a]) => `${malzemeler.find((x) => x.key === key)?.ad || ''}${a > 1 ? ` ×${a}` : ''}`).join(', ')}` : ''}
         </div>
 
-        <div className="malzeme-izgara">
+        <div className={`malzeme-izgara ${ekmekBekliyor ? 'bekliyor' : ''}`}>
           {malzemeler.map((m, i) => <MalzemeKart key={m.key} m={m} sira={i} kutu={kutular?.[i]} tk={`${m.key}|${boy}`} adet={secim[m.key] || 0} fiyat={m.fiyat[boy]} degis={degistir} />)}
         </div>
       </div>
