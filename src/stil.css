@@ -1196,7 +1196,7 @@ button.yap-kart2:active { transform: scale(.985); }
 .ekmek-sec { container-type: inline-size; }
 .ekmek-sec .ekmek-sec-baslik { display: flex; align-items: center; height: 30px; min-height: 0; font-family: 'Kanit', var(--baslik); font-style: italic; font-weight: 700; font-size: 22px; line-height: 1.1; letter-spacing: -.02em; }
 .ekmek-sec .ekmek-sec-baslik.secili { font-size: clamp(14px, 4.25cqw, 21px); white-space: nowrap; }
-.ekmek-kartlari.tasan { --ara: clamp(5px, 1.7cqw, 10px); --k: calc((100cqw - 3 * var(--ara)) / 4); --h: clamp(180px, 33.5dvh, calc(var(--k) * 3.13)); gap: var(--ara); position: relative; isolation: isolate; }
+.ekmek-kartlari.tasan { --ara: clamp(5px, 1.7cqw, 10px); --k: calc((100cqw - 3 * var(--ara)) / 4); --h: var(--hs, clamp(180px, 33.5dvh, calc(var(--k) * 3.13))); gap: var(--ara); position: relative; isolation: isolate; }
 .tasan .ekmek-kart, .tasan .ekmek-kart.on { position: relative; overflow: visible; gap: 0; border: 0; border-radius: clamp(18px, 4cqw, 24px); padding: 0 0 clamp(12px, 3cqw, 18px); background: none; color: #2A1712; }
 .tasan .ekmek-kart.on { color: #fff; }
 .ekmek-zemin { position: absolute; z-index: -1; inset: calc(var(--h) * .27) 0 0; border-radius: inherit; background: #E9DFD0; transition: background .18s; }
@@ -1323,4 +1323,13 @@ html:not(.tablet) .not-dugme.var { background: var(--yesil-a); border-color: var
 /* Hazır sandviçte malzemeye dokununca çıkar (üstü çizili, soluk); fiyat düşmez (Hasret, 30 Aralık) */
 .hap-dugme { border: 0; font-family: inherit; font-weight: 600; color: var(--kahve); cursor: pointer; }
 .hap-dugme.cikti { text-decoration: line-through; opacity: .45; filter: grayscale(1); }
-.haplar-ipucu { font-size: 13px; color: var(--soluk, #8a7a6a); margin: -2px 0 6px; }
+.haplar-ipucu { font-size: 13px; line-height: 1.2; color: #6B5444; margin: -4px 0 -4px; }
+/* Ekstra malzeme + Not ekle hep sepete ekle çubuğunda, tam görünür (Hasret, 31 Aralık) */
+.urun-alt-tek .ss-ek-satir { grid-column: 1 / -1; }
+.sandvic-sayfa .urun-alt-tek .ss-ekstra-ac { min-height: 44px; }
+/* Çok küçük telefon: ürün sayfasında boşluklar daralır, fotoğraftaki ad Geri düğmesine binmez */
+@media (max-height: 600px) { .urun-sayfa .urun-bilgi { gap: 7px; padding-top: 9px; } .foto-ad.sayfa { font-size: 19px !important; } }
+/* Sahanda / omlet / menemen: altta "Yanına ne alırsınız?" kahvaltılıkları; sayfa kayar, sepete ekle altta sabit (Hasret, 31 Aralık) */
+.urun-sayfa.yanli .urun-foto-alan { flex-basis: 27dvh; }
+.yan-kahvalti h2 { margin: 2px 0 4px; font-size: 21px; color: #7F1D1D; }
+.yan-kahvalti .malzeme-izgara { overflow: visible; padding: 10px 0 16px; }

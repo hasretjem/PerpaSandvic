@@ -344,3 +344,13 @@ console.log('kalan hapı testleri geçti ✓');
   assert.equal(v('Az soslu, x', 'Az soslu'), true);
   console.log('hazır not testleri geçti ✓');
 }
+{
+  const { yanindaKahvaltiMi: y, tukenensiz: t, bugun } = await import('../src/mantik.js');
+  const menu = { tabak: { malzemeler: [{ key: 't:1', ad: 'Bal', fiyat: 20 }, { key: 't:2', ad: 'Kaşar', fiyat: 30, tukendi: bugun() }] } };
+  assert.equal(y(menu, { tip: 'urun', kat: 'sahanda', alt: 'omlet' }), true);
+  assert.equal(y(menu, { tip: 'urun', kat: 'kahvalti', alt: 'menemen' }), true);
+  assert.equal(y(menu, { tip: 'urun', kat: 'kahvalti', alt: 'tabak' }), false);
+  assert.equal(y({}, { tip: 'urun', kat: 'sahanda' }), false);
+  assert.deepEqual(Object.keys(t(menu.tabak, { 't:1': 2, 't:2': 1 })), ['t:1']);
+  console.log('yanında kahvaltı testleri geçti ✓');
+}

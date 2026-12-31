@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { TL, ekmekEklenebilir, ekmekEngelli, ekmekKartlari, ekmekYokMu, sandvicKalemi, tukendiMi } from '../mantik';
 import EkmekSecici, { useEkmekSayaci } from '../parcalar/EkmekSecici';
 import MalzemeKart from '../parcalar/MalzemeKart';
+import { useSigdir } from '../sigdir';
 import { git, geri } from '../yonlendirme';
 import { EKLE, TABLET, sepeteGit, eklenince } from '../tablet';
 import { SANDVIC_NOTLARI } from '../tercih';
@@ -25,6 +26,7 @@ export default function UrunSandvic({ menu, urunKey, boyBaslangic, sepeteKoySand
   const [eklendi, setEklendi] = useState(false);
   const [titre, setTitre] = useState(0);
   const haplarRef = useRef(null);
+  const sayfaRef = useRef(null);
   useEkmekSayaci(menu && u ? ekmekKartlari(menu, u) : []);
 
   // Malzeme hapları tek satıra sığsın: sığmazsa yazı 15px'ten 10px'e kadar küçülür, yine sığmazsa alt satıra geçer
@@ -45,6 +47,8 @@ export default function UrunSandvic({ menu, urunKey, boyBaslangic, sepeteKoySand
     window.addEventListener('resize', sigdir);
     return () => window.removeEventListener('resize', sigdir);
   });
+
+  useSigdir(sayfaRef); // hap satırı küçüldükten sonra ölçülür
 
   // Seçilmiş ekstra sonradan tükenirse seçimden çıkar
   const tukenen = Object.keys(ekstra).filter((k) => tukendiMi(menu?.byo?.malzemeler?.find((m) => m.key === k))).join(',');
@@ -86,19 +90,29 @@ export default function UrunSandvic({ menu, urunKey, boyBaslangic, sepeteKoySand
     });
   }
 
+  // Soruda (hangi ezme?) hiçbir seçenek seçili gelmez, seçilmeden sepete eklenmez (Hasret, 31 Aralık)
+  const bosSoru = (u.sorular || []).find((q) => secim[q.index] == null) || null;
+
   function ekle() {
     if (!boy) {
       setTitre((t) => t + 1);
+      sayfaRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
     if (dolu) return;
+    if (bosSoru) { // soruya kay ve salla
+      const el = sayfaRef.current?.querySelector(`[data-soru="${bosSoru.index}"]`);
+      el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el?.animate?.([{ transform: 'none' }, { transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'none' }], { duration: 400, delay: 250 });
+      return;
+    }
     sepeteKoySandvic(kalem, adet);
     setEklendi(true);
     setTimeout(() => { eklenince(false); geri(); }, 650);
   }
 
   return (
-    <div className="urun-sayfa sandvic-sayfa">
+    <div className="urun-sayfa sandvic-sayfa" ref={sayfaRef}>
       <div className="urun-foto-alan">
         <button type="button" className="urun-foto" onClick={() => setFotoAcik(true)} aria-label={`${u.ad} fotoğrafını büyüt`}>
           <Gorsel src={u.foto} ad={u.ad} />
@@ -150,11 +164,11 @@ export default function UrunSandvic({ menu, urunKey, boyBaslangic, sepeteKoySand
         </div>
 
         {(u.sorular || []).map((q) => (
-          <div key={q.index} className="sandvic-soru">
+          <div key={q.index} className="sandvic-soru" data-soru={q.index}>
             <span className="sandvic-soru-baslik">{q.soru}</span>
             <div className="ss-secenekler">
-              {q.secenekler.map((o, i) => {
-                const secili = secim[q.index] != null ? Number(secim[q.index]) === o.id : i === 0;
+              {q.secenekler.map((o) => {
+                const secili = secim[q.index] != null && Number(secim[q.index]) === o.id;
                 return (
                   <button type="button" key={o.id} className={secili ? 'on' : ''} onClick={() => setSecim((s) => ({ ...s, [q.index]: o.id }))}>
                     {secili && <Ikon ad="tik" boyut={16} />} {o.ad}
@@ -165,6 +179,10 @@ export default function UrunSandvic({ menu, urunKey, boyBaslangic, sepeteKoySand
           </div>
         ))}
 
+        {not && <p className="urun-not">Notun: {not}</p>}
+      </div>
+
+      <footer className="urun-alt urun-alt-tek">
         <div className="ss-ek-satir">
           {ekstraListe.length > 0 && (
             <button type="button" className="ss-ekstra-ac" onClick={() => setEkstraAcik(true)}>
@@ -177,10 +195,6 @@ export default function UrunSandvic({ menu, urunKey, boyBaslangic, sepeteKoySand
             <Ikon ad="not" boyut={18} />
           </button>
         </div>
-        {not && <p className="urun-not">Notun: {not}</p>}
-      </div>
-
-      <footer className="urun-alt urun-alt-tek">
         <Sayac adet={adet} buyuk artiPasif={adet >= enCok} onArti={() => setAdet(Math.min(Math.max(1, enCok), adet + 1))} onEksi={() => setAdet(Math.max(1, adet - 1))} />
         <button type="button" className={`ana-dugme ${eklendi ? 'tamam' : ''} ${boy && musait && !dolu ? '' : 'pasif'}`} onClick={ekle} disabled={eklendi || !musait || dolu}>
           {eklendi ? <><Ikon ad="tik" /> Eklendi</> : !musait ? <>Tükendi</> : dolu ? <>Başka ekmek seçin</> : boy ? <>{EKLE} · {TL(toplam)}</> : <>Önce ekmek seçin</>}

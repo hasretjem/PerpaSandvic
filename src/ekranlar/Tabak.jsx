@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { TL, tabakFiyat, tabakKalemi, tukendiMi } from '../mantik';
+import { TL, tabakFiyat, tabakKalemi } from '../mantik';
 import { git, geri } from '../yonlendirme';
-import { EKLE, EKLENDI, TABLET, hipposKutulari, hipposSirala } from '../tablet';
-import { Gorsel, Ikon, NotPenceresi, SiparisBitir } from '../parcalar/parcalar';
+import { EKLE, EKLENDI } from '../tablet';
+import { Ikon, NotPenceresi, SiparisBitir } from '../parcalar/parcalar';
+import Kahvaltiliklar, { secimDegis } from '../parcalar/Kahvaltiliklar';
 
 // Kendi kahvaltı tabağını yap: Kahvaltı çeşitlerinden dilediğini seç.
 export default function Tabak({ menu, sepeteKoyByo, sepetAdet }) {
@@ -11,19 +12,12 @@ export default function Tabak({ menu, sepeteKoyByo, sepetAdet }) {
   const [not, setNot] = useState('');
   const [notAcik, setNotAcik] = useState(false);
   const [eklendi, setEklendi] = useState(false);
-  // Tükenenler listenin sonuna (tablette yerinde kalır: basılı tutunca kart kaymasın)
-  const malzemeler = hipposSirala([...(tabak?.malzemeler || [])], menu, (m) => m.id).map((m, i) => [m, i]).sort((x, y) => (!TABLET && tukendiMi(x[0]) - tukendiMi(y[0])) || x[1] - y[1]).map(([m]) => m);
-  const kutular = hipposKutulari(malzemeler, menu, (m) => m.id);
+  const malzemeler = tabak?.malzemeler || [];
   const fiyat = tabakFiyat(tabak, secim);
   const secilenler = Object.entries(secim).filter(([, a]) => a > 0);
 
   function degistir(key, fark) {
-    setSecim((s) => {
-      const yeni = Math.max(0, Math.min(5, (s[key] || 0) + fark));
-      const kopya = { ...s, [key]: yeni };
-      if (!yeni) delete kopya[key];
-      return kopya;
-    });
+    setSecim((s) => secimDegis(s, key, fark));
   }
   function ekle() {
     sepeteKoyByo(tabakKalemi(tabak, secim, not));
@@ -58,27 +52,7 @@ export default function Tabak({ menu, sepeteKoyByo, sepetAdet }) {
               })}
           </div>
 
-          <div className="malzeme-izgara">
-            {malzemeler.map((m, i) => {
-              const a = secim[m.key] || 0;
-              const tk = tukendiMi(m);
-              return (
-                <div key={m.key} className={`malzeme ${a ? 'secili' : ''} ${tk ? 'tukendi' : ''}`} style={{ '--sira': i, ...kutular?.[i] }} data-tk={m.key}>
-                  <button type="button" className="malzeme-dugme" onClick={() => { if (!tk) degistir(m.key, 1); }} aria-label={`${m.ad} ekle`} disabled={tk}>
-                    <Gorsel src={m.foto} ad={m.ad} yuvarlak dekupe={m.dekupe} zemin={m.dekupe ? m.zemin : undefined} />
-                    <span className="malzeme-isim">{m.ad}</span>
-                    <span className="malzeme-fiyat">{tk ? 'Tükendi' : TL(m.fiyat)}</span>
-                  </button>
-                  {a > 0 && (
-                    <>
-                      <span className="malzeme-rozet" key={a}>{a}</span>
-                      <button type="button" className="malzeme-eksi" onClick={() => degistir(m.key, -1)} aria-label={`${m.ad} azalt`}><Ikon ad="eksi" boyut={16} renk="#fff" kalinlik={3} /></button>
-                    </>
-                  )}
-                </div>
-              );
-            })}
-          </div>
+          <Kahvaltiliklar menu={menu} secim={secim} degis={degistir} arti="" />
 
           <footer className="yap-alt">
             {not && <p className="urun-not">Notun: {not}</p>}

@@ -47,6 +47,12 @@ export function tabakFiyat(tabak, secim) {
   return Math.round(t * 100) / 100;
 }
 
+// Sahanda, omlet, menemen: sayfanın altında "Yanına ne alırsınız?" kahvaltılıkları çıkar (Hasret, 31 Aralık)
+export const yanindaKahvaltiMi = (menu, u) => !!menu?.tabak?.malzemeler?.length && !!u && u.tip === 'urun'
+  && (u.kat === 'sahanda' || (u.kat === 'kahvalti' && ['sahanda', 'omlet', 'menemen'].includes(u.alt)));
+// Seçildikten sonra tükenen kahvaltılık seçimden düşer
+export const tukenensiz = (tabak, secim) => Object.fromEntries(Object.entries(secim).filter(([k, a]) => a > 0 && !tukendiMi(tabak?.malzemeler?.find((m) => m.key === k))));
+
 export function tabakKalemi(tabak, secim, not) {
   const malzemeler = Object.entries(secim)
     .filter(([, a]) => a > 0)

@@ -3,7 +3,7 @@ import { Gorsel, Ikon } from './parcalar';
 
 // Yuvarlak fotoğraflı malzeme: dokununca eklenir, sağ üstte adet, sol üstte eksi.
 // Kendi sandviçini yap ve sandviçlerdeki "Ekstra malzeme" penceresi aynı kartı kullanır.
-export default function MalzemeKart({ m, adet: a, fiyat, degis, sira = 0, kutu, tk: tkAnahtar }) {
+export default function MalzemeKart({ m, adet: a, fiyat, degis, sira = 0, kutu, tk: tkAnahtar, arti = '+' }) {
   // Tükenen malzeme yerinde kalır; gri, "Tükendi" yazar, eklenemez
   const tk = tukendiMi(m);
   return (
@@ -11,7 +11,7 @@ export default function MalzemeKart({ m, adet: a, fiyat, degis, sira = 0, kutu, 
       <button type="button" className="malzeme-dugme" onClick={() => { if (!tk) degis(m.key, 1); }} aria-label={`${m.ad} ${tk ? 'tükendi' : 'ekle'}`} disabled={tk}>
         <Gorsel src={m.foto} ad={m.ad} yuvarlak dekupe={m.dekupe} zemin={m.dekupe ? m.zemin : undefined} />
         <span className="malzeme-isim">{m.ad}</span>
-        <span className="malzeme-fiyat">{tk ? 'Tükendi' : `+${TL(fiyat)}`}</span>
+        <span className="malzeme-fiyat">{tk ? 'Tükendi' : `${arti}${TL(fiyat)}`}</span>
       </button>
       {a > 0 && (
         <>

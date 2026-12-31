@@ -1,5 +1,7 @@
 import { useRef, useState } from 'react';
-import { TL, adetliMi, eklenebilir, kalanRozeti, musaitMi, porsiyonYok, stokKalan, tukendiMi, grupSayisi, kuralYazisi, porsiyonBul, secimHatalari, seciliEkler, urunBirim, urunKalemi } from '../mantik';
+import { TL, adetliMi, eklenebilir, kalanRozeti, musaitMi, porsiyonYok, stokKalan, tukendiMi, grupSayisi, kuralYazisi, porsiyonBul, secimHatalari, seciliEkler, urunBirim, urunKalemi, tabakFiyat, tabakKalemi, tukenensiz, yanindaKahvaltiMi } from '../mantik';
+import Kahvaltiliklar, { secimDegis } from '../parcalar/Kahvaltiliklar';
+import { useSigdir } from '../sigdir';
 import { git, geri } from '../yonlendirme';
 import { EKLE, EKLENDI, sepeteGit, eklenince } from '../tablet';
 import { FotoAd, FotoBuyuk, Gorsel, Ikon, NotPenceresi, Sayac, UrunAdi, adGorseldeMi } from '../parcalar/parcalar';
@@ -23,6 +25,11 @@ export default function Urun({ menu, sepet, urunKey, porsiyonBaslangic, sepeteKo
   const [fotoAcik, setFotoAcik] = useState(false);
   const [eklendi, setEklendi] = useState(false);
 
+  const sayfaRef = useRef(null);
+  const yanVar = yanindaKahvaltiMi(menu, u);
+  const [yanSecim, setYanSecim] = useState({});
+  useSigdir(sayfaRef, !u || u.secenekler?.length > 0 || yanVar); // seçenek listesi uzun olan ürün kaydırılır
+
   if (!menu) return <div className="urun-sayfa"><div className="iskelet" style={{ flex: 1 }} /></div>;
   if (!u) {
     return (
@@ -43,6 +50,8 @@ export default function Urun({ menu, sepet, urunKey, porsiyonBaslangic, sepeteKo
   const rozet = kalanRozeti(u);
   const ekToplam = seciliEkler(u, secim).reduce((t, e) => t + e.fiyat * e.adet, 0);
   const birim = urunBirim(u, porsiyon) + ekToplam;
+  const yan = yanVar ? tukenensiz(menu.tabak, yanSecim) : {};
+  const yanTutar = tabakFiyat(menu.tabak, yan);
 
   // Seçenek dokunuşu: tek seçimlik grupta (en çok 1) diğerinin yerine geçer; tekrar açıksa adet artar
   function secenekDegis(g, o, fark) {
@@ -72,12 +81,14 @@ export default function Urun({ menu, sepet, urunKey, porsiyonBaslangic, sepeteKo
     }
     if (gruplar.length) sepeteKoyKalem(urunKalemi(u, porsiyon, secim, adet, not));
     else sepeteKoy(u, porsiyon, adet, not);
+    // Yanındakiler ayrı satır: omlet mutfaktan, kahvaltılıklar tezgahtan çıkar
+    if (Object.keys(yan).length) sepeteKoyKalem({ ...tabakKalemi(menu.tabak, yan, ''), ad: 'Kahvaltı tabağı' });
     setEklendi(true);
     setTimeout(() => { eklenince(false); geri(); }, 650);
   }
 
   return (
-    <div className={`urun-sayfa ${gruplar.length ? 'secenekli' : ''}`}>
+    <div className={`urun-sayfa ${gruplar.length ? 'secenekli' : ''} ${yanVar ? 'yanli' : ''}`} ref={sayfaRef}>
       <div className="urun-foto-alan">
         <button type="button" className="urun-foto" onClick={() => setFotoAcik(true)} aria-label="Fotoğrafı büyüt">
           <Gorsel src={u.foto} ad={u.ad} />
@@ -156,6 +167,12 @@ export default function Urun({ menu, sepet, urunKey, porsiyonBaslangic, sepeteKo
             </div>
           </div>
         )}
+        {yanVar && (
+          <section className="yan-kahvalti">
+            <h2>Yanına ne alırsınız?</h2>
+            <Kahvaltiliklar menu={menu} secim={yan} degis={(key, fark) => { if (!eklendi) setYanSecim((s) => secimDegis(s, key, fark)); }} />
+          </section>
+        )}
         {not && <p className="urun-not">Notun: {not}</p>}
       </div>
 
@@ -166,7 +183,7 @@ export default function Urun({ menu, sepet, urunKey, porsiyonBaslangic, sepeteKo
           <Sayac adet={adet} etiket={adetli ? 'adet' : ''} buyuk artiPasif={adet >= enCok} onArti={() => setAdet((a) => Math.max(1, Math.min(enCok, a + 1)))} onEksi={() => setAdet((a) => Math.max(1, a - 1))} />
         </div>
         <button type="button" className={`ana-dugme ${eklendi ? 'tamam' : ''} ${musait ? '' : 'pasif'}`} onClick={ekle} disabled={eklendi || !musait}>
-          {eklendi ? <><Ikon ad="tik" /> {EKLENDI}</> : !musait ? <>{tukendiMi(u) || porsiyonYok(u, porsiyon) ? 'Tükendi' : porsiyonBitti ? 'Sepetinde kalan adedin hepsi var' : 'Bugünün yemekleri henüz hazır değil'}</> : <>{EKLE} · {adetli ? `${adet} adet · ` : ''}{TL(birim * adet)}</>}
+          {eklendi ? <><Ikon ad="tik" /> {EKLENDI}</> : !musait ? <>{tukendiMi(u) || porsiyonYok(u, porsiyon) ? 'Tükendi' : porsiyonBitti ? 'Sepetinde kalan adedin hepsi var' : 'Bugünün yemekleri henüz hazır değil'}</> : <>{EKLE} · {adetli ? `${adet} adet · ` : ''}{TL(birim * adet + yanTutar)}</>}
         </button>
       </footer>
 
