@@ -6,8 +6,8 @@ import { cizerYap } from '../sandvicCiz';
 // Seçerken katlar açık durur; kapali (sepete eklenirken) olunca sıkıca kapanır. Sahneye sığacak kadar küçülür.
 // Bütün katlar tek tuvale (canvas) çizilir: ayrı ayrı 60 görsel, zayıf telefonda ekran belleğini doldurup sayfanın
 // parçalarını anlık boş bırakıyordu (Hasret, 24 Aralık).
-// Sitede sandviç hiç küçülmez: kaydırınca olduğu boyda üstte kalır, yalnız üstündeki boşluk gider. İlk malzemeyle
-// "Şimdi malzemeleri ekle" yazısı kalkınca o boşluk kapanır. Tablette kaydırınca küçülerek kaybolur (Hasret, 31 Aralık).
+// Sandviç hiç küçülmez (site ve tezgah): kaydırınca olduğu boyda üstte kalır, yalnız üstündeki boşluk gider. İlk malzemeyle
+// "Şimdi malzemeleri ekle" yazısı kalkınca o boşluk kapanır (Hasret, 31 Aralık).
 // Ekmek seçilmemişken sahneyi kırmızı "Önce ekmeğini seç" perdesi kaplar, seçilince yukarı sıyrılır.
 export default function SandvicYigin({ ekmek, secim, kapali }) {
   const kutuRef = useRef(null);
@@ -41,11 +41,32 @@ export default function SandvicYigin({ ekmek, secim, kapali }) {
   // --ust: sahnenin boyu, --pin: kaydırınca üstte kalan kısmı. Ekmek seçilmemişken perde tamamen kayar gider.
   const dolu = secim.length > 0;
   const boy = olcek ? Math.min(kutu.h, Math.max(80, Math.round(acik.yukseklik * olcek) + 20)) : kutu.h;
+  const onceki = useRef({ dolu: false, ust: 0, pin: 0 });
   useLayoutEffect(() => {
-    const y = kutuRef.current?.closest('.yap-sayfa')?.style;
-    if (!y || !kutu.h) return;
-    y.setProperty('--ust', `${ekmek && dolu ? boy : kutu.h}px`);
-    y.setProperty('--pin', `${ekmek ? boy : 0}px`);
+    const el = kutuRef.current;
+    const y = el?.closest('.yap-sayfa')?.style;
+    const kayan = el?.closest('.yap-kayan');
+    if (!y || !kayan || !kutu.h) return;
+    const o = onceki.current;
+    const ust = ekmek && dolu ? boy : kutu.h;
+    const pin = ekmek ? boy : 0;
+    onceki.current = { dolu, ust, pin };
+    if (o.ust === ust && o.pin === pin) return;
+    const kay = kayan.scrollTop;
+    // Yazının boşluğu açılıp kapanırken (ilk malzeme eklendi / son malzeme çıktı) kaydırma payı da düzeltilir; yer bir kez
+    // değişir, aradaki fark yalnız transform ile akar: sayfa her karede yeniden dizilmez, hiçbir şey zıplamaz (Hasret'in videosu)
+    let yeniKay = kay;
+    if (ekmek && o.pin && dolu !== o.dolu) yeniKay = dolu ? Math.max(0, kay - (o.ust - o.pin)) : kay > 0 ? kay + ust - pin : 0;
+    y.setProperty('--ust', `${ust}px`);
+    y.setProperty('--pin', `${pin}px`);
+    if (yeniKay !== kay) kayan.scrollTop = yeniKay;
+    if (!o.ust || !ekmek || !o.pin || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const fark = Math.max(o.ust - kay, o.pin) - Math.max(ust - kayan.scrollTop, pin); // sahnenin görünen altı ne kadar oynadı
+    if (!fark) return;
+    [el.querySelector('.sv-ic'), ...[...kayan.children].filter((x) => !x.contains(el))].forEach((x) => {
+      x.getAnimations?.().filter((a) => a.id === 'sv-ak').forEach((a) => a.cancel());
+      x.animate?.([{ transform: `translateY(${fark}px)` }, { transform: 'none' }], { duration: 260, easing: 'ease-out', id: 'sv-ak' });
+    });
   }, [!!ekmek, dolu, boy, kutu.h]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {

@@ -1,9 +1,11 @@
+import { memo } from 'react';
 import { TL, tukendiMi } from '../mantik';
 import { Gorsel, Ikon } from './parcalar';
 
+// memo: yalnız dokunulan kart yeniden çizilir (degis sabit verilirse, bkz. sabit.js)
 // Yuvarlak fotoğraflı malzeme: dokununca eklenir, sağ üstte adet, sol üstte eksi.
 // Kendi sandviçini yap ve sandviçlerdeki "Ekstra malzeme" penceresi aynı kartı kullanır.
-export default function MalzemeKart({ m, adet: a, fiyat, degis, sira = 0, tk: tkAnahtar, arti = '+' }) {
+const MalzemeKart = memo(function MalzemeKart({ m, adet: a, fiyat, degis, sira = 0, tk: tkAnahtar, arti = '+' }) {
   // Tükenen malzeme yerinde kalır; gri, "Tükendi" yazar, eklenemez
   const tk = tukendiMi(m);
   return (
@@ -21,4 +23,5 @@ export default function MalzemeKart({ m, adet: a, fiyat, degis, sira = 0, tk: tk
       )}
     </div>
   );
-}
+});
+export default MalzemeKart;

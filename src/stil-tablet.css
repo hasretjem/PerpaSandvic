@@ -13,7 +13,8 @@
 .tablet .yap-sayfa .malzeme-rozet, .tablet .yan-kahvalti .malzeme-rozet { right: calc(50% - 56px); }
 .tablet .yap-sayfa .malzeme-eksi, .tablet .yan-kahvalti .malzeme-eksi { left: calc(50% - 56px); }
 
-.tablet .bolum-cubuk button { min-height: 50px; font-size: 19px; }
+.tablet .bolum-cubuk { flex-wrap: nowrap; } /* tezgahta hep tek satır (Hasret, 31 Aralık) */
+.tablet .bolum-cubuk button { flex: 1 1 auto; min-height: 50px; padding: 0 4px; font-size: clamp(12.5px, 2.75vw, 19px); }
 
 /* Tezgahtar: ürüne 1 sn basılı tutunca tükendi. Kapalı düğme de basmayı yutmasın ki tekrar açılabilsin */
 .tablet [data-tk] button:disabled { pointer-events: none; }

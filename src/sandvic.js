@@ -123,7 +123,7 @@ export function sandvicDiz(ekmek, secim, mod = 'acik') {
         : onceki.top + onceki.h - Math.min(Math.floor(liste[i - 1].kalinlik * c), Math.floor(onceki.h * 0.85)) + 4;
       top = cizgi - bant;
       katlar.push({ key: x.key, src: gorselYolu(x.ad), x: (SAHNE_G - o.w) / 2, y: top, w: o.w, h: o.h, z: i + 1, ilk: i === 1 });
-      onceki = { top, h: bant + 6 }; // üstteki kat banda gömülerek oturur: bant ince bir çizgi kalır, arada zemin görünmez
+      onceki = { top, h: bant + 6, ince: bant < 30 }; // üstteki kat banda gömülerek oturur: bant ince bir çizgi kalır, arada zemin görünmez
       return;
     }
     if (i === 0) top = taban - o.h;
@@ -133,6 +133,8 @@ export function sandvicDiz(ekmek, secim, mod = 'acik') {
       const gv = o.g || o.h;
       const g = Math.min(Math.floor(liste[i - 1].kalinlik * c), Math.floor(onceki.h * 0.85));
       top = onceki.top + onceki.h - g - gv + Math.floor(gv * 0.12);
+      // Kaşar / çedar bandı ince: alt kenarı eğri kat (biber, zeytin, köfte...) biraz daha iner, arada zemin görünmez
+      if (onceki.ince) top += Math.max(0, Math.min(46, (o.d || 0) - Math.floor(gv * 0.12) + g - 4));
     }
     katlar.push({ key: x.key, src: gorselYolu(x.ad), x: (SAHNE_G - o.w) / 2, y: top, w: o.w, h: o.h, z: i + 1, ilk: i === 1 });
     onceki = { top, h: o.g || o.h };

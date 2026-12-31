@@ -7,7 +7,7 @@ import numpy as np
 from PIL import Image
 
 KAT = 'public/sandvic/kat/'
-YENI = ['kofte', 'soya-soslu-tavuk', 'tiftik-tavuk', 'ton-baligi']
+YENI = ['kofte', 'soya-soslu-tavuk', 'tiftik-tavuk', 'ton-baligi', 'misir', 'tatli-biber']
 js = open('src/katOlcu.js').read()
 olcu = json.loads(re.search(r'KAT_OLCU = (\{.*?\});', js).group(1))
 ortu = json.loads(re.search(r'ORTU = (\{.*?\});', js).group(1))
@@ -31,4 +31,12 @@ for ekmek in ['buyuk-beyaz', 'domatesli', 'kucuk-beyaz', 'kucuk-kepek']:
         kalan = int(round(1000 * float((bosluk > kay).mean())))
         ortu[f'{ekmek}|{m}'] = [kay, min(kalan, 12)]
         print(ekmek, m, kay, kalan, int(bosluk.max()))
+# d: katın alt kenarı ne kadar eğri (px). İnce peynir bandının üstüne gelen kat bu kadar aşağı iner, altında aralık kalmaz
+for f, o in olcu.items():
+    if f.startswith('ekmek') or 'g' in o:
+        continue
+    a = np.asarray(Image.open(f'{KAT}{f}.webp').convert('RGBA').resize((o['w'], o['h'])))[..., 3] > 140
+    alt = np.where(a.any(0), a[::-1].argmax(0), o['h'])[int(o['w'] * .04):int(o['w'] * .96)]
+    o['d'] = int(np.percentile(alt, 98))
+js = re.sub(r'KAT_OLCU = \{.*?\};', lambda _: 'KAT_OLCU = ' + json.dumps(olcu, separators=(',', ':')) + ';', js)
 open('src/katOlcu.js', 'w').write(re.sub(r'ORTU = \{.*?\};', lambda _: 'ORTU = ' + json.dumps(ortu, separators=(',', ':'), ensure_ascii=False) + ';', js))

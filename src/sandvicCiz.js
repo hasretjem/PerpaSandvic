@@ -87,7 +87,10 @@ export function cizerYap(tuval) {
     gidenler = gidenler.filter((g) => t - g.t0 < KALK.ms);
     const hepsi = [...parcalar.values(), ...gidenler].sort((a, b) => a.k.z - b.k.z);
     hepsi.forEach((p) => {
-      const { k } = p;
+      // İlk malzeme düşene kadar alt ekmeğin dolu hali çizilir: içi boş (yalnız kabuk) hali bir an beyaz görünmesin
+      const bekle = p.eskiK && t < p.eskiBit;
+      if (bekle) suruyor = true;
+      const k = bekle ? p.eskiK : p.k;
       const resim = pul(k);
       if (!resim) return; // yüklenince yeniden çizilir, düşme o zaman başlar
       let kalk = 0; let opak = 1;
@@ -123,7 +126,7 @@ export function cizerYap(tuval) {
   return {
     ayarla(yeni) {
       const t = performance.now();
-      const d = Math.min(3, window.devicePixelRatio || 1);
+      const d = Math.min(2, window.devicePixelRatio || 1); // kat fotoğrafları zaten bu kadar ayrıntılı; 3 kat çizmek yalnız kastırıyordu
       if (yeni.w !== w || yeni.h !== h || d !== dpr) {
         w = yeni.w; h = yeni.h; dpr = d;
         tuval.width = Math.round(w * dpr);
@@ -132,16 +135,20 @@ export function cizerYap(tuval) {
       if (!olcek || hareketsiz) olcek = { b: yeni.olcek };
       else if (olcek.b !== yeni.olcek) olcek = { a: deger(olcek, t), b: yeni.olcek, t0: t, ...OLCEK };
       const po = Math.min(1, yeni.olcek * dpr);
-      if (po !== pulOlcek) { pulOlcek = po; pullar = new Map(); }
+      // Sandviç büyüdükçe ölçek biraz küçülür: hazır gölgeli kopyalar küçültülerek kullanılır. Her malzemede bütün katları
+      // gölgesiyle baştan çizmek zayıf telefonu 0,3-0,4 sn donduruyordu (Hasret, 31 Aralık)
+      if (po > pulOlcek || po < pulOlcek * 0.5) { pulOlcek = po; pullar = new Map(); }
       const kayma = yeni.kapali ? KAPAN : KAY;
       const eski = parcalar;
+      const eskiSayi = eski.size;
       parcalar = new Map();
       yeni.katlar.forEach((k) => {
         const e = eski.get(k.key);
         eski.delete(k.key);
         if (!e) { parcalar.set(k.key, { k, alt: { b: k.alt }, dus: !hareketsiz }); return; }
         const alt = e.alt.b === k.alt ? e.alt : hareketsiz ? { b: k.alt } : { a: deger(e.alt, t), b: k.alt, t0: t, ...kayma };
-        parcalar.set(k.key, { ...e, k, alt });
+        const degisti = e.k.src !== k.src && !hareketsiz && yeni.katlar.length > eskiSayi;
+        parcalar.set(k.key, { ...e, k, alt, ...(degisti ? { eskiK: e.k, eskiBit: t + DUS.ms * 0.8 } : {}) });
       });
       // Çıkarılanlar yukarı kalkıp kaybolur
       if (!hareketsiz) eski.forEach((e) => gidenler.push({ k: e.k, alt: { b: deger(e.alt, t) }, t0: t }));

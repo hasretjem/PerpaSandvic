@@ -10,11 +10,12 @@ import MalzemeKart from '../parcalar/MalzemeKart';
 import MalzemeListesi from '../parcalar/MalzemeListesi';
 import SandvicYigin from '../parcalar/SandvicYigin';
 import { KAYAN_CSS } from '../kayan';
+import { useSabit } from '../sabit';
 import { ekmekKati, malzemeGorseli } from '../sandvic';
 
 // Kendi sandviçini yap: Kahvaltı ve Sandviç'te aynı ekran. Üstte seçilen ekmekle yandan kesit sandviç:
 // dokunulan malzeme düşüp yerine oturur, sepete eklenince sandviç sıkıca kapanır. Aşağı kaydırılınca ekmekler
-// küçülerek kaybolur; sandviç sitede olduğu boyda üstte kalır, tablette kaybolur. Ekmek: boy + tür düğmeleri.
+// küçülerek kaybolur; sandviç olduğu boyda üstte kalır. Ekmek: boy + tür düğmeleri.
 // Hazır sandviç (sablon: Ton Balıklı, tavuklular, Bal Kaymak): aynı ekran; içindekiler seçili açılır,
 // fiyat sandviçin sabit fiyatı + eklenen ekstralar; çıkarılan malzeme fiyatı düşürmez, mutfağa nota yazılır (Hasret, 30 Aralık)
 const sade = (s) => String(s || '').toLocaleLowerCase('tr-TR').replace(/[^a-zçğıöşü0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
@@ -62,13 +63,8 @@ export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepeteKoySandvic
       if (!s) return;
       const h = s.querySelector('.sv-sahne')?.offsetHeight || 200;
       const oran = (x) => Math.max(0, Math.min(1, x)).toFixed(4);
-      if (TABLET) {
-        s.style.setProperty('--p', oran(el.scrollTop / h)); // sandviç
-        s.style.setProperty('--q', oran((el.scrollTop - h * 0.3) / (h * 0.7 + 20)));
-      } else {
-        const bas = h - (parseFloat(s.style.getPropertyValue('--pin')) || 0);
-        s.style.setProperty('--q', oran((el.scrollTop - bas) / ((s.querySelector('.ekmek-4-alt')?.offsetTop || 120) + 40)));
-      } // ekmekler
+      const bas = h - (parseFloat(s.style.getPropertyValue('--pin')) || 0);
+      s.style.setProperty('--q', oran((el.scrollTop - bas) / ((s.querySelector('.ekmek-4-alt')?.offsetTop || 0) + 40))); // ekmekler
     });
   };
 
@@ -128,6 +124,8 @@ export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepeteKoySandvic
     });
   }
 
+  const degisSabit = useSabit(degistir);
+
   function ekle() {
     if (!kart) { ekmegeCagir(); return; }
     if (dolu || bos) return;
@@ -186,7 +184,7 @@ export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepeteKoySandvic
 
         <MalzemeListesi
           liste={malzemeler} bekliyor={ekmekBekliyor}
-          kart={(m, i) => <MalzemeKart m={m} sira={i} tk={`${m.key}|${boy}`} adet={secim[m.key] || 0} fiyat={m.fiyat[boy]} degis={degistir} />}
+          kart={(m, i) => <MalzemeKart m={m} sira={i} tk={`${m.key}|${boy}`} adet={secim[m.key] || 0} fiyat={m.fiyat[boy]} degis={degisSabit} />}
         />
       </div>
 
