@@ -76,7 +76,7 @@ const SARKAN = { kasar: 13, cedar: 13, mozzarella: 100 }; // mozzarella: erimiş
 // Köfte animasyonda hep tek kat: ikinci kat ya da arkaya dolgu kopyası çizilmez (Hasret, 30 Aralık)
 const TEK_KAT = { kofte: true, mozzarella: true };
 
-const gorselYolu = (ad) => `/sandvic/kat/${ad}.webp?v=12`;
+const gorselYolu = (ad) => `/sandvic/kat/${ad}.webp?v=13`;
 
 // Katların yerini hesaplar. secim: [{ key, ad, adet }]. Dönen: { katlar: [{ key, src, x, alt, w, h, z }], yukseklik }
 export function sandvicDiz(ekmek, secim, mod = 'acik') {

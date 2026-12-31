@@ -1003,7 +1003,7 @@ button.yap-kart2:active { transform: scale(.985); }
 .yemek-kart .tukendi-serit { text-align: center; }
 
 /* Kendi sandviçini yap: yandan kesit sandviç (SandvicYigin) */
-.sv-sahne { flex: none; position: relative; height: clamp(150px, 25dvh, 240px); overflow: hidden; background: radial-gradient(ellipse 70% 60% at 50% 88%, #FFFFFF 0%, #FFF8EE 70%, var(--krem) 100%); border-bottom: 1px solid var(--cizgi); }
+.sv-sahne { flex: none; position: relative; height: clamp(150px, 25dvh, 240px); overflow: hidden; background: var(--krem); }
 .sv-tuval { position: absolute; left: 0; bottom: 0; display: block; pointer-events: none; }
 /* Kaydırınca sahne üstten kısalır (sandviç küçülmez, alt kenara yaslı kalır) */
 
@@ -1246,17 +1246,20 @@ button.yap-kart2:active { transform: scale(.985); }
 
 /* Kendi Sandviçini Yap (Hasret, 31 Aralık): sayfa kaydıkça üstteki sandviç, ardından ekmekler küçülerek kaybolur,
    en yukarı dönünce büyür. Sahne yerinde durur, liste üstüne çıkar; yalnız transform ve opaklık değişir. */
-.yap-sayfa { --sahne: clamp(150px, 25dvh, 240px); }
+.yap-sayfa { --sahne: clamp(150px, 25dvh, 240px); --ust: var(--sahne); --pin: 0px; }
 .yap-sayfa .ust-serit { position: relative; z-index: 3; }
 .yap-kayan { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scroll-timeline: --yap block; }
 .yap-kayan .yap-secim, .yap-kayan .malzeme-bolumlu { position: relative; z-index: 1; background: var(--krem); }
 .yap-ust { position: sticky; top: 0; z-index: 0; pointer-events: none; }
-.yap-ust .sv-sahne { height: var(--sahne); border-bottom: 0; }
+.yap-ust .sv-sahne { transition: height .3s ease; height: var(--ust); border-bottom: 0; }
 .sv-ic { position: absolute; inset: 0; transform-origin: 50% 0; transform: scale(calc(1 - var(--p, 0))); will-change: transform; }
-.sv-tabak { position: absolute; left: 50%; bottom: 3px; width: min(88%, 560px); height: 24px; transform: translateX(-50%); border-radius: 50%; background: #fff; box-shadow: 0 0 0 1.5px #E4D9CA, 0 6px 12px rgba(60, 35, 15, .13); }
+/* Işık sandviçle birlikte küçülür: kenarda kesik görünmez */
+.sv-ic::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 62% 44% at 50% 54%, #FFFFFF 0%, var(--krem) 100%); }
+.sv-perde .sv-ic::before { display: none; }
+.sv-golge { position: absolute; left: 50%; bottom: 4px; width: min(80%, 480px); height: 18px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(ellipse at center, rgba(60, 40, 25, .28), rgba(60, 40, 25, 0) 70%); }
 .sv-simdi { position: absolute; left: 0; right: 0; top: 8px; margin: 0; text-align: center; font-family: 'Kanit', var(--govde); font-style: italic; font-weight: 700; font-size: 25px; line-height: 1; letter-spacing: -.02em; color: #7F1D1D; opacity: 0; transition: opacity .2s; }
 .sv-simdi.gorun { opacity: 1; transition: opacity .3s .45s; }
-.sv-perde { position: absolute; inset: 0; z-index: 2; background: #7F1D1D; color: #FFF3DC; transition: transform .55s cubic-bezier(.6, 0, .2, 1); }
+.sv-perde { overflow: hidden; position: absolute; inset: 0; z-index: 2; background: #7F1D1D; color: #FFF3DC; transition: transform .55s cubic-bezier(.6, 0, .2, 1); }
 .sv-sahne.ekmekli .sv-perde { transform: translateY(-102%); }
 .sv-perde p { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); margin: 0; font-family: 'Kanit', var(--govde); font-style: italic; font-weight: 700; font-size: min(calc(var(--sahne) * .31), 15.5vw); line-height: .9; letter-spacing: -.035em; }
 .sv-perde p span { display: block; }
@@ -1276,26 +1279,24 @@ button.yap-kart2:active { transform: scale(.985); }
 .ekmek-4-zemin.z2 { top: calc(var(--yarim) * .53); --in: calc(var(--yarim) * .47); }
 .ekmek-4-zemin.z3 { top: calc(var(--yarim) * .77); --in: calc(var(--yarim) * .23); }
 .ekmek-4-grup button.on .ekmek-4-zemin, .ekmek-4-grup button.on .ekmek-4-alt { background: #7F1D1D; }
-.ekmek-yarim { position: absolute; z-index: 1; left: -6px; right: -6px; top: -10px; height: calc(var(--yarim) + 10px); overflow: hidden; pointer-events: none; transform-origin: 50% 100%; transform: translateY(calc(var(--q, 0) * var(--yarim) * .4)) scale(calc(1 - var(--q, 0) * .6)); will-change: transform; }
+.ekmek-yarim { -webkit-mask-image: linear-gradient(90deg, transparent 3px, #000 10px, #000 calc(100% - 10px), transparent calc(100% - 3px)); mask-image: linear-gradient(90deg, transparent 3px, #000 10px, #000 calc(100% - 10px), transparent calc(100% - 3px)); position: absolute; z-index: 1; left: -6px; right: -6px; top: -10px; height: calc(var(--yarim) + 10px); overflow: hidden; pointer-events: none; transform-origin: 50% 100%; transform: translateY(calc(var(--q, 0) * var(--yarim) * .4)) scale(calc(1 - var(--q, 0) * .6)); will-change: transform; }
 /* Dört görselde de ekmeğin ortası görselin tam ortası: yalnız üst yarı görünür */
 .ekmek-yarim img { position: absolute; left: 50%; bottom: calc(var(--yarim) * -1.151); height: calc(var(--yarim) * 2.302); width: auto; max-width: none; transform: translateX(-50%); }
 .ekmek-4-grup button.tukendi .ekmek-yarim img { filter: grayscale(1); }
 @supports (animation-timeline: scroll()) and (animation-range: 0px 100px) and (timeline-scope: --a) {
-  .sv-ic { animation: yap-kucul linear both; animation-timeline: --yap; animation-range: 0px var(--sahne); }
+  .sv-ic { animation: yap-kucul linear both; animation-timeline: --yap; animation-range: 0px var(--ust); }
   .ekmek-yarim { animation: yap-ekmek linear both; animation-timeline: --yap; animation-range: calc(var(--sahne) * .3) calc(var(--sahne) + 20px); }
   .ekmek-4-zemin { animation: yap-zemin linear both; animation-timeline: --yap; animation-range: calc(var(--sahne) * .3) calc(var(--sahne) + 20px); }
 }
-/* Müşteri sitesi: sandviç kaybolmaz, yarı boya küçülüp en üstte kalır; eklenen malzeme görünür (Hasret, 31 Aralık).
-   Tezgah tabletinde yukarıdaki gibi küçülerek kaybolur. Sahnenin alt yarısı kadarı yapışık kalır, sandviç alta hizalı küçülür. */
-html:not(.tablet) .yap-sayfa { --mini: calc(var(--sahne) * .5); }
-html:not(.tablet) .yap-ust { top: calc(var(--mini) - var(--sahne)); z-index: 3; background: var(--krem); }
-html:not(.tablet) .yap-ust .sv-ic { transform-origin: 50% 100%; transform: scale(calc(1 - var(--p, 0) * .5)); }
-html:not(.tablet) .yap-kayan .bolum-cubuk { top: var(--mini); }
+/* Müşteri sitesi: sandviç küçülmez, olduğu boyda üstte kalır; altında yalnız bölüm düğmeleri durur, ekmek seçimi kayıp gider
+   (Hasret, 31 Aralık). --ust / --pin: SandvicYigin.jsx. Tezgah tabletinde yukarıdaki gibi küçülerek kaybolur. */
+html:not(.tablet) .yap-ust { top: calc(var(--pin) - var(--ust)); z-index: 3; }
+html:not(.tablet) .yap-ust .sv-ic { transform: none; will-change: auto; }
+html:not(.tablet) .yap-kayan .bolum-cubuk { top: var(--pin); }
 @supports (animation-timeline: scroll()) and (animation-range: 0px 100px) and (timeline-scope: --a) {
-  html:not(.tablet) .yap-ust .sv-ic { animation-name: yap-mini; animation-range: 0px calc(var(--sahne) - var(--mini)); }
-  html:not(.tablet) .ekmek-yarim, html:not(.tablet) .ekmek-4-zemin { animation-range: calc(var(--sahne) * .1) calc(var(--sahne) * .5 + 60px); }
+  html:not(.tablet) .yap-ust .sv-ic { animation: none; }
+  html:not(.tablet) .ekmek-yarim, html:not(.tablet) .ekmek-4-zemin { animation-range: calc(var(--ust) - var(--pin)) calc(var(--ust) - var(--pin) + var(--yarim) + 40px); }
 }
-@keyframes yap-mini { from { transform: scale(1); } to { transform: scale(.5); } }
 @keyframes yap-kucul { 0% { transform: scale(1); opacity: 1; } 75% { transform: scale(.25); opacity: 1; } 100% { transform: scale(0); opacity: 0; } }
 @keyframes yap-ekmek { from { transform: translateY(0) scale(1); } to { transform: translateY(calc(var(--yarim) * .4)) scale(.4); } }
 @keyframes yap-zemin { from { transform: translateY(0); } to { transform: translateY(var(--in)); } }

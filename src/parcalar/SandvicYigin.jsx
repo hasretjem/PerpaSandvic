@@ -6,7 +6,8 @@ import { cizerYap } from '../sandvicCiz';
 // Seçerken katlar açık durur; kapali (sepete eklenirken) olunca sıkıca kapanır. Sahneye sığacak kadar küçülür.
 // Bütün katlar tek tuvale (canvas) çizilir: ayrı ayrı 60 görsel, zayıf telefonda ekran belleğini doldurup sayfanın
 // parçalarını anlık boş bırakıyordu (Hasret, 24 Aralık).
-// Sayfa kaydırıldıkça sandviç küçülür: sitede yarı boyda üstte kalır, tablette kaybolur (Hasret, 31 Aralık; hareket stil.css'te).
+// Sitede sandviç hiç küçülmez: kaydırınca olduğu boyda üstte kalır, yalnız üstündeki boşluk gider. İlk malzemeyle
+// "Şimdi malzemeleri ekle" yazısı kalkınca o boşluk kapanır. Tablette kaydırınca küçülerek kaybolur (Hasret, 31 Aralık).
 // Ekmek seçilmemişken sahneyi kırmızı "Önce ekmeğini seç" perdesi kaplar, seçilince yukarı sıyrılır.
 export default function SandvicYigin({ ekmek, secim, kapali }) {
   const kutuRef = useRef(null);
@@ -19,7 +20,7 @@ export default function SandvicYigin({ ekmek, secim, kapali }) {
     if (!el) return undefined;
     const olc = () => {
       const w = el.clientWidth;
-      const h = el.offsetHeight; // stil.css: --sahne
+      const h = Math.round(Math.min(240, Math.max(150, window.innerHeight * 0.25))); // stil.css: --sahne
       setKutu((k) => (k.w === w && k.h === h ? k : { w, h }));
     };
     olc();
@@ -37,6 +38,16 @@ export default function SandvicYigin({ ekmek, secim, kapali }) {
   const yuk = Math.max(acik.yukseklik, 420);
   const olcek = kutu.w && kutu.h ? Math.min((kutu.w * 0.94) / SAHNE_G, (kutu.h - 14) / yuk, 0.62) : 0;
 
+  // --ust: sahnenin boyu, --pin: kaydırınca üstte kalan kısmı. Ekmek seçilmemişken perde tamamen kayar gider.
+  const dolu = secim.length > 0;
+  const boy = olcek ? Math.min(kutu.h, Math.max(80, Math.round(acik.yukseklik * olcek) + 20)) : kutu.h;
+  useLayoutEffect(() => {
+    const y = kutuRef.current?.closest('.yap-sayfa')?.style;
+    if (!y || !kutu.h) return;
+    y.setProperty('--ust', `${ekmek && dolu ? boy : kutu.h}px`);
+    y.setProperty('--pin', `${ekmek ? boy : 0}px`);
+  }, [!!ekmek, dolu, boy, kutu.h]); // eslint-disable-line react-hooks/exhaustive-deps
+
   useEffect(() => {
     const c = cizerYap(tuvalRef.current);
     cizerRef.current = c;
@@ -49,7 +60,7 @@ export default function SandvicYigin({ ekmek, secim, kapali }) {
   return (
     <div className={`sv-sahne ${kapali ? 'kapali' : ''} ${ekmek ? 'ekmekli' : ''}`} ref={kutuRef} aria-hidden="true">
       <div className="sv-ic">
-        <i className="sv-tabak" />
+        {ekmek && <i className="sv-golge" />}
         <canvas className="sv-tuval" ref={tuvalRef} style={{ width: kutu.w, height: kutu.h }} />
         <p className={`sv-simdi ${ekmek && !secim.length && !kapali ? 'gorun' : ''}`}>Şimdi malzemeleri ekle</p>
       </div>

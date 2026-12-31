@@ -14,7 +14,7 @@ import { ekmekKati, malzemeGorseli } from '../sandvic';
 
 // Kendi sandviçini yap: Kahvaltı ve Sandviç'te aynı ekran. Üstte seçilen ekmekle yandan kesit sandviç:
 // dokunulan malzeme düşüp yerine oturur, sepete eklenince sandviç sıkıca kapanır. Aşağı kaydırılınca ekmekler
-// küçülerek kaybolur; sandviç sitede yarı boyda üstte kalır, tablette kaybolur; yukarı dönünce büyür. Ekmek: boy + tür düğmeleri.
+// küçülerek kaybolur; sandviç sitede olduğu boyda üstte kalır, tablette kaybolur. Ekmek: boy + tür düğmeleri.
 // Hazır sandviç (sablon: Ton Balıklı, tavuklular, Bal Kaymak): aynı ekran; içindekiler seçili açılır,
 // fiyat sandviçin sabit fiyatı + eklenen ekstralar; çıkarılan malzeme fiyatı düşürmez, mutfağa nota yazılır (Hasret, 30 Aralık)
 const sade = (s) => String(s || '').toLocaleLowerCase('tr-TR').replace(/[^a-zçğıöşü0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
@@ -62,9 +62,13 @@ export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepeteKoySandvic
       if (!s) return;
       const h = s.querySelector('.sv-sahne')?.offsetHeight || 200;
       const oran = (x) => Math.max(0, Math.min(1, x)).toFixed(4);
-      // sitede sandviç yarı boyda üstte kalır, tablette kaybolur
-      s.style.setProperty('--p', oran(el.scrollTop / (TABLET ? h : h * 0.5))); // sandviç
-      s.style.setProperty('--q', oran(TABLET ? (el.scrollTop - h * 0.3) / (h * 0.7 + 20) : (el.scrollTop - h * 0.1) / (h * 0.4 + 60))); // ekmekler
+      if (TABLET) {
+        s.style.setProperty('--p', oran(el.scrollTop / h)); // sandviç
+        s.style.setProperty('--q', oran((el.scrollTop - h * 0.3) / (h * 0.7 + 20)));
+      } else {
+        const bas = h - (parseFloat(s.style.getPropertyValue('--pin')) || 0);
+        s.style.setProperty('--q', oran((el.scrollTop - bas) / ((s.querySelector('.ekmek-4-alt')?.offsetTop || 120) + 40)));
+      } // ekmekler
     });
   };
 

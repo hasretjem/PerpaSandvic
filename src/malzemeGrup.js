@@ -19,7 +19,7 @@ export function malzemeGrubu(m) {
 export function malzemeBolumleri(liste) {
   return SIRA.map((key) => {
     const uyeler = liste.filter((m) => malzemeGrubu(m) === key);
-    const ad = key === 'et' && uyeler.some((m) => /yumurta/i.test(m.ad)) ? 'Et, yumurta' : AD[key];
+    const ad = key === 'et' && uyeler.some((m) => /yumurta/i.test(m.ad)) ? 'Et, Yumurta' : AD[key];
     return { key, ad, uyeler };
   }).filter((b) => b.uyeler.length);
 }
