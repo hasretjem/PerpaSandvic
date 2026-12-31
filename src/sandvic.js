@@ -16,12 +16,12 @@ const KATLAR = [
   [/[çc]edd?ar|burger/, 'cedar', 21, 20],
   [/ka[şs]ar/, 'kasar', 20, 20],
   [/beyaz\s*peynir/, 'beyaz-peynir', 22, 26],
-  [/mozzarella/, 'mozzarella', 31, 28], // küçük küp mozzarella; köftenin ve etlerin üstünde (Hasret, 30 Aralık)
+  [/mozzarella/, 'mozzarella', 31, 15], // küçük küp mozzarella; köftenin ve etlerin üstünde (Hasret, 30 Aralık); üstündekiler peynire gömülür (31 Aralık)
   [/kavurma/, 'kavurma', 30, 30],
-  [/k[öo]fte/, 'kofte', 30, 30],
-  [/ton\s*bal[ıi]/, 'ton-baligi', 29, 30],
-  [/tiftik/, 'tiftik-tavuk', 29, 30],
-  [/soya/, 'soya-soslu-tavuk', 29, 30],
+  [/k[öo]fte/, 'kofte', 30, 42],
+  [/ton\s*bal[ıi]/, 'ton-baligi', 29, 42],
+  [/tiftik/, 'tiftik-tavuk', 29, 42],
+  [/soya/, 'soya-soslu-tavuk', 29, 42],
   [/salam/, 'salam', 31, 30],
   [/dana.*jambon|jambon.*dana/, 'dana-jambon', 32, 30],
   [/tavuk.*jambon|jambon/, 'tavuk-jambon', 33, 30],
@@ -84,7 +84,7 @@ export function sandvicDiz(ekmek, secim, mod = 'acik') {
   const on = ekmek.kucuk ? 'k' : 'b';
   const altAd = `ekmek-${ekmek.ad}-alt`;
   // Sarkan dilimler (kaşar, çedar) kabuğa oturur, alttan iç yüz zaten çizilmez: örtücü sayılır, yerinde kalır
-  const ortu = (gorsel) => (SARKAN[gorsel] || TEK_KAT[gorsel] ? [0, 0] : ORTU[`${ekmek.ad}|${gorsel}`] || [0, 999]);
+  const ortu = (gorsel) => (SARKAN[gorsel] ? [0, 0] : ORTU[`${ekmek.ad}|${gorsel}`] || [0, 999]);
   const ustAd = `ekmek-${ekmek.ad}-ust`;
   const malz = [];
   secim.forEach((s) => {
