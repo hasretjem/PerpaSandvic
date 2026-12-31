@@ -6,7 +6,7 @@ import { cizerYap } from '../sandvicCiz';
 // Seçerken katlar açık durur; kapali (sepete eklenirken) olunca sıkıca kapanır. Sahneye sığacak kadar küçülür.
 // Bütün katlar tek tuvale (canvas) çizilir: ayrı ayrı 60 görsel, zayıf telefonda ekran belleğini doldurup sayfanın
 // parçalarını anlık boş bırakıyordu (Hasret, 24 Aralık).
-// Sayfa kaydırıldıkça sandviç küçülerek kaybolur, en yukarı dönünce büyür (Hasret, 31 Aralık; hareket stil.css'te).
+// Sayfa kaydırıldıkça sandviç küçülür: sitede yarı boyda üstte kalır, tablette kaybolur (Hasret, 31 Aralık; hareket stil.css'te).
 // Ekmek seçilmemişken sahneyi kırmızı "Önce ekmeğini seç" perdesi kaplar, seçilince yukarı sıyrılır.
 export default function SandvicYigin({ ekmek, secim, kapali }) {
   const kutuRef = useRef(null);

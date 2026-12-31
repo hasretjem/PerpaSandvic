@@ -3,7 +3,7 @@ import { TL, byoFiyat, byoKalemi, ekmekEklenebilir, ekmekKartlari, ekmekEngelli,
 import { useEkmekSayaci } from '../parcalar/EkmekSecici';
 import EkmekDugmeleri from '../parcalar/EkmekDugmeleri';
 import { git, geri } from '../yonlendirme';
-import { EKLE, EKLENDI, TABLET, hipposKutulari, hipposSirala, eklenince } from '../tablet';
+import { EKLE, EKLENDI, TABLET, eklenince } from '../tablet';
 import { Ikon, NotPenceresi, SiparisBitir } from '../parcalar/parcalar';
 import { SOS_NOTLARI } from '../tercih';
 import MalzemeKart from '../parcalar/MalzemeKart';
@@ -13,8 +13,8 @@ import { KAYAN_CSS } from '../kayan';
 import { ekmekKati, malzemeGorseli } from '../sandvic';
 
 // Kendi sandviçini yap: Kahvaltı ve Sandviç'te aynı ekran. Üstte seçilen ekmekle yandan kesit sandviç:
-// dokunulan malzeme düşüp yerine oturur, sepete eklenince sandviç sıkıca kapanır. Aşağı kaydırılınca sandviç
-// ve ekmekler küçülerek kaybolur, yukarı dönünce büyür. Ekmek: boy + tür düğmeleri.
+// dokunulan malzeme düşüp yerine oturur, sepete eklenince sandviç sıkıca kapanır. Aşağı kaydırılınca ekmekler
+// küçülerek kaybolur; sandviç sitede yarı boyda üstte kalır, tablette kaybolur; yukarı dönünce büyür. Ekmek: boy + tür düğmeleri.
 // Hazır sandviç (sablon: Ton Balıklı, tavuklular, Bal Kaymak): aynı ekran; içindekiler seçili açılır,
 // fiyat sandviçin sabit fiyatı + eklenen ekstralar; çıkarılan malzeme fiyatı düşürmez, mutfağa nota yazılır (Hasret, 30 Aralık)
 const sade = (s) => String(s || '').toLocaleLowerCase('tr-TR').replace(/[^a-zçğıöşü0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
@@ -62,8 +62,9 @@ export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepeteKoySandvic
       if (!s) return;
       const h = s.querySelector('.sv-sahne')?.offsetHeight || 200;
       const oran = (x) => Math.max(0, Math.min(1, x)).toFixed(4);
-      s.style.setProperty('--p', oran(el.scrollTop / h)); // sandviç
-      s.style.setProperty('--q', oran((el.scrollTop - h * 0.3) / (h * 0.7 + 20))); // ekmekler
+      // sitede sandviç yarı boyda üstte kalır, tablette kaybolur
+      s.style.setProperty('--p', oran(el.scrollTop / (TABLET ? h : h * 0.5))); // sandviç
+      s.style.setProperty('--q', oran(TABLET ? (el.scrollTop - h * 0.3) / (h * 0.7 + 20) : (el.scrollTop - h * 0.1) / (h * 0.4 + 60))); // ekmekler
     });
   };
 
@@ -79,22 +80,8 @@ export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepeteKoySandvic
   const dolu = !!kart && ekmekEklenebilir(sepet, menu, kart) <= 0;
   const boy = kart?.boy || boyBaslangic || 'buyuk';
   const seciliEkmek = kart?.ekmekKey || null;
-  const malzemeler = useMemo(() => hipposSirala((byo?.malzemeler || []).filter((m) => m.fiyat?.[boy] != null), menu, (m) => m.id?.[boy]), [byo, boy, menu]);
-  // Bal Kaymak açılınca çikolata kasadaki ilk boş kutuya (mozzarellanın yanı) gelir; başka yerde o kutu boş kalır (Hasret, 30 Aralık)
+  const malzemeler = useMemo(() => (byo?.malzemeler || []).filter((m) => m.fiyat?.[boy] != null), [byo, boy]);
   const balKaymak = !!sablon && /bal.*kaymak/i.test(sade(sablon.ad));
-  const kutuMenu = useMemo(() => {
-    const s = menu?.hipposSira;
-    const cik = balKaymak && s && malzemeler.find((m) => /[çc]ikolata|[çc]okokrem/i.test(m.ad));
-    if (!cik) return menu;
-    // Mozzarellanın yanında köfte varsa (tablet) Bal Kaymak'ta yer değiştirirler: çikolata yanına, köfte çikolatanın yerine
-    const kofte = malzemeler.find((m) => /k[öo]fte/i.test(m.ad) && s[m.id?.[boy]] != null);
-    if (kofte) return { ...menu, hipposSira: { ...s, [cik.id[boy]]: s[kofte.id[boy]], [kofte.id[boy]]: s[cik.id[boy]] } };
-    const dolu = new Set(malzemeler.filter((m) => m !== cik).map((m) => s[m.id?.[boy]]).filter((x) => x != null));
-    let y = 0;
-    while (dolu.has(y)) y += 1;
-    return { ...menu, hipposSira: { ...s, [cik.id[boy]]: y } };
-  }, [menu, malzemeler, balKaymak, boy]);
-  const kutular = useMemo(() => hipposKutulari(malzemeler, kutuMenu, (m) => m.id?.[boy]), [malzemeler, boy, kutuMenu]);
   // Seçilmiş malzeme sonradan tükenirse seçimden çıkar
   const tukenenSecili = Object.keys(secim).filter((k) => tukendiMi(byo?.malzemeler?.find((m) => m.key === k)));
   useEffect(() => {
@@ -194,7 +181,7 @@ export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepeteKoySandvic
         </div>
 
         <MalzemeListesi
-          liste={malzemeler} kutular={kutular} bekliyor={ekmekBekliyor}
+          liste={malzemeler} bekliyor={ekmekBekliyor}
           kart={(m, i) => <MalzemeKart m={m} sira={i} tk={`${m.key}|${boy}`} adet={secim[m.key] || 0} fiyat={m.fiyat[boy]} degis={degistir} />}
         />
       </div>

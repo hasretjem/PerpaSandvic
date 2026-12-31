@@ -107,22 +107,3 @@ export function useTablet({ sepet, setSepet, setMenu, govde, adetDegis }) {
   }, [sepet]); // eslint-disable-line react-hooks/exhaustive-deps
   return { ...ek, kisi };
 }
-
-// Malzemeler kasadaki satış ekranının sırasıyla (küçük ve büyük tarafın sırası ayrı)
-export function hipposSirala(liste, menu, idOf) {
-  const s = TABLET && menu?.hipposSira;
-  if (!s) return liste;
-  const r = (m) => s[idOf(m)] ?? 1e6;
-  return [...liste].sort((a, b) => r(a) - r(b));
-}
-
-// Kasadaki satış ekranında kaçıncı kutudaysa tablette de o kutuda (dörtlü). Orada ilk iki kutu ekmek / tabaktır,
-// burada boş kalır; sitede olmayan malzemenin yeri de boş kalır, arkasındakiler kaymaz. Tamamı boş satır atlanır.
-export function hipposKutulari(liste, menu, idOf) {
-  const s = TABLET && menu?.hipposSira;
-  if (!s) return null;
-  let son = Math.max(-1, ...liste.map((m) => s[idOf(m)] ?? -1));
-  const yerler = liste.map((m) => s[idOf(m)] ?? (son += 1));
-  const satirlar = [...new Set(yerler.map((y) => Math.floor(y / 4)))].sort((a, b) => a - b);
-  return yerler.map((y) => ({ gridColumn: (y % 4) + 1, gridRow: satirlar.indexOf(Math.floor(y / 4)) + 1 }));
-}

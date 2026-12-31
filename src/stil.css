@@ -1285,6 +1285,17 @@ button.yap-kart2:active { transform: scale(.985); }
   .ekmek-yarim { animation: yap-ekmek linear both; animation-timeline: --yap; animation-range: calc(var(--sahne) * .3) calc(var(--sahne) + 20px); }
   .ekmek-4-zemin { animation: yap-zemin linear both; animation-timeline: --yap; animation-range: calc(var(--sahne) * .3) calc(var(--sahne) + 20px); }
 }
+/* Müşteri sitesi: sandviç kaybolmaz, yarı boya küçülüp en üstte kalır; eklenen malzeme görünür (Hasret, 31 Aralık).
+   Tezgah tabletinde yukarıdaki gibi küçülerek kaybolur. Sahnenin alt yarısı kadarı yapışık kalır, sandviç alta hizalı küçülür. */
+html:not(.tablet) .yap-sayfa { --mini: calc(var(--sahne) * .5); }
+html:not(.tablet) .yap-ust { top: calc(var(--mini) - var(--sahne)); z-index: 3; background: var(--krem); }
+html:not(.tablet) .yap-ust .sv-ic { transform-origin: 50% 100%; transform: scale(calc(1 - var(--p, 0) * .5)); }
+html:not(.tablet) .yap-kayan .bolum-cubuk { top: var(--mini); }
+@supports (animation-timeline: scroll()) and (animation-range: 0px 100px) and (timeline-scope: --a) {
+  html:not(.tablet) .yap-ust .sv-ic { animation-name: yap-mini; animation-range: 0px calc(var(--sahne) - var(--mini)); }
+  html:not(.tablet) .ekmek-yarim, html:not(.tablet) .ekmek-4-zemin { animation-range: calc(var(--sahne) * .1) calc(var(--sahne) * .5 + 60px); }
+}
+@keyframes yap-mini { from { transform: scale(1); } to { transform: scale(.5); } }
 @keyframes yap-kucul { 0% { transform: scale(1); opacity: 1; } 75% { transform: scale(.25); opacity: 1; } 100% { transform: scale(0); opacity: 0; } }
 @keyframes yap-ekmek { from { transform: translateY(0) scale(1); } to { transform: translateY(calc(var(--yarim) * .4)) scale(.4); } }
 @keyframes yap-zemin { from { transform: translateY(0); } to { transform: translateY(var(--in)); } }
@@ -1338,8 +1349,8 @@ html:not(.tablet) .not-dugme.var { background: var(--yesil-a); border-color: var
 .malzeme-bolumlu .malzeme { transition: opacity .3s; }
 /* Ekmek seçilmeden yalnız malzemeler soluk; zemin saydamlaşırsa arkadaki kırmızı perde görünür */
 .malzeme-bolumlu.bekliyor .malzeme { opacity: .5; }
-.bolum-cubuk { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 10px; background: var(--krem); border-bottom: 1px solid var(--cizgi); }
-.bolum-cubuk button { flex: 1 1 min(104px, 30%); min-height: 42px; padding: 0 6px; border-radius: 13px; background: #E9DFD0; color: #2A1712; font-weight: 800; font-size: 15.5px; white-space: nowrap; }
+.bolum-cubuk { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 10px; background: var(--krem); border-bottom: 1px solid var(--cizgi); }
+.bolum-cubuk button { flex: 1 1 min(104px, 30%); min-height: 38px; padding: 0 6px; border-radius: 12px; background: #E9DFD0; color: #2A1712; font-weight: 800; font-size: 15.5px; white-space: nowrap; }
 .bolum-cubuk button.on { background: #7F1D1D; color: #fff; }
 .bolum-ad { margin: 0; padding: 14px 14px 0; font-size: 20px; color: #7F1D1D; }
 .yan-kahvalti .bolum-cubuk { margin: 0 -16px; }
