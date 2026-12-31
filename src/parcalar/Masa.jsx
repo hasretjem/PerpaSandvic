@@ -58,7 +58,7 @@ export function yaninaGider(menu, sepet) {
 
 function MasaSepet({ menu, sepet, sepetTutar, ekle, adetDegis }) {
   const durum = useDurum();
-  const sorunlar = new Map(sepetSorunlari(sepet, menu).map((x) => [x.uid, x.neden]));
+  const sorunlar = new Map(sepetSorunlari(sepet, menu).map((x) => [x.uid, x.bos ? 'bos' : x.neden]));
   const icecekler = yaninaGider(menu, sepet);
   return (
     <aside className="masa-sepet" aria-label="Sepetim">
@@ -78,7 +78,7 @@ function MasaSepet({ menu, sepet, sepetTutar, ekle, adetDegis }) {
               <div className="masa-kalem-yazi">
                 <b>{k.ad}</b>
                 {alt.length > 0 && <small>{alt.map((s) => s.trim()).join(' · ')}</small>}
-                {neden && <em>{neden === 'tükendi' ? 'Bu ürün tükendi' : `Şu an verilemiyor: ${neden}`}</em>}
+                {neden && <em>{neden === 'bos' ? 'İçine malzeme seçilmedi' : neden === 'tükendi' ? 'Bu ürün tükendi' : `Şu an verilemiyor: ${neden}`}</em>}
                 <span>{TL(k.birim * k.adet)}</span>
               </div>
               <Sayac adet={k.adet} artiPasif={ekmekEklenebilir(sepet, menu, kalemEkmekKarti(menu, k)) <= 0} onArti={() => adetDegis(k.uid, 1)} onEksi={() => adetDegis(k.uid, -1)} />

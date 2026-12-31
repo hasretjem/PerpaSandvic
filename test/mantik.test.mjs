@@ -140,6 +140,16 @@ console.log('Tabak ve telefon testleri geçti ✓');
   console.log('Tükendi testleri geçti ✓');
 }
 
+// ---- İçi boş sandviç gönderilmez ----
+{
+  const m = await import('../src/mantik.js');
+  const byo = { ekmekler: [], malzemeler: [{ key: 'krem', ad: 'Krem Peynir', fiyat: { normal: 25 } }] };
+  const k = (uid, malzemeler) => ({ uid, tip: 'byo', ad: 'Kendi sandviçin (Küçük)', boy: 'normal', ekmek: { key: 'e', ad: 'Beyaz' }, malzemeler, adet: 1, birim: 50 });
+  const s = m.sepetSorunlari([k('bos', []), k('dolu', [{ key: 'krem', ad: 'Krem Peynir', adet: 1 }])], { urunler: [], byo });
+  assert.deepEqual(s.map((x) => [x.uid, x.bos]), [['bos', true]]);
+  console.log('Boş sandviç testi geçti ✓');
+}
+
 // ---- Ekmek tükendi (süreli) ----
 {
   const m = await import('../src/mantik.js');
@@ -168,7 +178,7 @@ console.log('Tabak ve telefon testleri geçti ✓');
   const sepet = [
     { uid: 'a', tip: 'sandvic', key: 'ol:1', ad: 'Sosis', boy: 'buyuk', ekmek: { key: 'm:b', kod: 'buyuk-beyaz' }, adet: 1, birim: 130 },
     { uid: 'b', tip: 'sandvic', key: 'ol:1', ad: 'Sosis', boy: 'buyuk', ekmek: { key: 'm:k', kod: 'buyuk-kepek' }, adet: 1, birim: 130 },
-    { uid: 'c', tip: 'byo', ad: 'Kendi', boy: 'normal', ekmek: { key: 'm:b' }, malzemeler: [], adet: 1, birim: 50 },
+    { uid: 'c', tip: 'byo', ad: 'Kendi', boy: 'normal', ekmek: { key: 'm:b' }, malzemeler: [{ key: 'b:9', ad: 'Kaşar', adet: 1 }], adet: 1, birim: 50 },
   ];
   assert.deepEqual(m.sepetSorunlari(sepet, menu).map((x) => x.uid), ['a']); // c: fırında, sipariş alınır
   assert.deepEqual(m.sepetBekleyenEkmekler(sepet, menu).map((x) => x.kisa), ['normal-beyaz']);
@@ -294,7 +304,7 @@ console.log('kalan hapı testleri geçti ✓');
   const nb = { kod: 'normal-beyaz', boy: 'normal', ekmekKey: 'm:b', ad: 'Küçük Beyaz', kisa: 'Küçük Beyaz' };
   const menu = { urunler: [{ key: 'ol:1', tip: 'sandvic', boylar: { buyuk: {}, normal: {} } }], byo: { ekmekler: [], malzemeler: [] }, ekmekKartlari: [bb, nb] };
   const hazir = { uid: 'a', tip: 'sandvic', key: 'ol:1', ad: 'Sosis', boy: 'buyuk', ekmek: { key: 'm:b', kod: 'buyuk-beyaz' }, adet: 1 };
-  const kendi = { uid: 'b', tip: 'byo', ad: 'Kendi', boy: 'buyuk', ekmek: { key: 'm:b' }, malzemeler: [], adet: 1 };
+  const kendi = { uid: 'b', tip: 'byo', ad: 'Kendi', boy: 'buyuk', ekmek: { key: 'm:b' }, malzemeler: [{ key: 'b:9', ad: 'Kaşar', adet: 1 }], adet: 1 };
   assert.equal(M.ekmekEklenebilir([], menu, bb), 2);
   assert.equal(M.ekmekEklenebilir([hazir], menu, bb), 1);
   assert.equal(M.ekmekEklenebilir([hazir, kendi], menu, bb), 0);

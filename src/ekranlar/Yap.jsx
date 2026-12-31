@@ -100,6 +100,8 @@ export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepeteKoySandvic
   const ekstraTutar = Object.entries(ekstra).reduce((t, [k, a]) => t + (Number(byo?.malzemeler?.find((m) => m.key === k)?.fiyat?.[boy]) || 0) * a, 0);
   const fiyat = sablon ? (Number(sablon.boylar?.[boy]?.fiyat) || 0) + ekstraTutar : byo ? byoFiyat(byo, boy, seciliEkmek, secim) : 0;
   const secilenler = Object.entries(secim).filter(([, a]) => a > 0);
+  // Sitede boş ekmek sepete eklenemez (Hasret, 31 Aralık). İçindekileri listede olmayan hazır sandviç serbest; tezgah tableti aynen kalır
+  const bos = !TABLET && !secilenler.length && (!sablon || Object.keys(sablonEs.secim).length > 0);
   const ekmek = useMemo(() => ekmekKati(kart), [kart?.boy, kart?.tur, kart?.kod]); // eslint-disable-line react-hooks/exhaustive-deps
   const yiginSecim = useMemo(() => secilenler.map(([key, adet]) => ({ key, adet, ad: byo?.malzemeler?.find((m) => m.key === key)?.ad })),
     [JSON.stringify(secim), byo]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -122,7 +124,7 @@ export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepeteKoySandvic
   }
 
   function ekle() {
-    if (dolu) return;
+    if (dolu || bos) return;
     if (sablon) {
       sepeteKoySandvic(sandvicKalemi(sablon, boy, {}, ekstra, byo, not, kart, cikar), 1);
       setEklendi(true);
@@ -138,7 +140,8 @@ export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepeteKoySandvic
       setKapali(false);
       setSecim({});
       setNot('');
-      eklenince();
+      if (eski && !TABLET) geri(); // sepetteki boş sandviçe malzeme eklendi: sepete dön
+      else eklenince();
     }, TABLET ? 900 : 1700);
   }
 
@@ -178,8 +181,8 @@ export default function Yap({ menu, boyBaslangic, sepeteKoyByo, sepeteKoySandvic
         {not && <p className="urun-not">Notun: {not}</p>}
         <div className="yap-alt-satir">
           <button type="button" className="ikinci-dugme" onClick={() => setNotAcik(true)}><Ikon ad="not" boyut={20} /> {not ? 'Not ✓' : 'Not ekle'}</button>
-          <button type="button" className={`ana-dugme ${eklendi ? 'tamam' : ''}`} onClick={ekle} disabled={eklendi || !seciliEkmek || dolu}>
-            {eklendi ? <><Ikon ad="tik" /> {EKLENDI}</> : !seciliEkmek && kartlar.length ? <>Ekmek tükendi</> : dolu ? <>Başka ekmek seçin</> : <>{eski ? 'Kaydet' : EKLE} · {TL(fiyat)}</>}
+          <button type="button" className={`ana-dugme ${eklendi ? 'tamam' : bos ? 'pasif' : ''}`} style={bos && !eklendi ? { color: '#3B2A20', opacity: 1 } : undefined} onClick={ekle} disabled={eklendi || !seciliEkmek || dolu || bos}>
+            {eklendi ? <><Ikon ad="tik" /> {EKLENDI}</> : !seciliEkmek && kartlar.length ? <>Ekmek tükendi</> : dolu ? <>Başka ekmek seçin</> : bos ? <>Malzeme seçin</> : <>{eski ? 'Kaydet' : EKLE} · {TL(fiyat)}</>}
           </button>
         </div>
       </footer>

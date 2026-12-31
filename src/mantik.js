@@ -587,6 +587,9 @@ export function sepetSorunlari(sepet, menu) {
     } else if (k.tip === 'byo' && (k.malzemeler || []).some((m) => tukendiMi(menu.byo?.malzemeler?.find((x) => x.key === m.key)))) {
       const adlar = k.malzemeler.filter((m) => tukendiMi(menu.byo?.malzemeler?.find((x) => x.key === m.key))).map((m) => m.ad);
       sorunlar.push({ uid: k.uid, ad: k.ad, neden: `${adlar.join(', ')} tükendi` });
+    } else if (k.tip === 'byo' && !(k.malzemeler || []).length) {
+      // İçi boş sandviç (yalnız ekmek) gönderilmez: eski sepetler ve "Tekrarla" için (31 Aralık, #288)
+      sorunlar.push({ uid: k.uid, ad: k.ad, neden: 'içine malzeme seçilmedi', bos: true });
     } else if (k.tip === 'tabak') {
       const biten = (k.malzemeler || []).filter((m) => tukendiMi(tabakMal.get(m.key))).map((m) => m.ad);
       if (biten.length) sorunlar.push({ uid: k.uid, ad: k.ad, neden: `tükendi: ${biten.join(', ')}` });

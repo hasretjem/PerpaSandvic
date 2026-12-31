@@ -177,7 +177,7 @@ export default function Sepet({ menu, menuTazele, sepet, setSepet, adetDegis, gr
         </div>
       )}
       {sorunlar.length > 0 && (
-        <div className="sepet-uyari">Sepetinizdeki {sorunlar.length === 1 ? 'bir ürün' : `${sorunlar.length} ürün`} şu an verilemiyor. Çıkarıp siparişinizi gönderebilirsiniz.</div>
+        <div className="sepet-uyari">{sorunlar.every((x) => x.bos) ? <>Sepetinizde içi boş sandviç var. Siparişi göndermek için malzeme ekleyin ya da sandviçi çıkarın.</> : <>Sepetinizdeki {sorunlar.length === 1 ? 'bir ürün' : `${sorunlar.length} ürün`} şu an verilemiyor. Çıkarıp siparişinizi gönderebilirsiniz.</>}</div>
       )}
       <section className="kart-bolum">
         {sepet.map((k) => {
@@ -191,7 +191,8 @@ export default function Sepet({ menu, menuTazele, sepet, setSepet, adetDegis, gr
                 {alt.map((s) => <small key={s}>{s.trim()}</small>)}
                 {sorun && (
                   <span className="sepet-sorun">
-                    {sorun.neden === 'tükendi' ? 'Bu ürün tükendi 😔' : `Şu an verilemiyor: ${sorun.neden}`}
+                    {sorun.bos ? 'İçine malzeme seçilmedi' : sorun.neden === 'tükendi' ? 'Bu ürün tükendi 😔' : `Şu an verilemiyor: ${sorun.neden}`}
+                    {sorun.bos && <button type="button" onClick={() => git(`/yap/${k.boy === 'buyuk' ? 'buyuk' : 'kucuk'}/${k.uid}`)}>Malzeme ekle</button>}
                     <button type="button" onClick={() => setSepet((s) => s.filter((x) => x.uid !== k.uid))}>Sepetten çıkar</button>
                   </span>
                 )}
